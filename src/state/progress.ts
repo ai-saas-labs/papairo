@@ -35,7 +35,11 @@ export function useProgress() {
   const [progress, setProgress] = useState<Progress>(load)
 
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(progress))
+    try {
+      localStorage.setItem(KEY, JSON.stringify(progress))
+    } catch {
+      /* storage unavailable: progress lasts for this visit only */
+    }
   }, [progress])
 
   const finishEpisode = useCallback((id: string, xpEarned: number) => {
