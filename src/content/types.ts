@@ -1,5 +1,6 @@
 export type Pose =
   | 'happy'
+  | 'excited'
   | 'curious'
   | 'thinking'
   | 'oops'

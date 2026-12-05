@@ -83,7 +83,7 @@ export const part1: Part = {
       tagline: 'Writing rules vs learning from examples',
       emoji: '📚',
       minutes: 1,
-      reward: { title: 'Pattern Spotter', pose: 'level-up', line: 'You can spot the difference between rules and learning!' },
+      reward: { title: 'Pattern Spotter', pose: 'excited', line: 'You can spot the difference between rules and learning!' },
       cards: [
         { type: 'talk', pose: 'thinking', text: 'How do we make a computer smart?', sub: 'There are two ways. Let’s try both.' },
         {

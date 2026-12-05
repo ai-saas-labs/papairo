@@ -18,7 +18,7 @@ export default function App() {
   const part = part1
 
   useEffect(() => {
-    preloadPapi(['happy', 'curious', 'thinking', 'oops', 'proud', 'learning', 'level-up', 'graduation'])
+    preloadPapi(['happy', 'excited', 'curious', 'thinking', 'oops', 'proud', 'learning', 'level-up', 'graduation'])
   }, [])
 
   useEffect(() => {

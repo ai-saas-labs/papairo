@@ -307,7 +307,7 @@ export function TrainCard({ card, done, say }: CardProps<'train'>) {
       done(true)
     } else say('info', card.steps[r - 1].note)
   }
-  const pose = finished ? 'proud' : round === 0 ? 'curious' : 'learning'
+  const pose = finished ? 'excited' : round === 0 ? 'curious' : 'learning'
   return (
     <div className="card-q card-train">
       <Papi pose={pose} size={150} motion="pop" />

@@ -24,5 +24,5 @@ npm run build    # static site in dist/
 | `src/cards/Cards.tsx` | How each card type looks and plays. |
 | `src/screens/` | Welcome, Journey map, Lesson player, Level-up. |
 | `src/state/progress.ts` | Progress, XP and streak, saved in the browser (localStorage). |
-| `public/papi/` | Papi poses, cut out from the brand art. |
+| `public/papi/` | Papi poses (happy, excited, curious, thinking, oops, proud, learning, level-up, graduation, building, investigating), cut out from the brand art. |
 | `src/styles.css` | Brand colors (top of file) and all styling. |
