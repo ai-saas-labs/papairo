@@ -8,7 +8,7 @@ import { LevelUp } from './screens/LevelUp'
 import { preloadPapi } from './components/Papi'
 import { track } from './lib/track'
 import { BuildHub } from './build/BuildHub'
-import { LabDone } from './build/LabFrame'
+import { LabBrief, LabDone } from './build/LabFrame'
 import { labById } from './build/labs'
 import { TeachLab } from './build/labs/TeachLab'
 import { KnobsLab } from './build/labs/KnobsLab'
@@ -33,7 +33,7 @@ type View =
   | { name: 'lesson'; id: string }
   | { name: 'levelup'; id: string; xp: number; replay: boolean }
   | { name: 'build' }
-  | { name: 'lab'; id: string }
+  | { name: 'lab'; id: string; started: boolean }
   | { name: 'labdone'; id: string; facts: string[]; xp: number }
 
 export default function App() {
@@ -119,7 +119,7 @@ export default function App() {
         progress={progress}
         onOpen={(id) => {
           track('lab_start', { lab: id, replay: progress.labsDone.includes(id) })
-          setView({ name: 'lab', id })
+          setView({ name: 'lab', id, started: false })
         }}
         onLearn={() => setView({ name: 'journey' })}
         onMaster={() => track('interest', { feature: 'master' })}
@@ -130,6 +130,20 @@ export default function App() {
   if (view.name === 'lab') {
     const lab = labById(view.id)
     if (lab.soon) return null
+    if (lab.brief && !view.started)
+      return (
+        <LabBrief
+          lab={lab}
+          onExit={() => {
+            track('lab_exit', { lab: lab.id, at: 'brief' })
+            setView({ name: 'build' })
+          }}
+          onStart={() => {
+            track('lab_begin', { lab: lab.id })
+            setView({ ...view, started: true })
+          }}
+        />
+      )
     const View = LAB_VIEWS[lab.id]
     return (
       <View

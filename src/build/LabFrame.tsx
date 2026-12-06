@@ -2,7 +2,7 @@ import { useEffect, type ReactNode } from 'react'
 import type { Pose } from '../content/types'
 import { Papi } from '../components/Papi'
 import { Confetti } from '../components/Confetti'
-import type { LabMeta } from './labs'
+import { RUNS_ON, type LabMeta } from './labs'
 
 export type Coach = { pose: Pose; text: string }
 
@@ -65,6 +65,70 @@ export function LabFrame({ lab, stages, stage, coach, goal, ready, onNext, onExi
         )}
         <button className={`btn btn--xl ${ready ? 'btn--primary pulse-once' : 'btn--disabled'}`} onClick={onNext} disabled={!ready}>
           {ready ? (last ? 'Finish the build ✨' : 'Next step →') : 'Your turn 👆'}
+        </button>
+      </footer>
+    </div>
+  )
+}
+
+/** The screen before a lab: the question it answers, the idea to hold on to, and what you will do. */
+export function LabBrief({ lab, onStart, onExit }: { lab: LabMeta; onStart: () => void; onExit: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onExit()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onExit])
+  const b = lab.brief!
+  const r = RUNS_ON[lab.runsOn]
+  return (
+    <div className="screen lab brief-screen">
+      <header className="lesson-top">
+        <button className="icon-btn" onClick={onExit} aria-label="Back to Build">
+          ✕
+        </button>
+        <span className="prelab-kicker">
+          Lab {lab.number} · {lab.pairs}
+        </span>
+        <span className="lab-chip">⏱️ {lab.minutes} min</span>
+      </header>
+
+      <main className="prelab">
+        <div className="prelab-hero">
+          <Papi pose={lab.pose} size={104} motion="pop" />
+          <div>
+            <p className="prelab-label">The question</p>
+            <h1>{b.question}</h1>
+          </div>
+        </div>
+
+        <section className="prelab-idea">
+          <p className="prelab-label">💡 The idea in one breath</p>
+          <p>{b.idea}</p>
+        </section>
+
+        <section>
+          <p className="prelab-label">What you will do</p>
+          <ol className="prelab-steps">
+            {b.steps.map((s, i) => (
+              <li key={s.text} style={{ animationDelay: `${0.25 + i * 0.12}s` }}>
+                <span aria-hidden>{s.emoji}</span>
+                {s.text}
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <p className="prelab-watch">
+          <span aria-hidden>👀</span> {b.watch}
+        </p>
+        <p className="prelab-runs">
+          {r.icon} {r.long}
+        </p>
+      </main>
+
+      <footer className="lesson-foot">
+        <button className="btn btn--xl btn--primary" onClick={onStart} autoFocus>
+          Start the lab →
         </button>
       </footer>
     </div>

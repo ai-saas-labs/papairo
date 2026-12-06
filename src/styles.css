@@ -1031,3 +1031,19 @@ button.nword:active { transform: scale(0.95); }
 .feedback--solo { margin-bottom: 0; }
 .lab2 .lab-work--v2 { padding-bottom: 28px; }
 .machine:not(.machine--auto) { position: sticky; bottom: 10px; z-index: 2; box-shadow: 0 0 0 2px var(--lavender-2), 0 -6px 24px -6px rgba(75, 50, 195, 0.3); }
+
+/* ---- Before a lab: what it is about ---- */
+.prelab-kicker { flex: 1; text-align: center; color: var(--ink-3); font-weight: 800; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+.prelab { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 12px 0 24px; }
+.prelab-hero { display: flex; align-items: center; gap: 12px; }
+.prelab-hero h1 { font-size: 23px; line-height: 1.2; }
+.prelab-label { font-weight: 900; font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.7px; color: var(--indigo); margin-bottom: 6px; }
+.prelab-idea { background: var(--white); border-radius: 22px; padding: 16px 18px; box-shadow: 0 0 0 2px var(--lavender-2), var(--shadow); animation: rise 0.4s 0.1s both; }
+.prelab-idea p:last-child { font-weight: 700; font-size: 17px; line-height: 1.45; }
+.prelab-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; counter-reset: s; }
+.prelab-steps li { display: flex; align-items: center; gap: 12px; background: var(--white); border-radius: 16px; padding: 10px 14px; font-weight: 800; font-size: 16px; line-height: 1.3; box-shadow: 0 0 0 2px var(--lavender); animation: rise 0.4s both; }
+.prelab-steps li span { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; background: var(--lavender); border-radius: 12px; font-size: 20px; }
+.prelab-watch { display: flex; gap: 10px; background: var(--butter); border-radius: 16px; padding: 12px 14px; box-shadow: 0 0 0 2px #f6dc8a; font-weight: 800; font-size: 15.5px; line-height: 1.4; color: #5f4300; animation: rise 0.4s 0.6s both; }
+.prelab-watch span { font-size: 20px; }
+.prelab-runs { text-align: center; font-weight: 700; font-size: 13px; color: var(--ink-3); }
+@media (max-width: 380px) { .prelab-hero h1 { font-size: 21px; } .prelab-hero .papi { width: 80px !important; } .prelab-idea p:last-child { font-size: 16.5px; } }

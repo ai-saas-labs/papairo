@@ -84,7 +84,7 @@ chunk, and nothing is sent from `npm run dev` or localhost. Session replay (inpu
 | `card_done` | `episode`, `card`, `type`, `clean`, `slips` | How far into an episode people get |
 | `episode_exit` | `episode`, `card`, `of` | The card where people quit |
 | `episode_rating` | `episode`, `rating` | How people rate each episode |
-| `lab_start` / `lab_complete` / `lab_exit` | `lab`, `replay` | Which Build labs people open and finish |
+| `lab_start` / `lab_begin` / `lab_complete` / `lab_exit` | `lab`, `replay` | Which Build labs people open, begin after the "before you start" screen, and finish |
 | `lab_step` | `lab`, `step`, `n`, `of` | The step inside a lab where people stop |
 | `interest` | `feature` (`master`, `lab_…`) | "I want this" votes |
 | `email_signup` | `source` | Who asked to hear about new labs, and from where |
