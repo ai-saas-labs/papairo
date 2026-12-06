@@ -20,9 +20,9 @@ export function Welcome({ onStart }: { onStart: (name: string) => void }) {
             <p className="bubble-sub">Let's learn how AI really works, one tiny step at a time.</p>
           </div>
           <ul className="welcome-points">
-            <li><span>⏱️</span>30 bite-sized episodes, about a minute each</li>
+            <li><span>⏱️</span>Bite-sized episodes, about a minute each</li>
             <li><span>👆</span>You tap, sort, tune and predict. No long reading.</li>
-            <li><span>🌱</span>Zero to AI agents. No maths, no coding.</li>
+            <li><span>🌱</span>From zero to AI agents. Each episode leaves you able to do something new.</li>
           </ul>
           <button className="btn btn--primary btn--xl" onClick={() => setStep(1)}>
             Let's go!

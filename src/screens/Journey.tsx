@@ -10,6 +10,7 @@ type Props = {
   progress: Progress
   onOpen: (episodeId: string) => void
   onWantBuild: (feature: 'build' | 'master') => void
+  onSeeSkills: () => void
   onReset: () => void
 }
 
@@ -30,11 +31,12 @@ const SOON = {
   },
 }
 
-export function Journey({ progress, onOpen, onWantBuild, onReset }: Props) {
+export function Journey({ progress, onOpen, onWantBuild, onSeeSkills, onReset }: Props) {
   const [nudge, setNudge] = useState<string | null>(null)
   const [peek, setPeek] = useState<Episode | null>(null)
   const [soon, setSoon] = useState<'build' | 'master' | null>(null)
   const [voted, setVoted] = useState<string[]>([])
+  const [skills, setSkills] = useState(false)
   const [confirmReset, setConfirmReset] = useState(false)
   const currentRef = useRef<HTMLDivElement>(null)
 
@@ -81,7 +83,7 @@ export function Journey({ progress, onOpen, onWantBuild, onReset }: Props) {
           <div className="part-text">
             <small>Part {part.number}</small>
             <strong>{part.title}</strong>
-            <span>{part.blurb}</span>
+            <span>{partDone === eps.length ? `✓ ${part.outcome.stage}` : part.blurb}</span>
           </div>
           <span className="part-count">{partDone === eps.length ? '✓' : `${partDone}/${eps.length}`}</span>
         </header>
@@ -154,6 +156,17 @@ export function Journey({ progress, onOpen, onWantBuild, onReset }: Props) {
           <p className="hero-sub">
             {done} of {total} episodes done
           </p>
+          {done > 0 && (
+            <button
+              className="hero-skills"
+              onClick={() => {
+                setSkills(true)
+                onSeeSkills()
+              }}
+            >
+              🧠 {done} skill{done === 1 ? '' : 's'} so far <span aria-hidden>›</span>
+            </button>
+          )}
         </div>
         <Papi pose={!current ? 'graduation' : done === 0 ? 'happy' : 'proud'} size={current ? 108 : 130} />
       </section>
@@ -202,6 +215,44 @@ export function Journey({ progress, onOpen, onWantBuild, onReset }: Props) {
               {progress.completed.includes(peek.id) ? 'Practise again' : progress.resume?.id === peek.id ? 'Continue' : 'Start'} ▶
             </button>
             {progress.completed.includes(peek.id) && <span className="peek-done">⭐ Finished · replays are just for practice</span>}
+          </div>
+        </Sheet>
+      )}
+
+      {skills && (
+        <Sheet onClose={() => setSkills(false)} label="What you can do now">
+          <div className="skills">
+            <h2>What you can do now</h2>
+            <p className="skills-sub">
+              {progress.name ? `${progress.name}, every` : 'Every'} episode leaves you with one new skill. Here is everything you have picked up so far.
+            </p>
+            {parts.map((part) => {
+              const earned = part.episodes.filter((e) => progress.completed.includes(e.id))
+              const left = part.episodes.length - earned.length
+              return (
+                <section key={part.id} className={`skills-part ${earned.length === 0 ? 'skills-part--ahead' : ''}`}>
+                  <header>
+                    <span>{earned.length === 0 ? '🔒' : part.emoji}</span>
+                    <div>
+                      <small>{earned.length === 0 ? 'Up ahead' : left === 0 ? `Part ${part.number} · complete` : `Part ${part.number} · ${earned.length} of ${part.episodes.length}`}</small>
+                      <strong>{left === 0 ? part.outcome.stage : part.title}</strong>
+                    </div>
+                  </header>
+                  {earned.length > 0 && (
+                    <ul className="cando-list">
+                      {earned.map((e) => (
+                        <li key={e.id}>{e.canDo}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {earned.length > 0 && left > 0 && (
+                    <p className="skills-more">
+                      {left} more to unlock here, then: {part.outcome.stage.charAt(0).toLowerCase() + part.outcome.stage.slice(1)}.
+                    </p>
+                  )}
+                </section>
+              )
+            })}
           </div>
         </Sheet>
       )}

@@ -6,6 +6,14 @@ export const part1: Part = {
   title: 'What is AI?',
   emoji: '💡',
   blurb: 'The basics: what AI is and how machines learn.',
+  outcome: {
+    stage: 'You understand what AI is',
+    youCan: [
+      'Explain AI and machine learning to a friend, without jargon',
+      'Follow AI news when it talks about data, training and models',
+      'Tell which kind of learning is behind a spam filter or a game bot',
+    ],
+  },
   episodes: [
     {
       id: 'what-is-ai',
@@ -15,6 +23,7 @@ export const part1: Part = {
       emoji: '💡',
       minutes: 1,
       reward: { title: 'Curious Mind', pose: 'level-up', line: 'You just learned what AI really is!' },
+      canDo: 'Explain what AI is in one plain sentence',
       cards: [
         { type: 'talk', pose: 'happy', text: "Hi, I'm Papi! 👋", sub: 'Quick question for you…' },
         {
@@ -86,6 +95,7 @@ export const part1: Part = {
       emoji: '📚',
       minutes: 1,
       reward: { title: 'Pattern Spotter', pose: 'excited', line: 'You can spot the difference between rules and learning!' },
+      canDo: 'Tell a program that follows rules from one that learned from examples',
       cards: [
         { type: 'talk', pose: 'thinking', text: 'How do we make a computer smart?', sub: 'There are two ways. Let’s try both.' },
         {
@@ -167,6 +177,7 @@ export const part1: Part = {
       emoji: '🎓',
       minutes: 1,
       reward: { title: 'Data Student', pose: 'learning', line: 'You know how machines study and take exams!' },
+      canDo: 'Explain why AI needs data, training and a test',
       cards: [
         { type: 'talk', pose: 'learning', text: 'Remember studying for an exam?', sub: 'Machines learn in a very similar way.' },
         {
@@ -238,6 +249,7 @@ export const part1: Part = {
       emoji: '🧭',
       minutes: 2,
       reward: { title: 'Learning Explorer', pose: 'proud', line: 'You know all three ways machines learn!' },
+      canDo: 'Name the three ways machines learn, with an example of each',
       cards: [
         { type: 'talk', pose: 'curious', text: 'Machines learn in 3 main ways.', sub: 'Funny thing: you learn these ways too.' },
         {
@@ -301,6 +313,7 @@ export const part1: Part = {
       emoji: '🧠',
       minutes: 1,
       reward: { title: 'Model Maker', pose: 'graduation', line: 'Part 1 complete. You understand the basics of AI!' },
+      canDo: 'Say what a “model” is when you hear it in the news',
       cards: [
         { type: 'talk', pose: 'thinking', text: 'After all that training…', sub: 'what do we actually get at the end?' },
         {
