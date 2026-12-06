@@ -18,6 +18,8 @@ export type Progress = {
   buildInterest: boolean
   /** Build labs finished, by lab id. */
   labsDone: string[]
+  /** Answer to "What are you liking so far?", asked once. Null until answered. */
+  likes: string[] | null
 }
 
 const KEY = 'papairo.progress.v1'
@@ -34,6 +36,7 @@ const fresh: Progress = {
   ratings: {},
   buildInterest: false,
   labsDone: [],
+  likes: null,
 }
 
 function load(): Progress {
@@ -96,6 +99,8 @@ export function useProgress() {
     setProgress((p) => ({ ...p, ratings: { ...p.ratings, [id]: rating } }))
   }, [])
 
+  const like = useCallback((likes: string[]) => setProgress((p) => ({ ...p, likes })), [])
+
   const wantBuild = useCallback(() => setProgress((p) => ({ ...p, buildInterest: true })), [])
 
   const finishLab = useCallback((id: string, xpEarned: number) => {
@@ -114,7 +119,7 @@ export function useProgress() {
 
   const reset = useCallback(() => setProgress(fresh), [])
 
-  return { progress, finishEpisode, finishLab, saveSpot, rate, wantBuild, onboard, reset }
+  return { progress, finishEpisode, finishLab, saveSpot, rate, like, wantBuild, onboard, reset }
 }
 
 const RANKS: [number, string][] = [

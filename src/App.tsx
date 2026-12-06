@@ -4,7 +4,7 @@ import { useProgress } from './state/progress'
 import { Welcome } from './screens/Welcome'
 import { Journey } from './screens/Journey'
 import { Lesson } from './screens/Lesson'
-import { LevelUp } from './screens/LevelUp'
+import { LevelUp, LIKES } from './screens/LevelUp'
 import { preloadPapi } from './components/Papi'
 import { track } from './lib/track'
 import { BuildHub } from './build/BuildHub'
@@ -37,7 +37,7 @@ type View =
   | { name: 'labdone'; id: string; facts: string[]; xp: number }
 
 export default function App() {
-  const { progress, finishEpisode, finishLab, saveSpot, rate, wantBuild, onboard, reset } = useProgress()
+  const { progress, finishEpisode, finishLab, saveSpot, rate, like, wantBuild, onboard, reset } = useProgress()
   const [view, setView] = useState<View>({ name: 'journey' })
 
   useEffect(() => {
@@ -106,6 +106,15 @@ export default function App() {
         onRate={(r) => {
           rate(ep.id, r)
           track('episode_rating', { episode: ep.id, rating: r })
+        }}
+        onLike={(picked) => {
+          like(picked)
+          // One true/false per option, so PostHog can count each one, plus the whole pick as text.
+          track('liking_feedback', {
+            ...Object.fromEntries(LIKES.map((l) => [`likes_${l.id}`, picked.includes(l.id)])),
+            picked: picked.join(','),
+            episodes_done: progress.completed.length,
+          })
         }}
         onNext={next ? () => open(next.id) : null}
         onHome={() => setView({ name: 'journey' })}

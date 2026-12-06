@@ -3,6 +3,7 @@ import type { Episode, Part } from '../content/types'
 import { allEpisodes, parts } from '../content'
 import { Papi } from '../components/Papi'
 import { Confetti } from '../components/Confetti'
+import { NotifyForm } from '../components/NotifyForm'
 import { liveStreak, type Progress, type Rating } from '../state/progress'
 import { track } from '../lib/track'
 
@@ -14,6 +15,7 @@ type Props = {
   progress: Progress
   next: Episode | null
   onRate: (r: Rating) => void
+  onLike: (picked: string[]) => void
   onNext: (() => void) | null
   onHome: () => void
 }
@@ -24,7 +26,23 @@ const RATINGS: { id: Rating; emoji: string; label: string }[] = [
   { id: 'love', emoji: '🤩', label: 'Loved it' },
 ]
 
-export function LevelUp({ part, episode, xpGained, replay, progress, next, onRate, onNext, onHome }: Props) {
+/** "What are you liking so far?": asked once, from the second finished episode on. Pick any. */
+export const LIKES: { id: string; emoji: string; label: string }[] = [
+  { id: 'simple', emoji: '💡', label: 'Simple explanations' },
+  { id: 'short', emoji: '⏱️', label: 'Short episodes' },
+  { id: 'design', emoji: '🎨', label: 'Fun design' },
+  { id: 'practice', emoji: '🎯', label: 'Quizzes and practice' },
+]
+
+/** Finished episodes before each one-time ask. */
+const SIGNUP_AFTER = 1
+const LIKES_AFTER = 2
+
+export function LevelUp({ part, episode, xpGained, replay, progress, next, onRate, onLike, onNext, onHome }: Props) {
+  const [picked, setPicked] = useState<string[]>([])
+  // Decided once when the screen opens, so the question stays up to say thanks after it is answered.
+  const [askLikes] = useState(() => !replay && progress.completed.length >= LIKES_AFTER && progress.likes === null)
+  const askSignup = !replay && !askLikes && progress.completed.length === SIGNUP_AFTER
   const [shownXp, setShownXp] = useState(0)
   const [shared, setShared] = useState(false)
   const completedCount = progress.completed.length
@@ -130,6 +148,46 @@ export function LevelUp({ part, episode, xpGained, replay, progress, next, onRat
                 </button>
               ))}
             </div>
+          </div>
+        )}
+
+        {askLikes && (
+          <div className="likes">
+            <p>{progress.likes ? 'Thanks, that helps us a lot! 💜' : 'What are you liking so far? Pick any.'}</p>
+            <div className="likes-row">
+              {LIKES.map((l) => {
+                const on = (progress.likes ?? picked).includes(l.id)
+                return (
+                  <button
+                    key={l.id}
+                    className={`likes-btn ${on ? 'on' : ''}`}
+                    aria-pressed={on}
+                    disabled={progress.likes !== null}
+                    onClick={() => setPicked((p) => (p.includes(l.id) ? p.filter((x) => x !== l.id) : [...p, l.id]))}
+                  >
+                    <span>{l.emoji}</span>
+                    {l.label}
+                  </button>
+                )
+              })}
+            </div>
+            {progress.likes === null && picked.length > 0 && (
+              <button className="btn btn--gold likes-send" onClick={() => onLike(picked)}>
+                Send
+              </button>
+            )}
+          </div>
+        )}
+
+        {askSignup && (
+          <div className="levelup-signup">
+            <NotifyForm
+              source="signup_episode_1"
+              title="Sign up free to get new episodes first"
+              button="Sign up"
+              note="Optional. Just your email, no password, no spam."
+              done="📬 You're signed up. We'll email you when new episodes and labs open."
+            />
           </div>
         )}
 
