@@ -1057,3 +1057,95 @@ button.nword:active { transform: scale(0.95); }
 .prelab-watch span { font-size: 20px; }
 .prelab-runs { text-align: center; font-weight: 700; font-size: 13px; color: var(--ink-3); }
 @media (max-width: 380px) { .prelab-hero h1 { font-size: 21px; } .prelab-hero .papi { width: 80px !important; } .prelab-idea p:last-child { font-size: 16.5px; } }
+
+/* ============ Desktop (1024px and wider) ============
+   Phones and tablets keep the single column above, untouched: the journey's wrapper is
+   invisible to layout and the side panel and keyboard hints stay hidden until this width. */
+.journey-main { display: contents; }
+.journey-side, .foot-hint { display: none; }
+kbd { font-family: var(--font-body); font-weight: 900; font-size: 12px; color: var(--ink-2); background: var(--white); border-radius: 6px; padding: 1px 6px; box-shadow: 0 0 0 1.5px var(--lavender-2), 0 2px 0 var(--lavender-2); }
+
+@media (min-width: 1024px) {
+  /* Learn and Build homes: one header row with the tabs in the middle, content below. */
+  .screen.journey { max-width: 1040px; padding: 26px 32px 40px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 40px; align-content: start; align-items: start; }
+  .screen.journey > * { grid-column: 1 / -1; }
+  .screen.journey > .topbar { grid-row: 1; padding: 0; min-height: 52px; }
+  .screen.journey > .modes { grid-row: 1; justify-self: center; align-self: center; width: 440px; margin: 0; }
+  .screen.journey > .hero, .journey-main { margin-top: 26px; }
+  .hero-hi { font-size: 30px; }
+  .hero-level { font-size: 16px; }
+
+  .screen.journey > .journey-main { display: flex; flex-direction: column; grid-column: 1; grid-row: 2; min-width: 0; }
+  .journey-main > .teaser { display: none; }
+  .part-text strong { font-size: 19px; }
+  .node-label { width: 150px; font-size: 16px; }
+
+  .screen.journey > .journey-side {
+    display: flex; flex-direction: column; gap: 14px; grid-column: 2; grid-row: 2; margin-top: 26px;
+    position: sticky; top: 20px; max-height: calc(100dvh - 40px); overflow-y: auto; padding: 2px; scrollbar-width: thin;
+  }
+  .side-card { background: var(--white); border-radius: 22px; padding: 16px; box-shadow: 0 0 0 2px var(--lavender); }
+  .side-title { font-size: 17px; font-weight: 600; margin-bottom: 10px; }
+  .side-parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+  .side-part { width: 100%; display: flex; align-items: center; gap: 10px; padding: 7px 8px; border-radius: 14px; text-align: left; transition: background 0.15s; }
+  .side-part:hover { background: var(--lavender); }
+  .side-part:focus-visible { outline: 3px solid var(--indigo-soft); outline-offset: 1px; }
+  .side-part--here { background: var(--lavender); box-shadow: inset 0 0 0 2px var(--indigo-soft); }
+  .side-part-emoji { width: 34px; height: 34px; flex-shrink: 0; display: grid; place-items: center; border-radius: 11px; background: var(--lavender); font-size: 17px; }
+  .side-part--here .side-part-emoji { background: var(--white); }
+  .side-part--done .side-part-emoji { background: var(--butter); }
+  .side-part-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+  .side-part-text strong { font-weight: 800; font-size: 14px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side-bar { height: 6px; border-radius: 99px; background: var(--lavender-2); overflow: hidden; }
+  .side-part--here .side-bar { background: var(--white); }
+  .side-bar i { display: block; height: 100%; border-radius: 99px; background: var(--gold); }
+  .side-part-count { flex-shrink: 0; font-weight: 900; font-size: 12px; color: var(--ink-3); }
+  .side-part--here .side-part-count { color: var(--indigo); }
+  .side-card--skills { background: var(--mint-soft); box-shadow: 0 0 0 2px #b9ecdb; }
+  .side-card--skills .cando-list { margin: 0; }
+  .side-card--skills .cando-list li { font-size: 14.5px; }
+  .side-empty { font-weight: 700; font-size: 14.5px; line-height: 1.4; color: var(--ink-2); }
+  .side-more { margin-top: 10px; padding: 2px 0; font-weight: 900; font-size: 14px; color: #1f8a6a; }
+  .side-more:hover { text-decoration: underline; }
+  .teaser--side { margin-top: 0; padding: 12px 14px 12px 8px; }
+  .teaser--side strong { font-size: 17px; }
+  .teaser--side em { font-size: 13px; }
+  .side-tip { color: var(--ink-3); font-weight: 700; font-size: 13px; line-height: 1.6; text-align: center; padding: 0 8px; }
+
+  /* Build: labs side by side. */
+  .build-hub .lab-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 22px; }
+  .build-hub .lab-list li { display: flex; }
+  .build-hub .lab-card { padding: 16px; }
+  .build-hub .foot { margin-top: 34px; }
+
+  /* Sheets open as a centred card, not glued to the bottom of a wide screen. */
+  .sheet-backdrop { align-items: center; padding: 24px; }
+  .sheet { max-width: 480px; border-radius: 28px; padding: 28px 26px 26px; box-shadow: 0 30px 60px -24px rgba(21, 25, 92, 0.5); animation: sheetPop 0.3s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+  @keyframes sheetPop { from { transform: translateY(18px) scale(0.96); opacity: 0; } }
+
+  /* Episodes and labs: a little more room, and the action bar runs the full width, button on the right. */
+  .screen.lesson { max-width: 760px; }
+  .lesson .stage { padding: 28px 0 40px; }
+  .screen.lab { max-width: 700px; }
+  .lesson-foot {
+    margin: 0 calc(50% - 50vw); padding: 18px calc(50vw - 50%) 22px; border: 0; border-top: 2px solid var(--lavender); border-radius: 0;
+    display: flex; align-items: center; gap: 24px;
+  }
+  .lesson-foot .feedback { flex: 1; margin: 0; align-items: center; }
+  .lesson-foot .feedback p { padding-top: 0; font-size: 18px; }
+  .lesson-foot .btn--xl { width: auto; min-width: 260px; margin-left: auto; }
+
+  /* First visit: Papi beside the welcome instead of stacked above it. */
+  .screen.welcome { max-width: 1040px; }
+  .welcome-body { flex: 1; max-width: none; display: grid; grid-template-columns: 340px 440px; justify-content: center; align-content: center; column-gap: 64px; row-gap: 16px; padding-bottom: 40px; }
+  .welcome-body > * { grid-column: 2; }
+  .welcome-body > .papi { grid-column: 1; grid-row: 1 / span 6; justify-self: center; align-self: center; width: 320px !important; }
+  .welcome-body > .btn-link { justify-self: center; }
+  .welcome .bubble { text-align: left; }
+  .welcome .bubble::before { top: 50%; left: -11px; transform: translateY(-50%) rotate(45deg); box-shadow: -2px 2px 0 0 var(--lavender); }
+  .welcome-fine { text-align: center; }
+}
+
+@media (min-width: 1024px) and (hover: hover) {
+  .foot-hint { display: block; color: var(--ink-3); font-weight: 800; font-size: 14px; }
+}

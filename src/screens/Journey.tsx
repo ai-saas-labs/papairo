@@ -59,6 +59,11 @@ export function Journey({ progress, onOpen, onWantBuild, onBuild, onSeeSkills, o
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  const openSkills = () => {
+    setSkills(true)
+    onSeeSkills()
+  }
+
   const tapLocked = (ep: Episode) => {
     setNudge(ep.id)
     navigator.vibrate?.([20, 40, 20])
@@ -79,7 +84,7 @@ export function Journey({ progress, onOpen, onWantBuild, onBuild, onSeeSkills, o
     const height = pts[pts.length - 1].y + 56
 
     return (
-      <section key={part.id} className={`part ${partDone === eps.length ? 'part--done' : ''}`} aria-label={`Part ${part.number}: ${part.title}`}>
+      <section key={part.id} id={part.id} className={`part ${partDone === eps.length ? 'part--done' : ''}`} aria-label={`Part ${part.number}: ${part.title}`}>
         <header className="part-head">
           <span className="part-emoji">{part.emoji}</span>
           <div className="part-text">
@@ -146,64 +151,130 @@ export function Journey({ progress, onOpen, onWantBuild, onBuild, onSeeSkills, o
         <button className="mode" onClick={() => setSoon('master')}>🏆 Master <span>soon</span></button>
       </nav>
 
-      <section className="hero">
-        <div className="hero-text">
-          <p className="hero-hi">{current ? greeting : `You did it${progress.name ? `, ${progress.name}` : ''}!`}</p>
-          <p className="hero-level">
-            Level {level} · <strong>{title}</strong>
-          </p>
-          <div className="part-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Episodes finished">
-            <div className="part-progress-fill" style={{ width: `${(done / total) * 100}%` }} />
+      <div className="journey-main">
+        <section className="hero">
+          <div className="hero-text">
+            <p className="hero-hi">{current ? greeting : `You did it${progress.name ? `, ${progress.name}` : ''}!`}</p>
+            <p className="hero-level">
+              Level {level} · <strong>{title}</strong>
+            </p>
+            <div className="part-progress" role="progressbar" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} aria-label="Episodes finished">
+              <div className="part-progress-fill" style={{ width: `${(done / total) * 100}%` }} />
+            </div>
+            <p className="hero-sub">
+              {done} of {total} episodes done
+            </p>
+            {done > 0 && (
+              <button className="hero-skills" onClick={openSkills}>
+                🧠 {done} skill{done === 1 ? '' : 's'} so far <span aria-hidden>›</span>
+              </button>
+            )}
           </div>
-          <p className="hero-sub">
-            {done} of {total} episodes done
-          </p>
-          {done > 0 && (
-            <button
-              className="hero-skills"
-              onClick={() => {
-                setSkills(true)
-                onSeeSkills()
-              }}
-            >
-              🧠 {done} skill{done === 1 ? '' : 's'} so far <span aria-hidden>›</span>
-            </button>
-          )}
-        </div>
-        <Papi pose={!current ? 'graduation' : done === 0 ? 'happy' : 'proud'} size={current ? 108 : 130} />
-      </section>
+          <Papi pose={!current ? 'graduation' : done === 0 ? 'happy' : 'proud'} size={current ? 108 : 130} />
+        </section>
 
-      {current && (
-        <button className="continue-card" onClick={() => onOpen(current.id)}>
-          <span className="continue-emoji">{current.emoji}</span>
-          <span className="continue-text">
-            <small>
-              {resumeIdx > 0 ? `Pick up where you left off · card ${resumeIdx + 1} of ${current.cards.length}` : `${done === 0 ? 'Start here' : 'Up next'} · Episode ${current.number} · ~${current.minutes} min`}
-            </small>
-            <strong>{current.title}</strong>
+        {current && (
+          <button className="continue-card" onClick={() => onOpen(current.id)}>
+            <span className="continue-emoji">{current.emoji}</span>
+            <span className="continue-text">
+              <small>
+                {resumeIdx > 0 ? `Pick up where you left off · card ${resumeIdx + 1} of ${current.cards.length}` : `${done === 0 ? 'Start here' : 'Up next'} · Episode ${current.number} · ~${current.minutes} min`}
+              </small>
+              <strong>{current.title}</strong>
+            </span>
+            <span className="continue-go" aria-hidden>▶</span>
+          </button>
+        )}
+
+        {parts.map(renderPart)}
+
+        <button className="teaser" onClick={onBuild}>
+          <Papi pose="building" size={84} motion="none" />
+          <span>
+            <small>New · Build</small>
+            <strong>Build what you learn</strong>
+            <em>Hands-on labs: train your own classifier, tune a model's weights, and run a real language model in your browser.</em>
           </span>
-          <span className="continue-go" aria-hidden>▶</span>
         </button>
-      )}
 
-      {parts.map(renderPart)}
+        <footer className="foot">
+          <NotifyForm source="journey_footer" />
+          <p className="foot-note">More episodes are on the way. Your progress is saved on this device.</p>
+          <button className="btn-link btn-link--muted" onClick={() => (confirmReset ? onReset() : setConfirmReset(true))} onBlur={() => setConfirmReset(false)}>
+            {confirmReset ? 'Tap again to erase your progress' : 'Start over'}
+          </button>
+        </footer>
+      </div>
 
-      <button className="teaser" onClick={onBuild}>
-        <Papi pose="building" size={84} motion="none" />
-        <span>
-          <small>New · Build</small>
-          <strong>Build what you learn</strong>
-          <em>Hands-on labs: train your own classifier, tune a model's weights, and run a real language model in your browser.</em>
-        </span>
-      </button>
+      {/* Desktop only (hidden below 1024px): uses the space beside the path. */}
+      <aside className="journey-side" aria-label="Your progress">
+        <section className="side-card">
+          <h2 className="side-title">Your path</h2>
+          <ol className="side-parts">
+            {parts.map((part) => {
+              const n = part.episodes.filter((e) => progress.completed.includes(e.id)).length
+              const all = n === part.episodes.length
+              const here = current ? part.episodes.some((e) => e.id === current.id) : false
+              return (
+                <li key={part.id}>
+                  <button
+                    className={`side-part ${all ? 'side-part--done' : ''} ${here ? 'side-part--here' : ''}`}
+                    onClick={() => document.getElementById(part.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+                  >
+                    <span className="side-part-emoji" aria-hidden>
+                      {all ? '⭐' : part.emoji}
+                    </span>
+                    <span className="side-part-text">
+                      <strong>{part.title}</strong>
+                      <span className="side-bar" aria-hidden>
+                        <i style={{ width: `${(n / part.episodes.length) * 100}%` }} />
+                      </span>
+                    </span>
+                    <span className="side-part-count">
+                      {n}/{part.episodes.length}
+                    </span>
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
 
-      <footer className="foot">
-        <NotifyForm source="journey_footer" />
-        <p className="foot-note">More episodes are on the way. Your progress is saved on this device.</p>
-        <button className="btn-link btn-link--muted" onClick={() => (confirmReset ? onReset() : setConfirmReset(true))} onBlur={() => setConfirmReset(false)}>
-          {confirmReset ? 'Tap again to erase your progress' : 'Start over'}
+        <section className="side-card side-card--skills">
+          <h2 className="side-title">What you can do now</h2>
+          {done === 0 ? (
+            <p className="side-empty">Finish your first episode to earn your first skill. Each one takes about a minute.</p>
+          ) : (
+            <>
+              <ul className="cando-list">
+                {allEpisodes
+                  .filter((e) => progress.completed.includes(e.id))
+                  .slice(-3)
+                  .reverse()
+                  .map((e) => (
+                    <li key={e.id}>{e.canDo}</li>
+                  ))}
+              </ul>
+              <button className="side-more" onClick={openSkills}>
+                See all {done} skill{done === 1 ? '' : 's'} <span aria-hidden>›</span>
+              </button>
+            </>
+          )}
+        </section>
+
+        <button className="teaser teaser--side" onClick={onBuild}>
+          <Papi pose="building" size={64} motion="none" />
+          <span>
+            <small>New · Build</small>
+            <strong>Build what you learn</strong>
+            <em>Hands-on labs that run right in your browser.</em>
+          </span>
         </button>
-      </footer>
+
+        <p className="side-tip">
+          In an episode, <kbd>Enter</kbd> continues and <kbd>Esc</kbd> leaves.
+        </p>
+      </aside>
 
       {peek && (
         <Sheet onClose={() => setPeek(null)} label={`Episode ${peek.number}: ${peek.title}`}>

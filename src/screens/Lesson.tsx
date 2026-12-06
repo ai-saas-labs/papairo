@@ -151,6 +151,11 @@ export function Lesson({ episode, replay, startAt, startXp, onExit, onFinish }: 
             <p>{feedback.text}</p>
           </div>
         )}
+        {canNext && !feedback && (
+          <p className="foot-hint" aria-hidden>
+            Press <kbd>Enter</kbd> to {last ? 'finish' : 'continue'}
+          </p>
+        )}
         {!canNext && action ? (
           <button className="btn btn--xl btn--gold" onClick={action.run} disabled={action.disabled}>
             {action.label}
