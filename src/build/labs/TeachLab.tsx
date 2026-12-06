@@ -1,367 +1,479 @@
-import { useEffect, useRef, useState } from 'react'
-import { LabFrame, UnderTheHood, type Coach } from '../LabFrame'
-import { DrawPad, type DrawPadHandle } from '../DrawPad'
-import { Bars, LineChart, PixelGrid } from '../viz'
-import { argmax, Classifier, toGrid } from '../ml'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { Pose } from '../../content/types'
+import { LabShell, NameIt, Pick, useSteps } from '../LabShell'
+import { judge, lean, learn, pieces, wordsOf, type Example, type Label, type Notebook } from '../spam'
 import type { LabProps } from './types'
 
-const CLASSES = [
-  { emoji: '⭕', name: 'circle' },
-  { emoji: '✖️', name: 'cross' },
-]
-const NEED = 4
-const STAGES = ['Collect examples', 'Train your model', 'Test it', 'Break it with bad data']
+const CHAPTERS = ['Teach Papi', 'Peek inside', 'Test it', 'The trap', 'Fix it']
+const STEPS = [
+  { id: 'intro', chapter: 0 },
+  { id: 'label', chapter: 0 },
+  { id: 'data', chapter: 0 },
+  { id: 'peek', chapter: 1 },
+  { id: 'test1', chapter: 2 },
+  { id: 'test2', chapter: 2 },
+  { id: 'own', chapter: 2 },
+  { id: 'model', chapter: 2 },
+  { id: 'trap', chapter: 3 },
+  { id: 'how', chapter: 3 },
+  { id: 'fix', chapter: 4 },
+] as const
 
-type Example = { id: number; grid: Float32Array; label: number; truth: number }
-type Test = { grid: Float32Array; truth: number }
+const S: Label = 'spam'
+const F: Label = 'friend'
+const NAME = { spam: 'Spam', friend: 'Friend' }
+const ICON = { spam: '🚫', friend: '💛' }
+
+/** The first eight messages the learner labels. In every one, "free" is spam. That is the trap. */
+const FIRST: Example[] = [
+  { text: 'You WON a free prize! Click now', label: S },
+  { text: "Dinner at mom's tonight?", label: F },
+  { text: 'Free gift card! Click to claim', label: S },
+  { text: 'Running late, see you at school', label: F },
+  { text: 'Happy birthday! See you tonight', label: F },
+  { text: 'Win cash today! Free entry', label: S },
+  { text: 'Claim your prize money now', label: S },
+  { text: 'Can you call mom after school?', label: F },
+]
+/** Friendly messages that also say "free" and "lunch": the missing examples. */
+const MORE: Example[] = [
+  { text: "I'm free after work, call me", label: F },
+  { text: 'Feel free to bring your sister', label: F },
+  { text: 'Are we free on Sunday? Movie time!', label: F },
+  { text: 'Lunch at my place tomorrow?', label: F },
+]
+const TEST1 = 'Click to win a free phone!'
+const TEST2 = 'See you at dinner, mom'
+const TRAP = 'Are you free for lunch?'
+const STILL = 'Free prize! Click now'
+const IDEAS = ['Win a free trip now', 'Mom says dinner is ready', 'Hello, how are you?']
+
+const side = (p: number): Label => (p > 0.5 ? S : F)
+const pct = (p: number) => Math.round(Math.max(p, 1 - p) * 100)
+const list = (ws: string[]) => ws.map((w) => `“${w}”`).join(', ')
 
 export function TeachLab({ lab, onExit, onFinish }: LabProps) {
-  const [stage, setStage] = useState(0)
+  const { id, step, at, of, next, last } = useSteps(lab.id, STEPS)
+
   const [examples, setExamples] = useState<Example[]>([])
-  const [preview, setPreview] = useState<Float32Array | null>(null)
-  const pad = useRef<DrawPadHandle>(null)
+  const nb = useMemo(() => learn(examples), [examples])
+  const [oops, setOops] = useState('')
+  const [fresh, setFresh] = useState<string[]>([])
+  const [leaving, setLeaving] = useState<Label | null>(null)
 
-  // Training state. The model lives in a ref; React state holds what we draw.
-  const model = useRef(new Classifier(2))
-  const [weights, setWeights] = useState<Float32Array[]>(model.current.W.map((w) => w.slice()))
-  const [losses, setLosses] = useState<number[]>([])
-  const [acc, setAcc] = useState(0)
-  const [training, setTraining] = useState(false)
-  const [rounds, setRounds] = useState(0)
+  const [peek, setPeek] = useState<string | null>(null)
+  const [guess, setGuess] = useState<Label | null>(null)
+  const [scanned, setScanned] = useState(false)
+  const [own, setOwn] = useState('')
+  const [asked, setAsked] = useState('')
+  const [tried, setTried] = useState<string[]>([])
+  const [how, setHow] = useState<'rule' | 'data' | null>(null)
+  const [asking, setAsking] = useState(false)
 
-  // Testing.
-  const [probs, setProbs] = useState<number[] | null>(null)
-  const [tests, setTests] = useState<Test[]>([])
-  const [testScore, setTestScore] = useState<number | null>(null)
-
-  // Breaking.
-  const [retrained, setRetrained] = useState<{ flipped: number; score: number } | null>(null)
-  const [fixed, setFixed] = useState<number | null>(null)
-
-  const count = (k: number) => examples.filter((e) => e.label === k).length
-  const flipped = examples.filter((e) => e.label !== e.truth).length
-
-  /** Runs real gradient descent, one round per frame, so you can watch the weights form. */
-  const train = (rounds: number, fresh = false, then?: (m: Classifier) => void) => {
-    if (fresh) {
-      model.current = new Classifier(2)
-      setLosses([])
-    }
-    const xs = examples.map((e) => e.grid)
-    const ys = examples.map((e) => e.label)
-    setTraining(true)
-    let left = rounds
-    const tick = () => {
-      const steps = rounds > 10 ? 2 : 1
-      const ls: number[] = []
-      for (let s = 0; s < steps && left > 0; s++, left--) ls.push(model.current.epoch(xs, ys, 0.04))
-      setLosses((l) => [...l, ...ls])
-      setWeights(model.current.W.map((w) => w.slice()))
-      setAcc(model.current.accuracy(xs, ys))
-      if (left > 0) requestAnimationFrame(tick)
-      else {
-        setTraining(false)
-        then?.(model.current)
-      }
-    }
-    requestAnimationFrame(tick)
-  }
-
-  const scoreTests = (m: Classifier) => tests.filter((t) => argmax(m.probs(t.grid)) === t.truth).length
-
-  // Keep the "what Papi sees" preview fresh when moving between stages.
+  // Each new step starts clean.
   useEffect(() => {
-    pad.current?.clear()
-    setPreview(null)
-    setProbs(null)
-  }, [stage])
+    setOops('')
+    setGuess(null)
+    setScanned(false)
+    setAsking(false)
+    setFresh([])
+  }, [id])
 
-  const addExample = (label: number) => {
-    const c = pad.current?.canvas()
-    const grid = c && toGrid(c)
-    if (!grid) return
-    setExamples((ex) => [...ex, { id: Date.now(), grid, label, truth: label }])
-    pad.current!.clear()
-    setPreview(null)
+  const queue = id === 'fix' ? MORE : FIRST
+  const done = id === 'fix' ? examples.length - FIRST.length : examples.length
+  const current = queue[done]
+
+  const label = (as: Label) => {
+    if (!current || leaving) return
+    if (as !== current.label) {
+      setOops(current.label === S ? 'Look again. Is it trying to make you click or pay?' : 'Look again. Would a friend send this?')
+      return
+    }
+    setOops('')
+    setLeaving(as)
+    setTimeout(() => {
+      setFresh(wordsOf(current.text))
+      setExamples((ex) => [...ex, current])
+      setLeaving(null)
+    }, 380)
   }
 
-  const onStroke = () => {
-    const c = pad.current?.canvas()
-    const g = c && toGrid(c)
-    setPreview(g || null)
-    if (stage === 2 && g) setProbs(model.current.probs(g))
+  const trapNow = judge(nb, TRAP)
+
+  // ---------- What Papi says, the one task, and when the step is done ----------
+  let pose: Pose = 'curious'
+  let say: ReactNode = ''
+  let task: ReactNode | undefined
+  let win: ReactNode | undefined
+  let winIcon: string | undefined
+  let ready = false
+  let cta: string | undefined
+  let hint = ''
+
+  if (id === 'intro') {
+    pose = 'oops'
+    say = 'Help! My inbox is full of spam, and I can’t tell it from real messages.'
+    ready = true
+    cta = 'Teach Papi'
+  } else if (id === 'label') {
+    ready = done >= FIRST.length
+    pose = ready ? 'happy' : done === 0 ? 'curious' : 'learning'
+    say = ready ? 'That’s 8 examples. Look at my notebook: it is full of clues now!' : done === 0 ? 'Don’t give me rules. Just show me examples, and I’ll look for patterns.' : `Noted! ${list(fresh.slice(0, 3))} → my ${NAME[examples[examples.length - 1].label].toLowerCase()} list.`
+    task = `Spam, or from a friend? (${done + 1} of ${FIRST.length})`
+    win = 'You labelled 8 messages. Papi wrote down every word it saw.'
+  } else if (id === 'data') {
+    pose = 'proud'
+    say = 'You never told me what spam looks like. You just showed me.'
+    ready = true
+  } else if (id === 'peek') {
+    const t = peek ? nb.words[peek] : null
+    ready = peek === 'free'
+    pose = ready ? 'proud' : 'investigating'
+    say = ready ? 'Yes! “free” was in 3 spam messages and 0 friend messages. So now it makes me suspicious.' : 'This is everything I learned. Each dot is one message where I saw that word.'
+    task = 'Tap the word I now trust the least'
+    win = 'Nobody wrote the rule “free = spam”. Papi found it in your examples. That is machine learning.'
+    if (!ready && peek && t) hint = t.spam === 0 ? `“${peek}” only showed up in friend messages. Look at the red words.` : `“${peek}” was in ${t.spam} spam message${t.spam === 1 ? '' : 's'}. One word was in more.`
+  } else if (id === 'test1' || id === 'test2') {
+    const v = judge(nb, id === 'test1' ? TEST1 : TEST2)
+    ready = scanned
+    pose = scanned ? 'happy' : guess ? 'thinking' : 'curious'
+    say = scanned ? `${ICON[side(v.p)]} ${NAME[side(v.p)]}! I’m ${pct(v.p)}% sure. I just added up the clues.` : guess ? 'Reading it word by word…' : id === 'test1' ? 'Exam time! Here is a message I have never seen before.' : 'One more new message. You know how I think now.'
+    task = guess ? undefined : 'Predict: what will Papi say?'
+    win = guess === side(v.p) ? 'You called it. You can read Papi’s mind: it adds up the word clues.' : `Surprise! The coloured words are the clues that pushed Papi to “${NAME[side(v.p)]}”.`
+  } else if (id === 'own') {
+    const v = asked ? judge(nb, asked) : null
+    ready = scanned && tried.length > 0
+    pose = !v || !scanned ? 'curious' : v.known === 0 ? 'oops' : 'happy'
+    say = !v ? 'Now try to fool me. Write any message you like.' : !scanned ? 'Reading it word by word…' : v.known === 0 ? 'No clue! I have never seen any of these words.' : `${ICON[side(v.p)]} ${NAME[side(v.p)]}, ${pct(v.p)}% sure. Grey words are new to me, so I skip them.`
+    task = 'Type a message and ask Papi'
+    win = v && v.known === 0 ? 'Papi only knows the words in your 8 examples. More examples, more words.' : 'Papi judged a message nobody ever showed it. Try another, or continue.'
+  } else if (id === 'model') {
+    pose = 'proud'
+    say = 'My notebook of clues has a real name.'
+    ready = true
+  } else if (id === 'trap') {
+    ready = scanned
+    pose = scanned ? 'oops' : guess === F ? 'thinking' : 'curious'
+    say = scanned ? 'Uh oh. I saw “free” and shouted spam!' : guess === F ? 'A friend, of course. Now let me try…' : 'Your friend Maya sent this one.'
+    task = guess === F ? 'Tap “Ask Papi”' : 'You decide first: spam, or from a friend?'
+    win = 'Papi is wrong, but not broken. In your 8 examples, “free” was only ever in spam.'
+    winIcon = '😬'
+  } else if (id === 'how') {
+    ready = how === 'data'
+    pose = ready ? 'happy' : 'thinking'
+    say = ready ? 'Yes please! Show me that friends say “free” too.' : 'I learned “free” = spam. How do we fix me?'
+    task = 'Pick the fix'
+    if (how === 'rule') hint = 'That is the old way: rules. You would need a new rule for every word, forever.'
+    win = 'You don’t fix a model by rewriting it. You fix it with better examples.'
+  } else if (id === 'fix') {
+    const taught = done >= MORE.length
+    ready = taught && scanned
+    pose = ready ? 'happy' : taught ? 'thinking' : 'learning'
+    say = ready ? `💛 Friend! And I still catch real spam. Thank you, teacher!` : taught ? 'I feel smarter. Ask me about Maya’s message again!' : done === 0 ? 'Here are some messages I never got to see.' : `“${fresh.includes('free') ? 'free' : 'lunch'}” from a friend! Watch my meter drop.`
+    task = taught ? 'Tap “Ask Papi again”' : `Spam, or from a friend? (${done + 1} of ${MORE.length})`
+    win = 'Same Papi, same code. Only the data changed, and the mistake is gone.'
+    cta = 'Finish the build ✨'
   }
 
-  const recordTest = (truth: number) => {
-    if (!preview) return
-    const next = [...tests, { grid: preview, truth }]
-    setTests(next)
-    setTestScore(next.filter((t) => argmax(model.current.probs(t.grid)) === t.truth).length)
-    pad.current?.clear()
-    setPreview(null)
-    setProbs(null)
-  }
-
-  // ---------- Coaching ----------
-  const coach: Coach = (() => {
-    if (stage === 0) {
-      if (examples.length === 0 && !preview) return { pose: 'curious', text: 'Draw a circle or a cross in the box, then tell me which it is. You are making my training data!' }
-      if (examples.length === 0 && preview) return { pose: 'investigating', text: 'See the little grid? That is all I get: 256 numbers, one per square. Now tell me what it is.' }
-      if (count(0) < NEED || count(1) < NEED) return { pose: 'learning', text: `Great! Keep going. Draw them a bit differently each time: big, small, wobbly. Variety makes me smarter.` }
-      return { pose: 'happy', text: `${examples.length} examples! That is a real dataset. Let's teach me with it.` }
-    }
-    if (stage === 1) {
-      if (losses.length === 0) return { pose: 'thinking', text: 'My weights start at zero, so I know nothing. Tap Train to run one round: I guess every example, check my mistakes, and nudge the weights.' }
-      if (acc < 1) return { pose: 'learning', text: `Round ${losses.length}. Watch the maps fill in: they are my weights. Indigo squares say "yes, this class", coral squares say "no".` }
-      return { pose: 'proud', text: `I get all ${examples.length} of your examples right now, and the error line keeps falling. The maps are literally what I learned.` }
-    }
-    if (stage === 2) {
-      if (tests.length === 0) return { pose: 'curious', text: 'Now draw a NEW one I have never seen. I will guess before you tell me. This is the exam!' }
-      if (tests.length < 3) return { pose: testScore === tests.length ? 'happy' : 'oops', text: `${testScore} of ${tests.length} right so far. Try a tricky one: tiny, tilted, or in a corner.` }
-      return { pose: 'proud', text: `I got ${testScore} of ${tests.length} of drawings I had never seen. That is learning from examples, not rules.` }
-    }
-    if (!retrained) {
-      if (flipped === 0) return { pose: 'oops', text: 'Time to be naughty. Tap some of your examples to give them the WRONG label. This is what messy real-world data looks like.' }
-      return { pose: 'investigating', text: `${flipped} wrong label${flipped === 1 ? '' : 's'}. Now retrain me from scratch on this data and see what happens.` }
-    }
-    if (fixed !== null) return { pose: 'happy', text: `Clean data back, and I am back to ${fixed} of ${tests.length}. Same code, same model: only the data changed.` }
-    if (retrained.score < (testScore ?? 0)) return { pose: 'oops', text: `Ouch! I dropped from ${testScore} to ${retrained.score} of ${tests.length} on your test drawings. Garbage in, garbage out. Look how muddy my maps got.` }
-    return { pose: 'thinking', text: `Still ${retrained.score} of ${tests.length}. I can survive a few bad labels. Flip more and retrain, and watch me crack.` }
-  })()
-
-  const ready =
-    stage === 0 ? count(0) >= NEED && count(1) >= NEED : stage === 1 ? acc >= 0.9 && losses.length >= 5 && !training : stage === 2 ? tests.length >= 3 : retrained !== null && !training
-  const goal =
-    stage === 0
-      ? `Draw and label ${NEED} of each (${CLASSES.map((c, k) => `${c.emoji} ${Math.min(count(k), NEED)}/${NEED}`).join(' · ')})`
-      : stage === 1
-        ? 'Train until Papi gets at least 90% of your examples right'
-        : stage === 2
-          ? `Test Papi on 3 new drawings (${tests.length}/3)`
-          : flipped === 0
-            ? 'Tap examples to give them the wrong label'
-            : 'Retrain on the bad data'
-
-  const next = () => {
-    if (stage === 1) setRounds(losses.length)
-    if (stage < STAGES.length - 1) return setStage(stage + 1)
+  const onNext = () => {
+    if (!last) return next()
     onFinish([
-      `Drew ${examples.length} examples and labelled every one yourself`,
-      `Trained ${rounds} rounds of gradient descent on 514 numbers`,
-      `Papi passed ${testScore} of ${tests.length} of your test drawings`,
-      retrained ? `With ${retrained.flipped} wrong labels it scored ${retrained.score} of ${tests.length}` : 'Saw how bad labels poison a model',
+      `Labelled ${examples.length} messages: that was your training data`,
+      `Papi learned ${Object.keys(nb.words).length} word clues from them, with no rules written`,
+      tried.length ? `Tested it on your own message: “${tried[0].slice(0, 40)}”` : 'Tested it on messages it had never seen',
+      'Caught the “free” mistake and fixed it with 4 better examples',
     ])
   }
 
-  const Gallery = ({ flip }: { flip?: boolean }) => (
-    <div className="gallery">
-      {CLASSES.map((c, k) => (
-        <div key={k} className="gallery-col">
-          <strong>
-            {c.emoji} labelled “{c.name}” <span>{count(k)}</span>
-          </strong>
-          <div className="gallery-items">
-            {examples
-              .filter((e) => e.label === k)
-              .map((e) => (
-                <button
-                  key={e.id}
-                  className={`gallery-item ${e.label !== e.truth ? 'gallery-item--bad' : ''}`}
-                  disabled={!flip || training}
-                  onClick={() => {
-                    setExamples((ex) => ex.map((x) => (x.id === e.id ? { ...x, label: 1 - x.label } : x)))
-                    setRetrained(null)
-                    setFixed(null)
-                  }}
-                  aria-label={`${CLASSES[e.truth].name} drawing labelled ${c.name}${flip ? '. Tap to flip its label.' : ''}`}
-                >
-                  <PixelGrid values={e.grid} size={40} />
-                  {e.label !== e.truth && <span className="gallery-bad">⚠️</span>}
-                </button>
-              ))}
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-
-  const WeightMaps = () => (
-    <div className="weight-maps">
-      {CLASSES.map((c, k) => (
-        <div key={k} className="weight-map">
-          <PixelGrid values={weights[k]} mode="weights" size={110} label={`Weights for ${c.name}`} />
-          <small>
-            {c.emoji} what “{c.name}” means to Papi
-          </small>
-        </div>
-      ))}
-    </div>
-  )
-
   return (
-    <LabFrame lab={lab} stages={STAGES} stage={stage} coach={coach} goal={goal} ready={ready} onNext={next} onExit={onExit}>
-      {stage === 0 && (
-        <>
-          <div className="draw-row">
-            <DrawPad ref={pad} onStroke={onStroke} hint={`Draw a ${CLASSES[0].emoji} or a ${CLASSES[1].emoji}`} />
-            <div className="sees">
-              <PixelGrid values={preview} size={96} label="What Papi sees: your drawing as 16 by 16 numbers" />
-              <small>What Papi sees</small>
+    <LabShell
+      lab={lab}
+      chapters={CHAPTERS}
+      chapter={step.chapter}
+      at={at}
+      of={of}
+      stepKey={id}
+      pose={pose}
+      say={say}
+      task={task}
+      win={win}
+      winIcon={winIcon}
+      oops={oops || hint}
+      ready={ready}
+      cta={cta}
+      onNext={onNext}
+      onExit={onExit}
+    >
+      {id === 'intro' && (
+        <div className="inbox" aria-label="Papi's inbox">
+          {['You WON a free prize! Click now', "Dinner at mom's tonight?", 'Free gift card! Click to claim', 'Running late, see you at school'].map((t, i) => (
+            <div key={t} className="sms sms--sm" style={{ animationDelay: `${0.15 + i * 0.18}s` }}>
+              <span className="sms-ico">❓</span>
+              {t}
             </div>
-          </div>
-          <div className="label-row">
-            {CLASSES.map((c, k) => (
-              <button key={k} className="btn btn--ghost label-btn" disabled={!preview} onClick={() => addExample(k)}>
-                It's a {c.emoji}
+          ))}
+          <p className="lab-note">You won’t write a single rule. You will teach Papi with examples.</p>
+        </div>
+      )}
+
+      {(id === 'label' || id === 'fix') && (
+        <>
+          {id === 'fix' && <Meter label={`“${TRAP}”`} p={trapNow.p} />}
+          {current ? (
+            <>
+              <div key={current.text} className={`sms sms--big ${leaving ? `sms--to-${leaving}` : ''} ${oops ? 'shake' : ''}`}>
+                {current.text}
+              </div>
+              <div className="verdict-row">
+                <button className="verdict-btn verdict-btn--spam" onClick={() => label(S)}>
+                  🚫 Spam
+                </button>
+                <button className="verdict-btn verdict-btn--friend" onClick={() => label(F)}>
+                  💛 Friend
+                </button>
+              </div>
+            </>
+          ) : id === 'fix' ? (
+            <>
+              <Scan key={asking ? 'go' : 'wait'} nb={nb} text={TRAP} play={asking} onDone={() => setScanned(true)} hideMeter />
+              {!asking && (
+                <button className="btn btn--gold btn--xl" onClick={() => setAsking(true)}>
+                  🔍 Ask Papi again
+                </button>
+              )}
+              {scanned && (
+                <p className="still">
+                  Still caught: “{STILL}” → <b>🚫 Spam, {pct(judge(nb, STILL).p)}% sure</b>
+                </p>
+              )}
+            </>
+          ) : null}
+          <NotebookView nb={nb} fresh={fresh} only={id === 'fix' ? ['free', 'lunch', 'click', 'prize', ...fresh] : undefined} />
+        </>
+      )}
+
+      {id === 'data' && (
+        <NameIt emoji="🗂️" term="Training data" did="You made 8 pieces of it, one tap at a time.">
+          Examples with the right answer attached. It is the only thing a model learns from.
+        </NameIt>
+      )}
+
+      {id === 'peek' && <NotebookView nb={nb} fresh={[]} picked={peek} onPick={setPeek} big />}
+
+      {(id === 'test1' || id === 'test2') && (
+        <>
+          <Scan key={id} nb={nb} text={id === 'test1' ? TEST1 : TEST2} play={guess !== null} onDone={() => setScanned(true)} />
+          {!scanned && (
+            <Pick
+              options={[
+                { id: S, label: 'Spam', emoji: '🚫' },
+                { id: F, label: 'Friend', emoji: '💛' },
+              ]}
+              value={guess}
+              onPick={setGuess}
+            />
+          )}
+          <NotebookView nb={nb} fresh={[]} />
+        </>
+      )}
+
+      {id === 'own' && (
+        <>
+          <form
+            className="ask"
+            onSubmit={(e) => {
+              e.preventDefault()
+              const t = own.trim()
+              if (!t) return
+              setScanned(false)
+              setAsked(t)
+              setTried((x) => [...x, t])
+            }}
+          >
+            <input className="lab-input" value={own} onChange={(e) => setOwn(e.target.value)} placeholder="Type a message…" maxLength={80} aria-label="Your message" />
+            <button className="btn btn--gold" disabled={!own.trim()}>
+              Ask Papi
+            </button>
+          </form>
+          <div className="chips">
+            {IDEAS.map((t) => (
+              <button key={t} className="chip chip--sm" onClick={() => setOwn(t)}>
+                {t}
               </button>
             ))}
-            <button className="btn-link btn-link--muted" disabled={!preview} onClick={() => (pad.current?.clear(), setPreview(null))}>
-              Clear
-            </button>
           </div>
-          {examples.length > 0 && <Gallery />}
-          <UnderTheHood title="Why does Papi only see a tiny grid?">
-            <p>
-              Your drawing is cropped to the ink, centred, and shrunk to 16×16 squares. Each square becomes a number from 0 (blank) to 1 (full ink). Those 256
-              numbers are the only thing the model ever gets. Real image models do the same, just with millions of pixels.
-            </p>
-          </UnderTheHood>
+          {asked && <Scan key={`${asked}-${tried.length}`} nb={nb} text={asked} play onDone={() => setScanned(true)} />}
         </>
       )}
 
-      {stage === 1 && (
-        <>
-          <WeightMaps />
-          <div className="train-stats">
-            <LineChart values={losses} label={losses.length ? `Error: ${losses[losses.length - 1].toFixed(3)} (lower is better)` : 'Error: not trained yet'} />
-            <div className="big-stat">
-              <strong>{Math.round(acc * 100)}%</strong>
-              <small>of your {examples.length} examples right</small>
-            </div>
-          </div>
-          <div className="label-row">
-            <button className="btn btn--gold" disabled={training} onClick={() => train(1)}>
-              🏋️ Train 1 round
-            </button>
-            <button className="btn btn--ghost" disabled={training} onClick={() => train(30)}>
-              ⏩ 30 rounds
-            </button>
-          </div>
-          <UnderTheHood title="What happens in one round?">
-            <ol>
-              <li>Papi multiplies each of the 256 numbers by a weight and adds them up, once per class.</li>
-              <li>Those scores become probabilities (softmax). The error is how unsure Papi was about the right answer.</li>
-              <li>Every weight moves a tiny step in the direction that lowers the error. That is gradient descent.</li>
-            </ol>
-            <p>That is 2 × 256 weights + 2 biases = 514 numbers, all learned from your drawings.</p>
-          </UnderTheHood>
-        </>
+      {id === 'model' && (
+        <NameIt emoji="📒" term="Model" did={`Yours holds ${Object.keys(nb.words).length} word clues. A chatbot’s model holds billions of numbers.`}>
+          What is left after training: the patterns found in the examples. It can judge things it has never seen.
+        </NameIt>
       )}
 
-      {stage === 2 && (
+      {id === 'trap' && (
         <>
-          <div className="draw-row">
-            <DrawPad ref={pad} onStroke={onStroke} hint="Draw a new one" />
-            <div className="sees">
-              <PixelGrid values={preview} size={96} />
-              <small>What Papi sees</small>
-            </div>
-          </div>
-          {probs && (
-            <div className="guess">
-              <p className="guess-title">
-                Papi guesses: <strong>{CLASSES[argmax(probs)].emoji} {CLASSES[argmax(probs)].name}</strong>
-              </p>
-              <Bars items={CLASSES.map((c, k) => ({ label: `${c.emoji} ${c.name}`, p: probs[k] }))} highlight={argmax(probs)} />
-              <p className="guess-ask">What did you actually draw?</p>
-              <div className="label-row">
-                {CLASSES.map((c, k) => (
-                  <button key={k} className="btn btn--ghost label-btn" onClick={() => recordTest(k)}>
-                    A {c.emoji}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-          {tests.length > 0 && (
-            <div className="test-strip" aria-label="Your test drawings">
-              {tests.map((t, i) => {
-                const ok = argmax(model.current.probs(t.grid)) === t.truth
-                return (
-                  <span key={i} className={`test-chip ${ok ? 'ok' : 'miss'}`}>
-                    <PixelGrid values={t.grid} size={36} />
-                    {ok ? '✓' : '✗'}
-                  </span>
-                )
-              })}
-            </div>
-          )}
-        </>
-      )}
-
-      {stage === 3 && (
-        <>
-          <p className="lab-note">Tap an example to flip its label. ⚠️ marks a lie.</p>
-          <Gallery flip />
-          <WeightMaps />
-          <div className="label-row">
-            <button
-              className="btn btn--gold"
-              disabled={training || flipped === 0}
-              onClick={() => {
-                setFixed(null)
-                train(40, true, (m) => setRetrained({ flipped, score: scoreTests(m) }))
+          <Scan nb={nb} text={TRAP} play={asking} onDone={() => setScanned(true)} />
+          {guess !== F ? (
+            <Pick
+              options={[
+                { id: S, label: 'Spam', emoji: '🚫' },
+                { id: F, label: 'Friend', emoji: '💛' },
+              ]}
+              value={guess}
+              correct={F}
+              onPick={(g) => {
+                setGuess(g)
+                setOops(g === F ? '' : 'Hmm. Maya is your friend, and she is only asking about lunch.')
               }}
-            >
-              🔁 Retrain on this data
-            </button>
-            {retrained && flipped > 0 && (
-              <button
-                className="btn btn--ghost"
-                disabled={training}
-                onClick={() => {
-                  const clean = examples.map((e) => ({ ...e, label: e.truth }))
-                  setExamples(clean)
-                  model.current = new Classifier(2)
-                  setLosses([])
-                  const xs = clean.map((e) => e.grid)
-                  const ys = clean.map((e) => e.label)
-                  const ls: number[] = []
-                  for (let i = 0; i < 40; i++) ls.push(model.current.epoch(xs, ys, 0.04))
-                  setLosses(ls)
-                  setWeights(model.current.W.map((w) => w.slice()))
-                  setFixed(scoreTests(model.current))
-                }}
-              >
-                🧹 Clean the data
+            />
+          ) : (
+            !asking && (
+              <button className="btn btn--gold btn--xl" onClick={() => setAsking(true)}>
+                🔍 Ask Papi
               </button>
-            )}
-          </div>
-          {retrained && (
-            <div className="compare">
-              <div>
-                <small>Clean data</small>
-                <strong>
-                  {testScore}/{tests.length}
-                </strong>
-              </div>
-              <span aria-hidden>→</span>
-              <div className={retrained.score < (testScore ?? 0) ? 'compare-bad' : ''}>
-                <small>{retrained.flipped} bad labels</small>
-                <strong>
-                  {retrained.score}/{tests.length}
-                </strong>
-              </div>
-            </div>
+            )
           )}
-          <UnderTheHood title="Why does this matter?">
-            <p>
-              A model can only be as good as the examples it learns from. Real datasets have mislabelled photos, missing groups and biased samples, and the model
-              learns those mistakes just as faithfully as the truth. That is why AI teams spend most of their time on data, not code.
-            </p>
-          </UnderTheHood>
+          {scanned && <NotebookView nb={nb} fresh={[]} picked="free" only={['free', 'click', 'prize', 'mom', 'tonight']} />}
         </>
       )}
-    </LabFrame>
+
+      {id === 'how' && (
+        <>
+          <div className="sms sms--big sms--wrong">
+            {TRAP}
+            <span className="sms-stamp">🚫 Papi said spam</span>
+          </div>
+          <Pick
+            stack
+            options={[
+              { id: 'rule', label: 'Write a special rule: “free” is okay', emoji: '✍️' },
+              { id: 'data', label: 'Show Papi more examples', emoji: '🗂️' },
+            ]}
+            value={how}
+            correct="data"
+            onPick={setHow}
+          />
+        </>
+      )}
+    </LabShell>
+  )
+}
+
+// ---------- Pieces of the screen ----------
+
+const tone = (l: number | null) => (l === null ? 'new' : l > 0.25 ? 'spam' : l < -0.25 ? 'friend' : 'even')
+
+/** Papi's notebook: every word it has seen, with one dot per message it was in. */
+function NotebookView({ nb, fresh, picked, onPick, big, only }: { nb: Notebook; fresh: string[]; picked?: string | null; onPick?: (w: string) => void; big?: boolean; only?: string[] }) {
+  const words = Object.keys(nb.words)
+    .filter((w) => !only || only.includes(w))
+    .sort((a, b) => lean(nb, b)! - lean(nb, a)! || nb.words[b].spam + nb.words[b].friend - nb.words[a].spam - nb.words[a].friend)
+  return (
+    <section className={`notebook ${big ? 'notebook--big' : ''}`} aria-label="Papi's notebook">
+      <header>
+        <strong>📒 Papi’s notebook</strong>
+        <small>
+          <i className="dot dot--spam" /> seen in spam <i className="dot dot--friend" /> seen from a friend
+        </small>
+      </header>
+      {words.length === 0 ? (
+        <p className="notebook-empty">Empty. Papi knows nothing yet.</p>
+      ) : (
+        <div className="notebook-words">
+          {words.map((w) => {
+            const t = nb.words[w]
+            const Tag = onPick ? 'button' : 'span'
+            return (
+              <Tag key={w} className={`nword nword--${tone(lean(nb, w))} ${fresh.includes(w) ? 'nword--fresh' : ''} ${picked === w ? 'nword--picked' : ''}`} onClick={onPick ? () => onPick(w) : undefined} aria-label={`${w}: in ${t.spam} spam and ${t.friend} friend messages`}>
+                {w}
+                <span className="dots-row" aria-hidden>
+                  {Array.from({ length: t.spam }, (_, i) => (
+                    <i key={`s${i}`} className="dot dot--spam" />
+                  ))}
+                  {Array.from({ length: t.friend }, (_, i) => (
+                    <i key={`f${i}`} className="dot dot--friend" />
+                  ))}
+                </span>
+              </Tag>
+            )
+          })}
+        </div>
+      )}
+    </section>
+  )
+}
+
+/** The spam meter: a marker that slides between Friend and Spam. */
+function Meter({ p, label, quiet }: { p: number; label?: string; quiet?: boolean }) {
+  return (
+    <div className="spam-meter" role="img" aria-label={`Spam chance ${Math.round(p * 100)}%`}>
+      {label && (
+        <p className="spam-meter-label">
+          Papi on {label}: <b>{Math.round(p * 100)}% spam</b>
+        </p>
+      )}
+      <div className="spam-meter-track">
+        <span className="spam-meter-end">💛</span>
+        <span className="spam-meter-bar">
+          <i className={`spam-meter-pin ${quiet ? 'spam-meter-pin--quiet' : ''}`} style={{ left: `${p * 100}%` }} />
+        </span>
+        <span className="spam-meter-end">🚫</span>
+      </div>
+    </div>
+  )
+}
+
+/** Papi reads a message one word at a time. Each known word lights up in its colour and pushes the meter. */
+function Scan({ nb, text, play, onDone, hideMeter }: { nb: Notebook; text: string; play: boolean; onDone: () => void; hideMeter?: boolean }) {
+  const parts = useMemo(() => pieces(text), [text])
+  const verdict = useMemo(() => judge(nb, text), [nb, text])
+  const [n, setN] = useState(0)
+  const cb = useRef(onDone)
+  cb.current = onDone
+  useEffect(() => {
+    if (!play) return
+    if (n >= parts.length) {
+      const t = setTimeout(() => cb.current(), 350)
+      return () => clearTimeout(t)
+    }
+    const t = setTimeout(() => setN((x) => x + 1), n === 0 ? 450 : 420)
+    return () => clearTimeout(t)
+  }, [play, n, parts.length])
+  const finished = play && n >= parts.length
+  const p = n === 0 ? 0.5 : verdict.trail[n - 1]
+  const who = verdict.p > 0.5 ? 'spam' : 'friend'
+  return (
+    <div className={`scan ${finished ? `scan--${verdict.known === 0 ? 'none' : who}` : ''}`}>
+      <p className="scan-text">
+        {parts.map((pc, i) => {
+          const t = pc.word ? nb.words[pc.word] : null
+          const cls = i >= n ? '' : !pc.word ? 'sw--skip' : `sw--${tone(lean(nb, pc.word))}`
+          return (
+            <span key={i} className={`sw ${cls} ${i === n - 1 && !finished ? 'sw--now' : ''}`}>
+              {pc.raw}
+              {i < n && t && (
+                <span className="dots-row" aria-hidden>
+                  {Array.from({ length: t.spam }, (_, k) => (
+                    <i key={`s${k}`} className="dot dot--spam" />
+                  ))}
+                  {Array.from({ length: t.friend }, (_, k) => (
+                    <i key={`f${k}`} className="dot dot--friend" />
+                  ))}
+                </span>
+              )}
+              {i < n && pc.word && !t && <span className="sw-q">new</span>}
+            </span>
+          )
+        })}
+      </p>
+      {!hideMeter && play && <Meter p={p} quiet={!play} />}
+      {finished && (
+        <p className="scan-verdict" role="status">
+          {verdict.known === 0 ? '🤷 No clue. All new words.' : `${ICON[who]} ${NAME[who]} · ${pct(verdict.p)}% sure`}
+        </p>
+      )}
+    </div>
   )
 }

@@ -1,306 +1,493 @@
-import { useRef, useState } from 'react'
-import { LabFrame, UnderTheHood, type Coach } from '../LabFrame'
-import { LineChart, Range } from '../viz'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { Pose } from '../../content/types'
+import { LabShell, NameIt, useSteps } from '../LabShell'
+import { Range } from '../viz'
 import type { LabProps } from './types'
 
-// Papi's lemonade stand: hours of sunshine → cups sold. Real-looking, slightly noisy data.
-const X = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
-const Y = [11, 17, 19, 25, 27, 31, 37, 38, 45, 47]
-const STAGES = ['Tune by hand', 'Let Papi train', 'Pick the step size']
-const HAND_GOAL = 3
-const RATES = [
-  { lr: 0.001, label: 'Tiny' },
-  { lr: 0.005, label: 'Small' },
-  { lr: 0.02, label: 'Just right?' },
-  { lr: 0.03, label: 'Big' },
-]
+const CHAPTERS = ['Meet the knobs', 'Tune by hand', 'Papi learns alone', 'Nudge size', 'Use it']
+const STEPS = [
+  { id: 'intro', chapter: 0 },
+  { id: 'knob1', chapter: 0 },
+  { id: 'knob2', chapter: 1 },
+  { id: 'weights', chapter: 1 },
+  { id: 'step', chapter: 2 },
+  { id: 'run', chapter: 2 },
+  { id: 'training', chapter: 2 },
+  { id: 'rate', chapter: 3 },
+  { id: 'use', chapter: 4 },
+] as const
 
-const miss = (w: number, b: number) => Math.sqrt(X.reduce((s, x, i) => s + (w * x + b - Y[i]) ** 2, 0) / X.length)
-const grads = (w: number, b: number) => {
-  let gw = 0
-  let gb = 0
-  X.forEach((x, i) => {
-    const e = w * x + b - Y[i]
-    gw += (2 * e * x) / X.length
-    gb += (2 * e) / X.length
-  })
-  return { gw, gb }
+/** The shop's old receipts: toppings on the pizza, and what was charged. The hidden rule is $6 plain + $2 per topping. */
+const RECEIPTS = [
+  { n: 0, price: 6 },
+  { n: 1, price: 8 },
+  { n: 2, price: 10 },
+  { n: 4, price: 14 },
+]
+const NUDGE = 0.15
+const RATES = [
+  { id: 'tiny', emoji: '🐢', label: 'Tiny', lr: 0.01 },
+  { id: 'medium', emoji: '👟', label: 'Medium', lr: NUDGE },
+  { id: 'huge', emoji: '🦘', label: 'Huge', lr: 0.5 },
+] as const
+type RateId = (typeof RATES)[number]['id']
+const RATE_TRIES = 60
+const TOPPINGS = ['🍄', '🫑', '🧅', '🍅', '🌽', '🍍', '🫒', '🌶️']
+
+const guessFor = (base: number, extra: number, n: number) => base + extra * n
+const totalMiss = (base: number, extra: number) => RECEIPTS.reduce((s, r) => s + Math.abs(guessFor(base, extra, r.n) - r.price), 0)
+/** Money, without noise: $6, $7.50, $-1,204. */
+const money = (v: number) => {
+  if (!Number.isFinite(v) || Math.abs(v) > 99999) return '$∞'
+  const r = Math.round(v * 10) / 10
+  const body = Math.abs(r) >= 1000 ? Math.round(Math.abs(r)).toLocaleString('en-US') : Number.isInteger(r) ? String(Math.abs(r)) : Math.abs(r).toFixed(2)
+  return `${r < 0 ? '−' : ''}$${body}`
 }
-const fmt = (n: number, d = 2) => (Math.abs(n) > 9999 ? n.toExponential(1) : n.toFixed(d))
+const toppingsLabel = (n: number) => (n === 0 ? 'Plain' : `${n} topping${n === 1 ? '' : 's'}`)
+
+type Thought = { n: number; guess: number; price: number; dBase: number; dExtra: number }
 
 export function KnobsLab({ lab, onExit, onFinish }: LabProps) {
-  const [stage, setStage] = useState(0)
-  const [w, setW] = useState(0)
-  const [b, setB] = useState(20)
-  const [handBest, setHandBest] = useState(Infinity)
-  const [moves, setMoves] = useState(0)
+  const { id, step, at, of, next, last } = useSteps(lab.id, STEPS)
 
-  const [steps, setSteps] = useState(0)
-  const [hist, setHist] = useState<number[]>([])
-  const [last, setLast] = useState<{ gw: number; gb: number; dw: number; db: number } | null>(null)
+  const [base, setBase] = useState(2)
+  const [extra, setExtra] = useState(0)
+  const knobs = useRef({ base: 2, extra: 0 })
+  const set = (b: number, e: number) => {
+    knobs.current = { base: b, extra: e }
+    setBase(b)
+    setExtra(e)
+  }
+
+  const [tries, setTries] = useState(0)
+  const [thought, setThought] = useState<Thought | null>(null)
   const [running, setRunning] = useState(false)
-  const [manualSteps, setManualSteps] = useState(0)
+  const [ran, setRan] = useState(false)
+  const [results, setResults] = useState<Partial<Record<RateId, number>>>({})
+  const [rate, setRate] = useState<RateId | null>(null)
+  const [pizza, setPizza] = useState(0)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => () => void (timer.current && clearTimeout(timer.current)), [])
 
-  const [lr, setLr] = useState(0.02)
-  const [tried, setTried] = useState<Record<string, { final: number; exploded: boolean; curve: number[] }>>({})
-  const pos = useRef({ w: 0, b: 0 })
+  // Each chapter starts the machine where it should be.
+  useEffect(() => {
+    if (id === 'step') {
+      set(0, 0)
+      setTries(0)
+      setThought(null)
+    }
+    if (id === 'rate') {
+      set(0, 0)
+      setTries(0)
+    }
+    if (id === 'use') set(6, 2)
+  }, [id])
 
-  const err = miss(w, b)
-  const exploded = !Number.isFinite(err) || err > 1000
-
-  const setKnob = (nw: number, nb: number) => {
-    setW(nw)
-    setB(nb)
-    setMoves((m) => m + 1)
-    if (stage === 0) setHandBest((h) => Math.min(h, miss(nw, nb)))
+  /** One round of training on one receipt: guess, check, nudge. Returns what happened. */
+  const practise = (turn: number, lr: number): Thought => {
+    const r = RECEIPTS[turn % RECEIPTS.length]
+    const { base: b, extra: e } = knobs.current
+    const guess = guessFor(b, e, r.n)
+    const miss = guess - r.price
+    const dBase = -lr * miss
+    const dExtra = -lr * miss * r.n
+    knobs.current = { base: b + dBase, extra: e + dExtra }
+    return { n: r.n, guess, price: r.price, dBase, dExtra }
   }
 
-  const reset = () => {
-    pos.current = { w: 0, b: 0 }
-    setW(0)
-    setB(0)
-    setHist([miss(0, 0)])
-    setSteps(0)
-    setLast(null)
-  }
-
-  const step = (rate: number) => {
-    const { w: cw, b: cb } = pos.current
-    const g = grads(cw, cb)
-    const dw = -rate * g.gw
-    const db = -rate * g.gb
-    pos.current = { w: cw + dw, b: cb + db }
-    return { ...g, dw, db }
-  }
-
-  const run = (n: number, rate: number, after?: (curve: number[]) => void) => {
+  const runMany = (count: number, lr: number, from: number, pace: number, done: () => void) => {
     setRunning(true)
-    let left = n
-    const curve: number[] = []
+    let i = 0
     const tick = () => {
-      const per = n > 60 ? 4 : 1
-      let info = null
-      const fresh: number[] = []
-      for (let i = 0; i < per && left > 0; i++, left--) {
-        info = step(rate)
-        fresh.push(miss(pos.current.w, pos.current.b))
-      }
-      curve.push(...fresh)
-      setW(pos.current.w)
-      setB(pos.current.b)
-      setLast(info)
-      setSteps((s) => s + fresh.length)
-      setHist((h) => [...h, ...fresh])
-      if (left > 0) setTimeout(tick, n > 60 ? 16 : 60)
+      const t = practise(from + i, lr)
+      i++
+      setThought(t)
+      setBase(knobs.current.base)
+      setExtra(knobs.current.extra)
+      setTries(from + i)
+      const wild = !Number.isFinite(knobs.current.base) || Math.abs(knobs.current.base) > 1e6
+      if (i < count && !wild) timer.current = setTimeout(tick, pace)
       else {
         setRunning(false)
-        after?.(curve)
+        done()
       }
     }
     tick()
   }
 
-  // ---------- Coaching ----------
-  const coach: Coach = (() => {
-    if (stage === 0) {
-      if (moves === 0) return { pose: 'curious', text: 'My lemonade stand! Each dot is a day: hours of sun, and cups I sold. My model is one line: cups = w × sun + b. Drag the two knobs to fit the dots.' }
-      if (err > 8) return { pose: 'thinking', text: 'The coral lines are my mistakes on each day. Make them short! Try the slope knob (w) first.' }
-      if (err > HAND_GOAL) return { pose: 'learning', text: `Warmer! I miss by ${err.toFixed(1)} cups on an average day. Get it under ${HAND_GOAL}.` }
-      return { pose: 'happy', text: `Nice tuning! Your best: off by ${handBest.toFixed(2)} cups a day. You just did what training does, by hand. Now let me try.` }
-    }
-    if (stage === 1) {
-      if (steps === 0) return { pose: 'thinking', text: 'I start from w = 0 and b = 0, knowing nothing. Each step I measure which way each knob should turn to shrink the error, then turn it a little. Tap Step.' }
-      if (manualSteps < 3) return { pose: 'investigating', text: `See the numbers? The "slope" tells me which way is downhill. Big slope, big turn. Tap Step a couple more times.` }
-      if (err > handBest + 0.05) return { pose: 'learning', text: `Error ${err.toFixed(2)}. You got ${handBest.toFixed(2)} by hand. Let me run lots of steps fast and try to beat you.` }
-      return { pose: 'proud', text: `${steps} steps and I miss by ${err.toFixed(2)} cups, ${err < handBest ? 'better than' : 'as good as'} your ${handBest.toFixed(2)}. Big models do exactly this, with billions of knobs.` }
-    }
-    const kinds = Object.values(tried)
-    if (kinds.length === 0) return { pose: 'curious', text: 'One more knob: how big each step is (the learning rate). Pick one and train 40 steps from scratch.' }
-    if (!kinds.some((k) => k.exploded)) return { pose: 'thinking', text: 'Now try a big step size. What could go wrong?' }
-    if (!kinds.some((k) => !k.exploded && k.final < 3.5)) return { pose: 'oops', text: 'Boom! Steps too big jump right over the valley, and the error explodes. Find one that gets the error under 3.5 in 40 steps.' }
-    return { pose: 'proud', text: 'Too small crawls, too big explodes, just right lands. Choosing that is a real job for AI engineers.' }
-  })()
+  const miss = totalMiss(base, extra)
+  const allRight = miss < 0.05
+  const tested = Object.keys(results).length
 
-  const doneLr = Object.values(tried)
-  const ready =
-    stage === 0
-      ? handBest < HAND_GOAL
-      : stage === 1
-        ? manualSteps >= 3 && !running && err <= Math.max(handBest + 0.05, 1.2)
-        : doneLr.some((k) => k.exploded) && doneLr.some((k) => !k.exploded && k.final < 3.5) && !running
-  const goal =
-    stage === 0
-      ? `Drag the knobs until the average miss is under ${HAND_GOAL} cups`
-      : stage === 1
-        ? manualSteps < 3
-          ? `Tap “Step” to train by one step (${manualSteps}/3)`
-          : `Train until Papi matches your ${Number.isFinite(handBest) ? handBest.toFixed(2) : ''}`
-        : 'Find a step size that explodes, and one that lands under 3.5'
+  // ---------- What Papi says, the one task, and when the step is done ----------
+  let pose: Pose = 'curious'
+  let say: ReactNode = ''
+  let task: ReactNode | undefined
+  let win: ReactNode | undefined
+  let ready = false
+  let cta: string | undefined
 
-  const next = () => {
-    if (stage === 0) {
-      setStage(1)
-      reset()
-      return
-    }
-    if (stage === 1) {
-      setStage(2)
-      reset()
-      return
-    }
+  if (id === 'intro') {
+    pose = 'excited'
+    say = 'I got a job at a pizza shop! But nobody told me the prices. All I have are 4 old receipts.'
+    ready = true
+    cta = 'Open the price machine'
+  } else if (id === 'knob1') {
+    ready = base === 6
+    pose = ready ? 'happy' : 'building'
+    say = ready ? 'A match! My machine now charges $6 for a plain pizza.' : 'My price machine has a knob. It sets my price for a plain pizza.'
+    task = 'Drag the knob until the guess matches'
+    win = 'A knob is just a number Papi can change. You set it to 6.'
+  } else if (id === 'knob2') {
+    ready = allRight
+    pose = ready ? 'proud' : miss > 10 ? 'thinking' : 'learning'
+    say = ready ? 'All 4 right! $6 plain, plus $2 for every topping.' : 'A second knob adds money for every topping.'
+    task = 'Tune both knobs until all 4 match'
+    win = 'You found the shop’s hidden prices, just from examples. Those 2 knobs are the whole model.'
+  } else if (id === 'weights') {
+    pose = 'thinking'
+    say = 'You tuned 2 knobs by hand. A chatbot has billions. Nobody can drag that many…'
+    ready = true
+  } else if (id === 'step') {
+    ready = tries >= 4
+    pose = tries === 0 ? 'curious' : ready ? 'happy' : 'learning'
+    const dir = thought && (Math.abs(thought.guess - thought.price) < 0.05 ? 'Spot on. No nudge needed.' : thought.guess < thought.price ? 'Too low! I turn my knobs up a little.' : 'Too high! I turn my knobs down a little.')
+    say = tries === 0 ? 'So I’ll learn alone, starting from zero. My trick: guess, check, nudge.' : (dir ?? '')
+    task = `Show Papi a receipt (${tries} of 4)`
+    win = 'Guess, check, nudge. Four rounds in, and Papi is already closer.'
+  } else if (id === 'run') {
+    ready = ran && !running
+    pose = ready ? 'proud' : running ? 'learning' : 'excited'
+    say = ready ? `I found it! ${money(base)} plain, ${money(extra)} per topping. Nobody told me.` : running ? 'Guess, check, nudge. Guess, check, nudge…' : 'That was 4 rounds. I can do it much faster. Watch my knobs!'
+    task = 'Let Papi practise'
+    win = `${tries} rounds, and the knobs landed where you put them by hand. Papi learned the prices from receipts alone.`
+  } else if (id === 'training') {
+    pose = 'proud'
+    say = 'What I just did has a name too.'
+    ready = true
+  } else if (id === 'rate') {
+    ready = tested === RATES.length && !running
+    const r = rate ? results[rate] : undefined
+    pose = running ? 'learning' : rate === 'huge' && r !== undefined ? 'oops' : ready ? 'happy' : 'curious'
+    say = running
+      ? 'Guess, check, nudge…'
+      : rate === 'tiny' && r !== undefined
+        ? `So slow! After ${RATE_TRIES} rounds I am still off by ${money(r)}.`
+        : rate === 'huge' && r !== undefined
+          ? 'Whoa! I keep jumping right past the answer, and it gets worse every time.'
+          : rate === 'medium' && r !== undefined
+            ? `Got there in ${RATE_TRIES} rounds. This size works.`
+            : 'One last choice: how big should each nudge be? Let’s experiment.'
+    task = `Try all three nudge sizes (${tested} of 3)`
+    win = 'Too small is slow. Too big overshoots. Picking this size, the learning rate, is a real job for AI engineers.'
+  } else if (id === 'use') {
+    ready = !RECEIPTS.some((r) => r.n === pizza)
+    pose = ready ? 'proud' : 'excited'
+    say = ready ? `${money(guessFor(base, extra, pizza))}, please! I never saw this pizza, but I know how to price it.` : 'Trained and ready! A customer wants a pizza that is not on any receipt.'
+    task = 'Build a pizza with 3 toppings, or 5 and more'
+    win = `No receipt had ${pizza} toppings. Papi priced it anyway, with what it learned. That is a model at work.`
+    cta = 'Finish the build ✨'
+  }
+
+  const onNext = () => {
+    if (!last) return next()
     onFinish([
-      `Tuned 2 weights by hand to an average miss of ${handBest.toFixed(2)} cups`,
-      `Ran ${steps > 0 ? 'gradient descent' : 'training'} and watched the error fall step by step`,
-      `Tried ${doneLr.length} learning rates and saw one explode`,
-      'Know why training is just “measure the slope, turn the knob, repeat”',
+      'Tuned 2 knobs by hand until all 4 receipts matched',
+      'Watched Papi train itself: guess, check, nudge, over and over',
+      'Saw a nudge that was too big make everything worse',
+      `Priced a ${pizza}-topping pizza that no receipt ever showed`,
     ])
   }
 
-  // ---------- Chart ----------
-  const VW = 320
-  const VH = 220
-  const px = (x: number) => 30 + (x / 10.5) * (VW - 40)
-  const py = (y: number) => VH - 24 - (y / 60) * (VH - 40)
-  const clampY = (y: number) => Math.max(-40, Math.min(VH + 40, py(y)))
+  const auto = id === 'step' || id === 'run' || id === 'rate'
+  const shown = id === 'knob1' ? RECEIPTS.slice(0, 1) : RECEIPTS
 
   return (
-    <LabFrame lab={lab} stages={STAGES} stage={stage} coach={coach} goal={goal} ready={ready} onNext={next} onExit={onExit}>
-      <div className="plot-card">
-        <svg viewBox={`0 0 ${VW} ${VH}`} className="plot" role="img" aria-label={`Lemonade data and the line cups = ${w.toFixed(1)} × sun + ${b.toFixed(1)}`}>
-          {[0, 20, 40, 60].map((y) => (
-            <g key={y}>
-              <line x1={30} x2={VW - 6} y1={py(y)} y2={py(y)} className="plot-grid" />
-              <text x={24} y={py(y) + 4} className="plot-tick" textAnchor="end">
-                {y}
-              </text>
-            </g>
+    <LabShell lab={lab} chapters={CHAPTERS} chapter={step.chapter} at={at} of={of} stepKey={id} pose={pose} say={say} task={task} win={win} ready={ready} cta={cta} onNext={onNext} onExit={onExit}>
+      {id === 'intro' && (
+        <div className="receipts receipts--intro">
+          {RECEIPTS.map((r, i) => (
+            <div key={r.n} className="receipt receipt--intro" style={{ animationDelay: `${0.15 + i * 0.15}s` }}>
+              <Pizza n={r.n} size={56} />
+              <span className="receipt-name">{toppingsLabel(r.n)}</span>
+              <span className="price-tag">{money(r.price)}</span>
+            </div>
           ))}
-          {[0, 5, 10].map((x) => (
-            <text key={x} x={px(x)} y={VH - 6} className="plot-tick" textAnchor="middle">
-              {x}h
-            </text>
-          ))}
-          {!exploded &&
-            X.map((x, i) => <line key={i} x1={px(x)} x2={px(x)} y1={py(Y[i])} y2={clampY(w * x + b)} className="plot-miss" />)}
-          <line x1={px(0)} x2={px(10.5)} y1={clampY(b)} y2={clampY(w * 10.5 + b)} className="plot-line" />
-          {X.map((x, i) => (
-            <text key={i} x={px(x)} y={py(Y[i]) + 6} textAnchor="middle" className="plot-dot">
-              🍋
-            </text>
-          ))}
-        </svg>
-        <p className="formula">
-          cups = <b className="k-w">{fmt(w, 1)}</b> × sun + <b className="k-b">{fmt(b, 1)}</b>
-          <span className={`miss-pill ${exploded ? 'miss-pill--boom' : err < HAND_GOAL ? 'miss-pill--good' : ''}`}>
-            {exploded ? '💥 error exploded' : `avg miss ${err.toFixed(2)} cups`}
-          </span>
-        </p>
-      </div>
-
-      {stage === 0 && (
-        <div className="knobs">
-          <label className="knob">
-            <span>
-              <b className="k-w">w</b> extra cups per sunny hour <strong>{w.toFixed(1)}</strong>
-            </span>
-            <Range min={0} max={8} step={0.1} value={w} onChange={(e) => setKnob(+e.target.value, b)} />
-          </label>
-          <label className="knob">
-            <span>
-              <b className="k-b">b</b> cups on a cloudy day <strong>{b.toFixed(1)}</strong>
-            </span>
-            <Range min={0} max={40} step={0.5} value={b} onChange={(e) => setKnob(w, +e.target.value)} />
-          </label>
-          {Number.isFinite(handBest) && <p className="lab-note">Your best so far: {handBest.toFixed(2)} cups</p>}
+          <p className="lab-note">Can you work out the prices from these? Papi’s machine can learn to.</p>
         </div>
       )}
 
-      {stage === 1 && (
+      {(id === 'knob1' || id === 'knob2' || auto) && (
         <>
-          {last && (
-            <div className="grad-card" aria-live="polite">
-              <div>
-                <small>Slope of the error for w</small>
-                <strong>{fmt(last.gw)}</strong>
-                <em>
-                  so w {last.dw >= 0 ? '↑' : '↓'} {fmt(Math.abs(last.dw), 3)}
-                </em>
-              </div>
-              <div>
-                <small>Slope of the error for b</small>
-                <strong>{fmt(last.gb)}</strong>
-                <em>
-                  so b {last.db >= 0 ? '↑' : '↓'} {fmt(Math.abs(last.db), 3)}
-                </em>
-              </div>
-            </div>
-          )}
-          <LineChart values={hist} label={`Error after ${steps} step${steps === 1 ? '' : 's'}`} />
-          <div className="label-row">
+          {id === 'step' && (
             <button
-              className="btn btn--gold"
-              disabled={running}
+              className="btn btn--gold btn--xl"
+              disabled={tries >= 4}
               onClick={() => {
-                const info = step(0.02)
-                setW(pos.current.w)
-                setB(pos.current.b)
-                setLast(info)
-                setSteps((s) => s + 1)
-                setManualSteps((m) => m + 1)
-                setHist((h) => [...h, miss(pos.current.w, pos.current.b)])
+                const t = practise(tries, NUDGE)
+                setThought(t)
+                setBase(knobs.current.base)
+                setExtra(knobs.current.extra)
+                setTries(tries + 1)
               }}
             >
-              👣 Step
+              🧾 Show Papi a receipt
             </button>
-            <button className="btn btn--ghost" disabled={running || manualSteps < 3} onClick={() => run(100, 0.02)}>
-              ⏩ 100 steps
+          )}
+          {id === 'run' && (
+            <button
+              className="btn btn--gold btn--xl"
+              disabled={running || ran}
+              onClick={() => {
+                setRan(true)
+                runMany(100, NUDGE, tries, 45, () => {})
+              }}
+            >
+              {ran ? `Practice rounds: ${tries}` : '⏩ Practise 100 more times'}
             </button>
+          )}
+          {id === 'rate' && (
+            <div className="rate-row rate-row--3" role="group" aria-label="Nudge size">
+              {RATES.map((r) => {
+                const res = results[r.id]
+                const state = res === undefined ? '' : res < 0.5 ? 'rate--good' : r.id === 'huge' ? 'rate--boom' : 'rate--slow'
+                return (
+                  <button
+                    key={r.id}
+                    className={`rate ${rate === r.id ? 'rate--on' : ''} ${state}`}
+                    disabled={running}
+                    onClick={() => {
+                      set(0, 0)
+                      setRate(r.id)
+                      setTries(0)
+                      runMany(RATE_TRIES, r.lr, 0, 28, () => setResults((old) => ({ ...old, [r.id]: totalMiss(knobs.current.base, knobs.current.extra) })))
+                    }}
+                  >
+                    <span className="rate-emoji">{r.emoji}</span>
+                    <strong>{r.label}</strong>
+                    <small>{res === undefined ? 'nudges' : res < 0.5 ? '✓ learned it' : r.id === 'huge' ? '💥 went wild' : '🐌 too slow'}</small>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {id === 'step' ? (
+            tries === 0 ? (
+              <p className="thought thought--empty">Papi’s machine starts at $0 and $0. It knows nothing yet.</p>
+            ) : (
+              thought && <ThoughtCard key={tries} t={thought} />
+            )
+          ) : (
+            <div className="receipts">
+              <div className="receipts-head" aria-hidden>
+                <span>Pizza</span>
+                <span>Papi’s guess</span>
+                <span>Receipt</span>
+              </div>
+              {shown.map((r) => {
+                const g = guessFor(base, extra, r.n)
+                const d = g - r.price
+                const ok = Math.abs(d) < 0.05
+                const active = auto && running && thought?.n === r.n
+                return (
+                  <div key={r.n} className={`receipt ${ok ? 'receipt--ok' : ''} ${active ? 'receipt--active' : ''}`}>
+                    <Pizza n={r.n} size={36} />
+                    <span className="receipt-name">
+                      {toppingsLabel(r.n)}
+                      {id === 'knob2' && r.n > 0 && (
+                        <small>
+                          {money(base)} + {r.n} × {money(extra)}
+                        </small>
+                      )}
+                    </span>
+                    <span className={`receipt-guess ${ok ? '' : d < 0 ? 'receipt-guess--low' : 'receipt-guess--high'}`}>
+                      {money(g)}
+                      <small>{ok ? '✓ match' : `${money(Math.abs(d))} too ${d < 0 ? 'low' : 'high'}`}</small>
+                    </span>
+                    <span className="price-tag">{money(r.price)}</span>
+                  </div>
+                )
+              })}
+            </div>
+          )}
+
+          {id !== 'knob1' && <MissBar miss={miss} />}
+
+          <div className={`machine ${auto ? 'machine--auto' : ''}`}>
+            {auto && <p className="machine-title">🤖 Papi turns the knobs now</p>}
+            <Knob icon="🍕" label="Price of a plain pizza" short="Plain pizza" value={base} min={0} max={12} step={1} locked={auto} onChange={(v) => set(v, extra)} delta={id === 'step' && tries > 0 ? thought?.dBase : undefined} />
+            {id !== 'knob1' && <Knob icon="🍄" label="Extra for each topping" short="Each topping" value={extra} min={0} max={5} step={0.5} locked={auto} onChange={(v) => set(base, v)} delta={id === 'step' && tries > 0 ? thought?.dExtra : undefined} />}
           </div>
-          <UnderTheHood title="Where do those slopes come from?">
-            <p>
-              The error is the average of (prediction − real cups)². Calculus gives its slope for each knob: for w it is the average of 2 × miss × sun, for b
-              the average of 2 × miss. Each step: <b>knob = knob − 0.02 × slope</b>. That is gradient descent. Backpropagation is just a fast way to get these
-              slopes when there are billions of knobs in many layers.
-            </p>
-          </UnderTheHood>
         </>
       )}
 
-      {stage === 2 && (
+      {id === 'weights' && (
+        <NameIt emoji="🎛️" term="Weights" did="Yours had 2. So the machine has to tune itself. Let’s watch how.">
+          The knobs inside a model. Every one is just a number, and training is the hunt for the right setting of each.
+        </NameIt>
+      )}
+
+      {id === 'training' && (
+        <NameIt emoji="🏋️" term="Training" did={`Papi did it ${tries} times. Big models do it billions of times, on huge computers.`}>
+          Guess, check the mistake, nudge every knob a little, repeat. Engineers call it gradient descent.
+        </NameIt>
+      )}
+
+      {id === 'use' && (
         <>
-          <div className="rate-row" role="radiogroup" aria-label="Learning rate">
-            {RATES.map((r) => (
-              <button
-                key={r.lr}
-                role="radio"
-                aria-checked={lr === r.lr}
-                className={`rate ${lr === r.lr ? 'rate--on' : ''} ${tried[r.lr] ? (tried[r.lr].exploded ? 'rate--boom' : tried[r.lr].final < 3.5 ? 'rate--good' : 'rate--slow') : ''}`}
-                onClick={() => setLr(r.lr)}
-                disabled={running}
-              >
-                <strong>{r.lr}</strong>
-                <small>{tried[r.lr] ? (tried[r.lr].exploded ? '💥 exploded' : tried[r.lr].final < 3.5 ? `✓ ${tried[r.lr].final.toFixed(2)}` : `🐌 ${tried[r.lr].final.toFixed(2)}`) : r.label}</small>
-              </button>
-            ))}
+          <div className="builder">
+            <Pizza n={pizza} size={170} emoji />
+            <div className="builder-price" aria-live="polite">
+              <small>Papi’s price</small>
+              <strong key={pizza}>{money(guessFor(base, extra, pizza))}</strong>
+              <em>
+                {money(base)} + {pizza} × {money(extra)}
+              </em>
+            </div>
           </div>
-          <LineChart values={hist.map((v) => (Number.isFinite(v) ? v : 999))} max={30} label={`Error over ${steps} steps at step size ${lr}`} />
-          <button
-            className="btn btn--gold btn--xl"
-            disabled={running}
-            onClick={() => {
-              reset()
-              setTimeout(() =>
-                run(40, lr, (curve) => {
-                  const final = curve[curve.length - 1]
-                  setTried((t) => ({ ...t, [lr]: { final, exploded: !Number.isFinite(final) || final > curve[0], curve } }))
-                }),
-              )
-            }}
-          >
-            🏋️ Train 40 steps at {lr}
-          </button>
+          <div className="verdict-row">
+            <button className="verdict-btn" disabled={pizza === 0} onClick={() => setPizza(pizza - 1)}>
+              − Remove
+            </button>
+            <button className="verdict-btn verdict-btn--add" disabled={pizza >= TOPPINGS.length} onClick={() => setPizza(pizza + 1)}>
+              + Add a topping
+            </button>
+          </div>
+          <p className="lab-note">Receipts only showed 0, 1, 2 and 4 toppings.</p>
         </>
       )}
-    </LabFrame>
+    </LabShell>
+  )
+}
+
+// ---------- Pieces of the screen ----------
+
+/** Fixed spots for toppings, so a pizza always looks the same. */
+const SPOTS = [
+  [50, 30],
+  [70, 50],
+  [34, 54],
+  [54, 70],
+  [50, 50],
+  [30, 36],
+  [70, 32],
+  [72, 68],
+]
+
+function Pizza({ n, size, emoji }: { n: number; size: number; emoji?: boolean }) {
+  return (
+    <svg viewBox="0 0 100 100" width={size} height={size} className="pizza" role="img" aria-label={n === 0 ? 'A plain pizza' : `A pizza with ${n} topping${n === 1 ? '' : 's'}`}>
+      <circle cx="50" cy="50" r="47" fill="#e9a23b" />
+      <circle cx="50" cy="50" r="39" fill="#ffd96b" />
+      <circle cx="50" cy="50" r="39" fill="none" stroke="#f6b84a" strokeWidth="2" />
+      {SPOTS.slice(0, n).map(([x, y], i) =>
+        emoji ? (
+          <text key={i} x={x} y={y + 6} textAnchor="middle" fontSize="17" className="pizza-top">
+            {TOPPINGS[i]}
+          </text>
+        ) : (
+          <circle key={i} cx={x} cy={y} r="8" fill="#e2553f" stroke="#b93a28" strokeWidth="1.5" />
+        ),
+      )}
+    </svg>
+  )
+}
+
+function Knob({ icon, label, short, value, min, max, step, onChange, locked, delta }: { icon: string; label: string; short: string; value: number; min: number; max: number; step: number; onChange: (v: number) => void; locked?: boolean; delta?: number }) {
+  const clamped = Math.max(min, Math.min(max, Number.isFinite(value) ? value : max))
+  const bump = (d: number) => onChange(Math.max(min, Math.min(max, value + d)))
+  const off = value < min - 0.01 || value > max + 0.01
+  const val = (
+    <strong className="dial-value">
+      {money(value)}
+      {delta !== undefined && Math.abs(delta) > 0.004 && (
+        <em key={delta} className={`dial-delta ${delta > 0 ? 'up' : 'down'}`}>
+          {delta > 0 ? '▲' : '▼'} {Math.abs(delta).toFixed(2)}
+        </em>
+      )}
+      {delta !== undefined && Math.abs(delta) <= 0.004 && <em className="dial-delta same">stays</em>}
+    </strong>
+  )
+  const slider = <Range min={min} max={max} step={locked ? 0.01 : step} value={clamped} disabled={locked} onChange={(e) => onChange(+e.target.value)} aria-label={label} />
+  if (locked)
+    return (
+      <div className={`dial dial--mini ${off ? 'dial--off' : ''}`}>
+        <span className="dial-label">
+          <span aria-hidden>{icon}</span> {short}
+        </span>
+        {slider}
+        {val}
+      </div>
+    )
+  return (
+    <div className="dial">
+      <div className="dial-top">
+        <span className="dial-label">
+          <span aria-hidden>{icon}</span> {label}
+        </span>
+        {val}
+      </div>
+      <div className="dial-row">
+        <button className="dial-btn" onClick={() => bump(-step)} disabled={value <= min} aria-label={`Lower ${label}`}>
+          −
+        </button>
+        {slider}
+        <button className="dial-btn" onClick={() => bump(step)} disabled={value >= max} aria-label={`Raise ${label}`}>
+          +
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** How far off Papi is across all four receipts, as one shrinking bar. */
+function MissBar({ miss }: { miss: number }) {
+  const ok = miss < 0.05
+  const pct = Math.min(100, (miss / 38) * 100)
+  return (
+    <div className={`missbar ${ok ? 'missbar--ok' : ''}`} role="img" aria-label={`Papi is off by ${money(miss)} in total`}>
+      <span className="missbar-face" aria-hidden>
+        {ok ? '🤩' : miss > 38 ? '😵' : miss > 12 ? '😟' : miss > 2 ? '🙂' : '😀'}
+      </span>
+      <span className="missbar-track">
+        <i style={{ width: `${ok ? 0 : Math.max(3, pct)}%` }} />
+      </span>
+      <span className="missbar-label">{ok ? 'All correct!' : `Off by ${money(miss)} in total`}</span>
+    </div>
+  )
+}
+
+/** One round of training, spelled out on the receipt Papi is looking at. */
+function ThoughtCard({ t }: { t: Thought }) {
+  const d = t.guess - t.price
+  const ok = Math.abs(d) < 0.05
+  return (
+    <div className="thought" aria-live="polite">
+      <div className="thought-receipt">
+        <Pizza n={t.n} size={44} />
+        <strong>{toppingsLabel(t.n)}</strong>
+        <span className="price-tag">{money(t.price)}</span>
+      </div>
+      <ol>
+        <li>
+          <span>1</span> Guess: <b>{money(t.guess)}</b>
+        </li>
+        <li>
+          <span>2</span> Check the receipt: <b>{money(t.price)}</b>
+        </li>
+        <li>
+          <span>3</span>{' '}
+          {ok ? (
+            'Spot on, no nudge'
+          ) : (
+            <>
+              {money(Math.abs(d))} too {d < 0 ? 'low' : 'high'}, so nudge <b>{d < 0 ? 'up ▲' : 'down ▼'}</b>
+            </>
+          )}
+          {t.n === 0 && !ok && <small>No toppings on this one, so only the plain knob moves.</small>}
+        </li>
+      </ol>
+    </div>
   )
 }

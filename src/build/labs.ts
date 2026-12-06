@@ -16,6 +16,10 @@ export type LabMeta = {
   pose: Pose
   /** What you walk away having built. Starts with a verb, reads after "You…". */
   built: string
+  /** The words the learner owns after this lab, shown on the finish screen. */
+  terms?: string[]
+  /** About how long it takes. */
+  minutes?: number
   /** Shown on the Build tab but not playable yet. */
   soon?: boolean
 }
@@ -25,34 +29,40 @@ export const LABS: LabMeta[] = [
     id: 'teach',
     number: 1,
     title: 'Teach a machine',
-    emoji: '✏️',
-    tagline: 'Draw examples, train a tiny classifier, then break it with bad data.',
+    emoji: '📬',
+    tagline: 'Teach Papi to spot spam with your own examples. Then catch its mistake and fix it.',
+    terms: ['Training data', 'Model', 'Prediction', 'Bias in data'],
+    minutes: 4,
     pairs: 'Part 1 · What is AI?',
     runsOn: 'device',
     pose: 'learning',
-    built: 'trained an image classifier from your own drawings, and broke it on purpose',
+    built: 'trained a spam filter from examples, found its blind spot, and fixed it with better data',
   },
   {
     id: 'knobs',
     number: 2,
     title: 'Tune the knobs',
-    emoji: '🎛️',
-    tagline: 'Drag the weights by hand, then press train and watch the error fall.',
+    emoji: '🍕',
+    tagline: 'Find pizza prices by turning two knobs. Then watch Papi learn to turn them alone.',
+    terms: ['Weights', 'Training', 'Gradient descent', 'Learning rate'],
+    minutes: 4,
     pairs: 'Part 2 · Inside the AI brain',
     runsOn: 'device',
     pose: 'building',
-    built: 'fitted a model by hand, then beat yourself with gradient descent',
+    built: 'tuned a model by hand, then watched it train itself: guess, check, nudge',
   },
   {
     id: 'tokens',
     number: 3,
-    title: 'Token and temperature lab',
+    title: 'Tokens and temperature',
     emoji: '🎲',
-    tagline: 'Your own text through a real tokenizer and a real language model.',
+    tagline: 'Chop your name into tokens, then write a story with a real language model, one token at a time.',
+    terms: ['Token', 'Next-token prediction', 'Temperature'],
+    minutes: 6,
     pairs: 'Part 3 · How ChatGPT-style AI works',
     runsOn: 'download',
     pose: 'curious',
-    built: 'wrote a sentence one token at a time with a real language model',
+    built: 'explored how a language model reads and writes, one token at a time',
   },
   {
     id: 'prompts',

@@ -39,20 +39,22 @@ npm run build    # static site in dist/
 
 ## Build labs
 
-Each lab is a few steps. Papi coaches, and **Next only opens once you have done the step yourself** (drawn, labelled,
-dragged, picked, edited, approved). Every lab shows its real numbers and has "Under the hood" fold-outs. Nothing is faked:
-if a step needs something that is not available, the lab says so instead of pretending.
+The open labs (1 to 3) run **one small step at a time**: Papi says one thing, a gold banner gives the one action, and
+Continue only appears once the learner has done it. Each lab starts from an everyday story, lets the learner predict
+before every reveal, and names the concept ("You just met: Training data") only after they have done it by hand.
+Nothing is faked: the models are tiny but real, and every number on screen comes from them.
 
 | Lab | What the learner does | Where it runs |
 | --- | --- | --- |
-| 1. Teach a machine | Draws ⭕ and ✖️ examples, labels them, trains a softmax classifier (watching its 514 weights form as heatmaps), tests it on new drawings, then flips labels and retrains to watch it break. | In the browser, plain TypeScript (`src/build/ml.ts`). |
-| 2. Tune the knobs | Fits a line to lemonade-stand data by dragging w and b, then steps gradient descent by hand, then finds a learning rate that crawls, lands or explodes. | In the browser. |
-| 3. Token and temperature | Types text into SmolLM2's real tokenizer, then picks the next token from SmolLM2-135M's real probabilities, then reshapes them with temperature and lets it write. | Real open model, downloaded once (~120 MB) and run in the browser with Transformers.js. |
+| 1. Teach a machine | Labels 8 messages as spam or friend and watches Papi's notebook fill with word tallies, tests it on new and self-typed messages, catches it calling "Are you free for lunch?" spam, and fixes it with 4 more examples instead of a rule. | In the browser: a word-counting classifier (`src/build/spam.ts`). |
+| 2. Tune the knobs | Finds pizza prices from 4 receipts by dragging two knobs (plain price, extra per topping), then watches Papi learn them alone, one receipt at a time (guess, check, nudge), tries three nudge sizes, and prices a pizza no receipt showed. | In the browser: per-receipt gradient descent in `labs/KnobsLab.tsx`. |
+| 3. Tokens and temperature | Chops their own name with SmolLM2's real tokenizer, hunts for a word that breaks into 4+ tokens, flips tokens to IDs, then picks next tokens from SmolLM2-135M's real chances and writes the same story cold and hot. | Real open model, downloaded once (~120 MB) and run in the browser with Transformers.js. The token chapter needs only ~2 MB, and the lab can be finished there. |
 | 4. Prompt gym | Runs a failing prompt against 3 test inputs, edits it until a code grader passes every test. Three challenges. | Live Claude model through `api/llm.ts`. |
 | 5. Chat with your notes | Chunks a document, embeds each chunk with all-MiniLM-L6-v2, searches by meaning on a 2D map, then compares answers with and without RAG. | Embeddings in the browser (~23 MB download); the answer step uses the live model. |
 | 6. Build Papi a helper | Packs tools (calculator, calendar, notes), gives Papi a job, approves or denies each tool call in the think → act → observe loop, then faces a prompt injection hidden in the notes. | Live Claude model decides; the tools run as code in the browser. |
 
-Code lives in `src/build/`: `BuildHub.tsx` (the Build tab), `LabFrame.tsx` (the shared step frame and finish screen),
+Code lives in `src/build/`: `BuildHub.tsx` (the Build tab), `LabShell.tsx` (the step-by-step frame for labs 1 to 3),
+`LabFrame.tsx` (the older frame for labs 4 to 6, and the finish screen),
 `labs/*.tsx` (one file per lab), `local.ts` (in-browser models), `live.ts` + `LiveGate.tsx` (live model client).
 
 ### Switching on the live model (labs 4, 5 and 6)
@@ -83,6 +85,7 @@ chunk, and nothing is sent from `npm run dev` or localhost. Session replay (inpu
 | `episode_exit` | `episode`, `card`, `of` | The card where people quit |
 | `episode_rating` | `episode`, `rating` | How people rate each episode |
 | `lab_start` / `lab_complete` / `lab_exit` | `lab`, `replay` | Which Build labs people open and finish |
+| `lab_step` | `lab`, `step`, `n`, `of` | The step inside a lab where people stop |
 | `interest` | `feature` (`master`, `lab_…`) | "I want this" votes |
 | `email_signup` | `source` | Who asked to hear about new labs, and from where |
 | `share`, `skills_open` | | Sharing and the "What you can do now" sheet |

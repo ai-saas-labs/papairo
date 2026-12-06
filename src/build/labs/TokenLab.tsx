@@ -1,58 +1,96 @@
-import { useEffect, useRef, useState } from 'react'
-import { LabFrame, UnderTheHood, type Coach } from '../LabFrame'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import type { Pose } from '../../content/types'
+import { LabShell, NameIt, useSteps } from '../LabShell'
 import { ModelGate } from '../ModelGate'
-import { Bars, Range } from '../viz'
+import { Range } from '../viz'
 import { decode, distribution, loadLM, loadTokenizer, nextLogits, sampleFrom, tokenize, topK, type Piece } from '../local'
 import type { LabProps } from './types'
 
-const STAGES = ['Break text into tokens', 'Be the model', 'Turn up the temperature']
-const TRY = ['unbelievably', 'Hyderabad', 'こんにちは', '12345 + 67890', 'ChatGPT', '🙂🦢']
-const START = 'Once upon a time, a little paper robot named Papi'
-const HUES = ['#e2dcff', '#fff1c2', '#dcf7ee', '#ffe3de', '#d9ecff']
+const CHAPTERS = ['Chop text into tokens', 'Guess the next token', 'Turn up the heat']
+const STEPS = [
+  { id: 'get', chapter: 0 },
+  { id: 'name', chapter: 0 },
+  { id: 'guess', chapter: 0 },
+  { id: 'hunt', chapter: 0 },
+  { id: 'ids', chapter: 0 },
+  { id: 'token', chapter: 0 },
+  { id: 'brain', chapter: 1 },
+  { id: 'first', chapter: 1 },
+  { id: 'build', chapter: 1 },
+  { id: 'loop', chapter: 1 },
+  { id: 'heat', chapter: 2 },
+  { id: 'write', chapter: 2 },
+] as const
 
-/** Shows a token's text with its spaces visible. */
-const show = (t: string) => (t === '' ? '∅' : t.replace(/ /g, '·').replace(/\n/g, '⏎'))
+const LONG_WORD = 'unbelievably'
+const HUNT = ['pizza', 'supercalifragilistic', 'Thiruvananthapuram', 'こんにちは', '🦢🙂']
+const RHYME = 'Twinkle, twinkle, little'
+const START = 'Once upon a time, a little robot named Papi'
+const COLD = 0.2
+const HOT = 1.6
+const HUES = ['#e2dcff', '#fff1c2', '#dcf7ee', '#ffe3de', '#d9ecff']
+type Bucket = 'one' | 'few' | 'many'
+const bucketOf = (n: number): Bucket => (n <= 1 ? 'one' : n <= 3 ? 'few' : 'many')
+
+/** A token as people can read it: a leading space is shown as a small gap marker. */
+const show = (t: string) => (t === '' ? '∅' : t.replace(/\n/g, '⏎'))
 
 export function TokenLab({ lab, onExit, onFinish }: LabProps) {
-  const [stage, setStage] = useState(0)
+  const { id, step, at, of, next, last } = useSteps(lab.id, STEPS)
 
-  // Stage 1: tokenizer
+  // Chapter 1: the tokenizer
   const [tokReady, setTokReady] = useState(false)
-  const [text, setText] = useState('Papi loves unbelievably crunchy origami 🦢')
+  const [text, setText] = useState('')
   const [pieces, setPieces] = useState<Piece[]>([])
-  const [tried, setTried] = useState<string[]>([])
+  const [name, setName] = useState<{ text: string; n: number } | null>(null)
+  const [bucket, setBucket] = useState<Bucket | null>(null)
+  const [best, setBest] = useState<{ text: string; n: number } | null>(null)
+  const [flipped, setFlipped] = useState(false)
 
-  // Stage 2 and 3: the model
+  // Chapters 2 and 3: the model
   const [lmReady, setLmReady] = useState(false)
-  const [story, setStory] = useState(START)
+  const [story, setStory] = useState(RHYME)
   const [logits, setLogits] = useState<Float32Array | null>(null)
   const [thinking, setThinking] = useState(false)
-  const [picked, setPicked] = useState(0)
   const [labels, setLabels] = useState<Record<number, string>>({})
+  const [firstPick, setFirstPick] = useState<number | null>(null)
+  const [picked, setPicked] = useState(0)
   const [temp, setTemp] = useState(1)
-  const [rolled, setRolled] = useState<number | null>(null)
-  const [runs, setRuns] = useState<{ t: number; text: string }[]>([])
-  const [writing, setWriting] = useState(false)
+  const [seen, setSeen] = useState({ cold: false, hot: false })
+  const [runs, setRuns] = useState<{ cold?: string; hot?: string }>({})
+  const [writing, setWriting] = useState<'cold' | 'hot' | null>(null)
   const [error, setError] = useState('')
   const storyRef = useRef(story)
   storyRef.current = story
 
-  // Tokenize as you type.
+  // The text each tokenizer step works on.
+  const source = id === 'guess' ? LONG_WORD : id === 'ids' ? `${name?.text || 'Papi'} loves pizza` : text
   useEffect(() => {
-    if (!tokReady || stage !== 0) return
+    if (!tokReady || step.chapter !== 0) return
     let live = true
-    const t = setTimeout(async () => {
-      const p = await tokenize(text)
-      if (!live) return
-      setPieces(p)
-      const key = text.trim()
-      if (key) setTried((tr) => (tr.includes(key) ? tr : [...tr, key]))
-    }, 250)
+    const t = setTimeout(
+      async () => {
+        const p = source.trim() ? await tokenize(source.trim()) : []
+        if (!live) return
+        setPieces(p)
+        const clean = source.trim()
+        if (id === 'name' && clean) setName({ text: clean, n: p.length })
+        if (id === 'hunt' && clean && !/\s/.test(clean)) setBest((b) => (!b || p.length > b.n ? { text: clean, n: p.length } : b))
+      },
+      id === 'name' || id === 'hunt' ? 200 : 0,
+    )
     return () => {
       live = false
       clearTimeout(t)
     }
-  }, [text, tokReady, stage])
+  }, [source, tokReady, id, step.chapter])
+
+  useEffect(() => {
+    if (id === 'name' || id === 'hunt') {
+      setText('')
+      setPieces([])
+    }
+  }, [id])
 
   const think = async (s: string) => {
     setThinking(true)
@@ -61,7 +99,7 @@ export function TokenLab({ lab, onExit, onFinish }: LabProps) {
       const l = await nextLogits(s)
       const top = topK(distribution(l, 1), 40)
       const names: Record<number, string> = {}
-      await Promise.all(top.map(async (id) => (names[id] = await decode(id))))
+      await Promise.all(top.map(async (t) => (names[t] = await decode(t))))
       setLabels((old) => ({ ...old, ...names }))
       setLogits(l)
       return l
@@ -73,231 +111,354 @@ export function TokenLab({ lab, onExit, onFinish }: LabProps) {
     }
   }
 
+  // Each model step starts from the right sentence.
   useEffect(() => {
-    if (lmReady && stage >= 1 && !logits) think(story)
+    if (!lmReady) return
+    if (id === 'first') think(RHYME)
+    if (id === 'build') {
+      setStory(START)
+      setLogits(null)
+      think(START)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lmReady, stage])
+  }, [lmReady, id])
 
-  const T = stage === 2 ? temp : 1
+  const T = id === 'heat' ? temp : 1
   const probs = logits ? distribution(logits, T) : null
-  const top = probs ? topK(probs, 8) : []
+  const top = probs ? topK(probs, 6) : []
 
-  const append = async (id: number) => {
-    const piece = labels[id] ?? (await decode(id))
+  const append = async (tok: number) => {
+    const piece = labels[tok] ?? (await decode(tok))
     const s = storyRef.current + piece
     setStory(s)
-    setRolled(null)
     await think(s)
-    return s
   }
 
-  const write = async (n: number) => {
-    setWriting(true)
-    let s = storyRef.current
-    const startLen = s.length
-    for (let i = 0; i < n; i++) {
-      const l = await nextLogits(s)
-      const id = sampleFrom(distribution(l, temp))
-      s += await decode(id)
-      setStory(s)
+  const write = async (kind: 'cold' | 'hot') => {
+    setWriting(kind)
+    setError('')
+    try {
+      let s = START
+      let out = ''
+      for (let i = 0; i < 14; i++) {
+        const l = await nextLogits(s)
+        const piece = await decode(sampleFrom(distribution(l, kind === 'cold' ? COLD : HOT)))
+        s += piece
+        out += piece
+        setRuns((r) => ({ ...r, [kind]: out }))
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : String(e))
     }
-    await think(s)
-    setRuns((r) => [...r, { t: temp, text: s.slice(startLen) }])
-    setWriting(false)
+    setWriting(null)
   }
 
-  // ---------- Coaching ----------
-  const coach: Coach = (() => {
-    if (stage === 0) {
-      if (!tokReady) return { pose: 'curious', text: 'Before a language model reads anything, a tokenizer chops the text into pieces called tokens. Let’s get a real one, the exact tokenizer a real model uses.' }
-      if (tried.length < 2) return { pose: 'investigating', text: `${pieces.length} tokens from ${[...text].length} characters. Common words are one token; rare words get chopped. Try the chips below or type your own.` }
-      if (tried.length < 3) return { pose: 'learning', text: 'See how other languages and emoji need more tokens? Each colour is one piece. Try one more.' }
-      return { pose: 'happy', text: 'You can see tokens now. The number under each one is its ID: the model only ever sees those numbers.' }
-    }
-    if (stage === 1) {
-      if (!lmReady) return { pose: 'thinking', text: 'Now the real model: SmolLM2, 135 million parameters. Small next to ChatGPT, but it works the same way. It runs right inside your browser.' }
-      if (picked === 0) return { pose: 'curious', text: 'These are the model’s real chances for the next token. YOU pick which one goes next. Tap one!' }
-      if (picked < 5) return { pose: 'learning', text: `${picked} token${picked === 1 ? '' : 's'} added. Each tap, the model reads the whole story again and scores every one of its 49,152 tokens.` }
-      return { pose: 'proud', text: 'You just did what a chatbot does, one token at a time. An LLM is this loop, run very fast.' }
-    }
-    const calm = runs.some((r) => r.t <= 0.3)
-    const wild = runs.some((r) => r.t >= 1.3)
-    if (!calm && !wild) return { pose: 'curious', text: 'Temperature reshapes the same chances. Slide it and watch the bars. Low = always the safe pick. High = surprises. Then let me write.' }
-    if (!calm) return { pose: 'thinking', text: 'Now slide it way down, under 0.3, and let me write again.' }
-    if (!wild) return { pose: 'thinking', text: 'Now crank it up past 1.3 and let me write. Brace yourself.' }
-    return { pose: 'happy', text: 'Same model, same story, different temperature: focused vs. wild. That is the creativity knob in every AI chat app.' }
-  })()
+  const finish = (early: boolean) =>
+    onFinish(
+      [
+        name ? `Chopped “${name.text.slice(0, 24)}” into ${name.n} token${name.n === 1 ? '' : 's'} with a real tokenizer` : 'Chopped text into tokens with a real tokenizer',
+        best ? `Found that “${best.text.slice(0, 24)}” breaks into ${best.n} tokens` : 'Saw rare words break into many tokens',
+        early ? 'Saw the ID numbers an AI really reads' : `Picked ${picked} tokens yourself from a real model’s chances`,
+        ...(early ? [] : ['Wrote the same story cold and hot, and saw the difference']),
+      ].filter(Boolean),
+    )
 
-  const ready = stage === 0 ? tried.length >= 3 : stage === 1 ? picked >= 5 && !thinking : runs.some((r) => r.t <= 0.3) && runs.some((r) => r.t >= 1.3) && !writing
-  const goal =
-    stage === 0
-      ? tokReady
-        ? `Tokenize 3 different texts (${Math.min(tried.length, 3)}/3)`
-        : 'Load the tokenizer'
-      : stage === 1
-        ? lmReady
-          ? `Pick the next token 5 times (${picked}/5)`
-          : 'Download the model'
-        : 'Let Papi write once below 0.3 and once above 1.3'
+  // ---------- What Papi says, the one task, and when the step is done ----------
+  let pose: Pose = 'curious'
+  let say: ReactNode = ''
+  let task: ReactNode | undefined
+  let win: ReactNode | undefined
+  let ready = false
+  let cta: string | undefined
+  const real = pieces.length
+  const topTok = logits ? topK(distribution(logits, 1), 1)[0] : null
 
-  const next = () => {
-    if (stage < STAGES.length - 1) return setStage(stage + 1)
-    onFinish([
-      `Tokenized ${tried.length} texts with a real tokenizer`,
-      `Chose ${picked} tokens yourself from a real model's predictions`,
-      `Generated text at ${runs.length} temperatures`,
-      'Ran a 135M-parameter language model on your own device',
-    ])
+  if (id === 'get') {
+    ready = tokReady
+    pose = ready ? 'happy' : 'curious'
+    say = ready ? 'Got it! This is the exact chopper a real AI model uses.' : 'An AI cannot read letters or words. First it chops text into little pieces called tokens.'
+    task = 'Get the real chopper'
+    win = 'The tokenizer is on your device now. Nothing you type leaves it.'
+  } else if (id === 'name') {
+    ready = !!name && text.trim() !== '' && real > 0
+    pose = ready ? 'happy' : 'curious'
+    say = ready ? `To an AI, “${text.trim()}” is ${real} token${real === 1 ? '' : 's'}. Each colour is one piece.` : 'Let’s chop something you know well.'
+    task = 'Type your name'
+    win = real === 1 ? 'One whole token! Very common words and names get a piece of their own.' : 'Chopped! Less common names get cut into smaller pieces the AI already knows.'
+  } else if (id === 'guess') {
+    ready = bucket !== null && real > 0
+    pose = ready ? (bucket === bucketOf(real) ? 'proud' : 'oops') : 'thinking'
+    say = ready ? `${real} token${real === 1 ? '' : 's'}! The chopper cuts long words into chunks it has seen many times.` : `Here is a long word: “${LONG_WORD}”.`
+    task = 'Predict: how many tokens will it become?'
+    win = bucket === bucketOf(real) ? 'You called it. Tokens are often parts of words, not whole words.' : 'Surprise! Tokens are often parts of words, not whole words.'
+  } else if (id === 'hunt') {
+    ready = !!best && best.n >= 4
+    pose = ready ? 'excited' : real === 1 ? 'happy' : 'investigating'
+    say = ready ? `“${best!.text}” breaks into ${best!.n} tokens!` : real === 1 ? 'Just 1 token. That one is too common. Try something rarer.' : real > 1 ? `${real} tokens. Can you find something that breaks into more?` : 'Token hunt! Some words stay whole, others get chopped to bits.'
+    task = 'Find one word that breaks into 4 or more tokens'
+    win = 'Rare words, other languages and emoji cost more tokens. That is why AI limits are counted in tokens, not words.'
+  } else if (id === 'ids') {
+    ready = flipped
+    pose = ready ? 'proud' : 'curious'
+    say = ready ? 'This list of numbers is all the AI gets. It never sees a single letter.' : 'One more secret. Every token has its own ID number.'
+    task = 'Tap to see what the AI really sees'
+    win = 'Text in, numbers out. Everything a language model does starts from these IDs.'
+  } else if (id === 'token') {
+    pose = 'proud'
+    say = 'Those little pieces are the first big idea of language models.'
+    ready = true
+  } else if (id === 'brain') {
+    ready = lmReady
+    pose = ready ? 'excited' : 'thinking'
+    say = ready ? 'The model is in your browser. You can even switch off your Wi-Fi now.' : 'Now the brain: a real language model, small enough to run on your device.'
+    task = 'Download the model (Wi-Fi is best)'
+    win = '135 million weights, ready to go. Tiny next to ChatGPT, but it works the same way.'
+  } else if (id === 'first') {
+    ready = firstPick !== null && !!logits
+    pose = ready ? (firstPick === topTok ? 'proud' : 'happy') : thinking ? 'thinking' : 'curious'
+    say = ready ? `My top pick was “${show(labels[topTok!] ?? '').trim()}”. But look: every token gets some chance.` : 'A language model does one job: guess the next token. You try first.'
+    task = thinking || !logits ? 'One moment, the model is reading…' : 'Which token will the model think is most likely?'
+    win = firstPick === topTok ? 'You and the model agree. It learned this from reading huge amounts of text.' : 'The model does not “know” the answer. It gives every token a chance, learned from huge amounts of text.'
+  } else if (id === 'build') {
+    ready = picked >= 5 && !thinking
+    pose = ready ? 'proud' : thinking ? 'thinking' : 'learning'
+    say = ready ? 'We wrote that together: I gave the chances, you picked.' : picked === 0 ? 'Now you pick. I read the story so far and score the next token.' : 'I read the whole story again, and here are my new chances.'
+    task = `Tap a token to add it to the story (${picked} of 5)`
+    win = 'Read, score, pick one token, repeat. A chatbot writing an essay is this loop, running fast.'
+  } else if (id === 'loop') {
+    pose = 'proud'
+    say = 'That loop is how every chatbot writes.'
+    ready = true
+  } else if (id === 'heat') {
+    ready = seen.cold && seen.hot
+    pose = temp <= 0.4 ? 'thinking' : temp >= HOT ? 'excited' : 'curious'
+    say = temp <= 0.4 ? 'Cold: my top token takes almost all the chance. Safe and predictable.' : temp >= HOT ? 'Hot: the chances even out, so odd tokens can win too.' : 'When I pick by chance, one knob changes how bold I am: temperature.'
+    task = !seen.cold ? 'Drag all the way to 🧊' : 'Now drag all the way to 🔥'
+    win = 'Temperature does not change what the model knows. It only reshapes the chances before it picks.'
+  } else if (id === 'write') {
+    ready = !!runs.cold && !!runs.hot && !writing
+    pose = writing ? 'learning' : ready ? 'happy' : 'curious'
+    say = writing ? 'Rolling the dice, one token at a time…' : ready ? 'Same model, same first words. Only the temperature changed.' : 'Let me finish the same story twice: once cold, once hot.'
+    task = !runs.cold ? 'Tap “Write it cold”' : 'Now tap “Write it hot”'
+    win = 'Cold is steady, hot is surprising. Every AI chat app sets this knob for you.'
+    cta = 'Finish the build ✨'
   }
+
+  const tokens = (
+    <div className={`tok-out ${flipped && id === 'ids' ? 'tok-out--ids' : ''}`} aria-live="polite">
+      {pieces.length === 0 && <span className="tok-empty">Tokens appear here</span>}
+      {pieces.map((p, i) => (
+        <span key={`${i}-${p.id}`} className="tok" style={{ background: HUES[i % HUES.length], animationDelay: `${Math.min(i, 12) * 0.05}s` }}>
+          <span className="tok-text">{id === 'ids' && flipped ? p.id : show(p.text)}</span>
+        </span>
+      ))}
+    </div>
+  )
 
   return (
-    <LabFrame lab={lab} stages={STAGES} stage={stage} coach={coach} goal={goal} ready={ready} onNext={next} onExit={onExit}>
-      {stage === 0 && (
+    <LabShell lab={lab} chapters={CHAPTERS} chapter={step.chapter} at={at} of={of} stepKey={id} pose={pose} say={say} task={task} win={win} ready={ready} cta={cta} onNext={() => (last ? finish(false) : next())} onExit={onExit}>
+      {id === 'get' && (
         <>
-          <ModelGate what="SmolLM2’s tokenizer: its real vocabulary of 49,152 tokens" size="about 2 MB" load={() => loadTokenizer()} ready={tokReady} onReady={() => setTokReady(true)} />
-          {tokReady && (
-            <>
-              <textarea className="lab-input" rows={2} value={text} onChange={(e) => setText(e.target.value)} aria-label="Text to tokenize" />
-              <div className="chips">
-                {TRY.map((t) => (
-                  <button key={t} className="chip chip--sm" onClick={() => setText(t)}>
-                    {t}
-                  </button>
-                ))}
-              </div>
-              <div className="tok-out" aria-live="polite">
-                {pieces.map((p, i) => (
-                  <span key={i} className="tok" style={{ background: HUES[i % HUES.length] }}>
-                    <span className="tok-text">{show(p.text)}</span>
-                    <small>{p.id}</small>
-                  </span>
-                ))}
-              </div>
-              <p className="tok-count">
-                <strong>{[...text].length}</strong> characters → <strong>{pieces.length}</strong> tokens
-              </p>
-              <UnderTheHood title="How does a tokenizer decide?">
-                <p>
-                  It learned a list of 49,152 common chunks from a huge pile of text (byte-pair encoding). It starts from single bytes and greedily merges the
-                  most common pairs. “·” marks a space: spaces belong to the token after them. A “�” is half of a character, like part of an emoji: some
-                  characters need several byte-sized tokens.
-                </p>
-              </UnderTheHood>
-            </>
+          <div className="chop-demo" aria-hidden>
+            <span>un</span>
+            <span>believ</span>
+            <span>ably</span>
+          </div>
+          <ModelGate what="A real tokenizer, with a vocabulary of 49,152 tokens" size="about 2 MB" load={() => loadTokenizer()} ready={tokReady} onReady={() => setTokReady(true)} />
+        </>
+      )}
+
+      {(id === 'name' || id === 'hunt') && (
+        <>
+          <input className="lab-input lab-input--big" value={text} onChange={(e) => setText(e.target.value)} placeholder={id === 'name' ? 'Your name' : 'Type a word…'} maxLength={40} autoFocus aria-label={id === 'name' ? 'Your name' : 'A word to chop'} />
+          {id === 'hunt' && (
+            <div className="chips">
+              {HUNT.map((t) => (
+                <button key={t} className="chip chip--sm" onClick={() => setText(t)}>
+                  {t}
+                </button>
+              ))}
+            </div>
+          )}
+          {tokens}
+          {real > 0 && (
+            <p className="tok-count">
+              <strong>{real}</strong> token{real === 1 ? '' : 's'}
+            </p>
           )}
         </>
       )}
 
-      {stage >= 1 && (
+      {id === 'guess' && (
         <>
-          <ModelGate
-            what="SmolLM2-135M, a real small language model"
-            size="about 120 MB"
-            load={(on) => loadLM(on)}
-            ready={lmReady}
-            onReady={() => setLmReady(true)}
-          />
-          {lmReady && (
-            <>
-              <div className="story" aria-live="polite">
-                {story}
-                {(thinking || writing) && <span className="dots"> ●●●</span>}
-              </div>
-              {error && <p className="lab-error">The model hit a problem: {error}</p>}
-              {stage === 2 && (
-                <label className="knob">
-                  <span>
-                    🌡️ Temperature <strong>{temp.toFixed(1)}</strong>
-                  </span>
-                  <Range min={0.1} max={2} step={0.1} value={temp} onChange={(e) => setTemp(+e.target.value)} disabled={writing} />
-                </label>
-              )}
-              {probs && (
-                <div className="next-tokens">
-                  <p className="guess-title">
-                    {stage === 1 ? 'Tap the token that goes next' : `Chances at temperature ${T.toFixed(1)}`}
-                  </p>
-                  {stage === 1 ? (
-                    <div className="pick-list">
-                      {top.map((id) => (
-                        <button
-                          key={id}
-                          className="pick"
-                          disabled={thinking}
-                          onClick={async () => {
-                            await append(id)
-                            setPicked((p) => p + 1)
-                          }}
-                        >
-                          <span className="tok-text">{show(labels[id] ?? '…')}</span>
-                          <span className="pbar-track">
-                            <span className="pbar-fill" style={{ width: `${Math.max(1, probs[id] * 100)}%` }} />
-                          </span>
-                          <span className="pbar-p">{(probs[id] * 100).toFixed(1)}%</span>
-                        </button>
-                      ))}
-                    </div>
-                  ) : (
-                    <Bars items={top.map((id) => ({ key: id, label: show(labels[id] ?? '…'), p: probs[id] }))} highlight={rolled !== null ? top.indexOf(rolled) : undefined} />
-                  )}
-                </div>
-              )}
-              {stage === 1 && (
-                <button className="btn-link btn-link--muted" disabled={thinking} onClick={() => (setStory(START), think(START))}>
-                  Start the story again
-                </button>
-              )}
-              {stage === 2 && (
-                <>
-                  <div className="label-row">
-                    <button
-                      className="btn btn--ghost"
-                      disabled={writing || thinking || !probs}
-                      onClick={async () => {
-                        const id = sampleFrom(probs!)
-                        setRolled(id)
-                        setTimeout(() => append(id), 700)
-                      }}
-                    >
-                      🎲 Roll one token
-                    </button>
-                    <button className="btn btn--gold" disabled={writing || thinking} onClick={() => write(15)}>
-                      ✍️ Write 15 tokens
-                    </button>
-                  </div>
-                  <button className="btn-link btn-link--muted" disabled={writing || thinking} onClick={() => (setStory(START), think(START))}>
-                    Start the story again
-                  </button>
-                  {runs.length > 0 && (
-                    <ul className="runs">
-                      {runs.map((r, i) => (
-                        <li key={i} className={r.t <= 0.3 ? 'run--calm' : r.t >= 1.3 ? 'run--wild' : ''}>
-                          <small>🌡️ {r.t.toFixed(1)}</small>
-                          {r.text}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  <UnderTheHood title="What does temperature do to the numbers?">
-                    <p>
-                      The model outputs a score (logit) for each of its 49,152 tokens. Each score is divided by the temperature, then softmax turns the scores
-                      into chances. Below 1 the gaps grow, so the top token wins almost always. Above 1 the gaps shrink, so unlikely tokens get a real shot.
-                    </p>
-                  </UnderTheHood>
-                </>
-              )}
-              {stage === 1 && (
-                <UnderTheHood title="Is this really a model, or a script?">
-                  <p>
-                    Real. Your story goes through the tokenizer, into 30 layers of the network, and out come 49,152 scores. The bars are the top 8 after
-                    softmax. You can turn off your Wi-Fi now and it keeps working: it all runs in your browser with ONNX Runtime.
-                  </p>
-                </UnderTheHood>
-              )}
-            </>
+          {bucket === null ? (
+            <div className="tok-out">
+              <span className="tok tok--whole">
+                <span className="tok-text">{LONG_WORD}</span>
+              </span>
+            </div>
+          ) : (
+            tokens
+          )}
+          <div className="options options--row3">
+            {(
+              [
+                ['one', 'Just 1'],
+                ['few', '2 or 3'],
+                ['many', '4 or more'],
+              ] as const
+            ).map(([b, label]) => (
+              <button key={b} className={`option ${bucket && real && bucketOf(real) === b ? 'right' : bucket === b ? 'chosen' : bucket ? 'dim' : ''}`} disabled={bucket !== null} onClick={() => setBucket(b)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      {id === 'ids' && (
+        <>
+          {tokens}
+          {!flipped && (
+            <button className="btn btn--gold btn--xl" onClick={() => setFlipped(true)}>
+              👓 Show what the AI sees
+            </button>
+          )}
+          {flipped && (
+            <button className="btn-link btn-link--muted" onClick={() => setFlipped(false)}>
+              Flip back to text
+            </button>
           )}
         </>
       )}
-    </LabFrame>
+
+      {id === 'token' && (
+        <NameIt emoji="🧩" term="Token" did={name ? `Your name was ${name.n} of them.` : undefined}>
+          A small piece of text: a word, part of a word, or a symbol. Models read, write and are billed in tokens.
+        </NameIt>
+      )}
+
+      {id === 'brain' && (
+        <>
+          <ModelGate what="SmolLM2, a real language model with 135 million weights" size="about 120 MB" load={(on) => loadLM(on)} ready={lmReady} onReady={() => setLmReady(true)}>
+            <p className="gate-note">It downloads once, then runs fully on your device.</p>
+          </ModelGate>
+          {!lmReady && (
+            <button className="btn-link btn-link--muted" onClick={() => finish(true)}>
+              Not on Wi-Fi? Finish the lab here
+            </button>
+          )}
+        </>
+      )}
+
+      {(id === 'first' || id === 'build' || id === 'heat') && (
+        <>
+          <div className="story" aria-live="polite">
+            {id === 'first' ? RHYME : story}
+            {id === 'first' && firstPick !== null && topTok !== null ? (
+              <span className="story-blank story-blank--filled">{show(labels[topTok] ?? '').trim()}</span>
+            ) : (
+              <span className="story-blank">{thinking ? '●●●' : '   ?   '}</span>
+            )}
+          </div>
+          {error && <p className="lab-error">The model hit a problem: {error}</p>}
+
+          {id === 'first' && logits && firstPick === null && (
+            <div className="options">
+              {[...topK(distribution(logits, 1), 4)]
+                .sort((a, b) => a - b)
+                .map((t) => (
+                  <button key={t} className="option" onClick={() => setFirstPick(t)}>
+                    “{show(labels[t] ?? '…').trim()}”
+                  </button>
+                ))}
+            </div>
+          )}
+
+          {id === 'heat' && (
+            <div className="heat">
+              <span aria-hidden>🧊</span>
+              <Range
+                min={COLD}
+                max={HOT}
+                step={0.1}
+                value={temp}
+                aria-label="Temperature"
+                onChange={(e) => {
+                  const v = +e.target.value
+                  setTemp(v)
+                  setSeen((s) => ({ cold: s.cold || v <= COLD + 0.01, hot: s.hot || (s.cold && v >= HOT - 0.01) }))
+                }}
+              />
+              <span aria-hidden>🔥</span>
+              <strong>{temp.toFixed(1)}</strong>
+            </div>
+          )}
+
+          {probs && (id !== 'first' || firstPick !== null) && (
+            <div className="next-tokens">
+              <p className="guess-title">{id === 'build' ? 'The model’s chances for the next token' : id === 'heat' ? 'Same scores, reshaped by temperature' : 'What the model really thinks'}</p>
+              <div className="pick-list">
+                {top.map((t) => {
+                  const Row = id === 'build' ? 'button' : 'div'
+                  return (
+                    <Row
+                      key={t}
+                      className={`pick ${id === 'first' && t === topTok ? 'pick--top' : ''} ${id === 'first' && t === firstPick ? 'pick--mine' : ''}`}
+                      {...(id === 'build'
+                        ? {
+                            disabled: thinking || picked >= 5,
+                            onClick: async () => {
+                              setPicked((p) => p + 1)
+                              await append(t)
+                            },
+                          }
+                        : {})}
+                    >
+                      <span className="tok-text">{show(labels[t] ?? '…')}</span>
+                      <span className="pbar-track">
+                        <span className="pbar-fill" style={{ width: `${Math.max(1, probs[t] * 100)}%` }} />
+                      </span>
+                      <span className="pbar-p">{probs[t] >= 0.995 ? '100%' : `${(probs[t] * 100).toFixed(probs[t] < 0.1 ? 1 : 0)}%`}</span>
+                    </Row>
+                  )
+                })}
+              </div>
+              {id === 'first' && <p className="lab-note">These are the top 6 of 49,152 tokens. Every one of them got a score.</p>}
+            </div>
+          )}
+        </>
+      )}
+
+      {id === 'loop' && (
+        <NameIt emoji="🔁" term="Next-token prediction" did={`You ran the loop ${picked} times by hand.`}>
+          Read everything so far, give every possible token a chance, pick one, add it, repeat. That is all a language model does.
+        </NameIt>
+      )}
+
+      {id === 'write' && (
+        <>
+          <p className="story story--start">{START}…</p>
+          {error && <p className="lab-error">The model hit a problem: {error}</p>}
+          <div className="twin">
+            {(['cold', 'hot'] as const).map((k) => (
+              <div key={k} className={`twin-card twin-card--${k}`}>
+                <strong>{k === 'cold' ? `🧊 Cold · ${COLD}` : `🔥 Hot · ${HOT}`}</strong>
+                {runs[k] ? (
+                  <p>
+                    …{runs[k]}
+                    {writing === k && <span className="dots"> ●●●</span>}
+                  </p>
+                ) : (
+                  <button className="btn btn--gold" disabled={writing !== null || (k === 'hot' && !runs.cold)} onClick={() => write(k)}>
+                    ✍️ Write it {k}
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </LabShell>
   )
 }
