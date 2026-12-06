@@ -6,6 +6,14 @@ export const part2: Part = {
   title: 'Inside the AI brain',
   emoji: '🧠',
   blurb: 'Neural networks, weights and how learning really happens.',
+  outcome: {
+    stage: 'You know how AI learns',
+    youCan: [
+      'Picture what is inside an AI: layers, weights and billions of knobs',
+      'Explain how training works, and why it needs so many GPUs',
+      'Understand how your phone recognises a face',
+    ],
+  },
   episodes: [
     {
       id: 'neural-networks',
@@ -15,6 +23,7 @@ export const part2: Part = {
       emoji: '🕸️',
       minutes: 1,
       reward: { title: 'Network Navigator', pose: 'level-up', line: 'You know how a neural network is put together!' },
+      canDo: 'Picture how a neural network builds up from edges to whole objects',
       cards: [
         { type: 'talk', pose: 'curious', text: 'Your brain has about 86 billion tiny cells called neurons.', sub: 'Each one is simple. Together, they are you.' },
         {
@@ -80,6 +89,7 @@ export const part2: Part = {
       emoji: '🎛️',
       minutes: 1,
       reward: { title: 'Knob Turner', pose: 'excited', line: 'You know what those billions of parameters are!' },
+      canDo: 'Make sense of “7 billion parameters”',
       cards: [
         { type: 'talk', pose: 'thinking', text: 'Every connection in a network has a number on it.', sub: 'That number is called a weight.' },
         {
@@ -152,6 +162,7 @@ export const part2: Part = {
       emoji: '🎯',
       minutes: 2,
       reward: { title: 'Mistake Master', pose: 'learning', line: 'You know the loop behind all AI learning!' },
+      canDo: 'Explain how AI improves: guess, check the error, adjust',
       cards: [
         { type: 'talk', pose: 'oops', text: 'Good news: AI learns by being wrong.', sub: 'A lot. Millions of times.' },
         {
@@ -227,6 +238,7 @@ export const part2: Part = {
       emoji: '⚡',
       minutes: 1,
       reward: { title: 'Deep Diver', pose: 'proud', line: 'You know why AI runs on GPUs!' },
+      canDo: 'Explain why AI needs GPUs',
       cards: [
         { type: 'talk', pose: 'curious', text: 'You have heard “deep learning”.', sub: 'What exactly is deep about it?' },
         {
@@ -293,6 +305,7 @@ export const part2: Part = {
       emoji: '👁️',
       minutes: 1,
       reward: { title: 'Vision Pro', pose: 'graduation', line: 'Part 2 complete. You have seen inside the AI brain!' },
+      canDo: 'Explain how face unlock recognises you',
       cards: [
         { type: 'talk', pose: 'investigating', text: 'To you, a photo is a cat.', sub: 'To a computer, it is… something else.' },
         {

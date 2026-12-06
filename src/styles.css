@@ -558,3 +558,27 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
+
+/* ============ What you can do now ============ */
+.cando { width: 100%; background: var(--mint-soft); border-radius: 20px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 0 0 2px #b9ecdb; animation: rise 0.5s 0.8s both; }
+.cando small { color: #1f8a6a; font-weight: 900; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; }
+.cando strong { font-family: var(--font-display); font-weight: 600; font-size: 19px; line-height: 1.25; color: var(--ink); }
+.cando-list { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.cando-list li { position: relative; padding-left: 30px; font-weight: 700; font-size: 16px; line-height: 1.35; color: var(--ink); }
+.cando-list li::before { content: '✓'; position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--mint); color: #fff; font-size: 13px; font-weight: 900; display: grid; place-items: center; }
+.hero-skills { margin-top: 10px; background: rgba(255, 255, 255, 0.16); color: #fff; font-weight: 800; font-size: 14px; padding: 8px 12px; border-radius: 99px; box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.35); }
+.hero-skills:active { transform: translateY(1px); }
+.skills { max-height: min(74dvh, 680px); overflow-y: auto; margin: 0 -8px; padding: 0 8px 4px; }
+.skills h2 { font-size: 26px; line-height: 1.2; padding-right: 36px; }
+.skills-sub { color: var(--ink-2); font-weight: 700; font-size: 15px; line-height: 1.4; margin: 6px 0 14px; }
+.skills-part { background: var(--white); border-radius: 20px; padding: 14px; margin-bottom: 10px; box-shadow: 0 0 0 2px var(--lavender); }
+.skills-part header { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.skills-part header > span { font-size: 22px; width: 42px; height: 42px; display: grid; place-items: center; background: var(--butter); border-radius: 14px; flex-shrink: 0; }
+.skills-part header div { display: flex; flex-direction: column; min-width: 0; }
+.skills-part small { color: var(--indigo-soft); font-weight: 900; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; }
+.skills-part strong { font-family: var(--font-display); font-weight: 600; font-size: 18px; line-height: 1.2; }
+.skills-part--ahead { background: transparent; box-shadow: 0 0 0 2px var(--lavender) inset; padding: 10px 14px; }
+.skills-part--ahead header { margin: 0; }
+.skills-part--ahead header > span { background: var(--lavender); }
+.skills-part--ahead strong { color: var(--ink-3); }
+.skills-more { color: var(--ink-3); font-weight: 700; font-size: 13px; line-height: 1.35; margin: 10px 0 0; }

@@ -6,6 +6,14 @@ export const part5: Part = {
   title: 'AI with your own data',
   emoji: '📂',
   blurb: 'RAG, vector databases and running AI on your laptop.',
+  outcome: {
+    stage: 'You know how AI works with your data',
+    youCan: [
+      'Explain how “chat with your documents” apps work',
+      'Understand RAG and vector databases, the most common AI setup at work',
+      'Know what you need to run AI privately on your own laptop',
+    ],
+  },
   episodes: [
     {
       id: 'why-ai-doesnt-know-your-data',
@@ -15,6 +23,7 @@ export const part5: Part = {
       emoji: '🙈',
       minutes: 1,
       reward: { title: 'Gap Spotter', pose: 'level-up', line: 'You know what an LLM can’t know!' },
+      canDo: 'Explain why a chatbot doesn’t know your files or today’s news',
       cards: [
         { type: 'talk', pose: 'thinking', text: 'An LLM has read a huge part of the internet.', sub: 'So does it know everything? Let’s test it.' },
         {
@@ -88,6 +97,7 @@ export const part5: Part = {
       emoji: '📖',
       minutes: 1,
       reward: { title: 'Open-Book Ace', pose: 'excited', line: 'You understand RAG, the most used AI pattern at work!' },
+      canDo: 'Explain how RAG lets AI answer from your own documents',
       cards: [
         { type: 'talk', pose: 'learning', text: 'Closed-book exam: answer from memory.', sub: 'Open-book exam: look it up, then answer. Which is safer?' },
         {
@@ -164,6 +174,7 @@ export const part5: Part = {
       emoji: '🗄️',
       minutes: 1,
       reward: { title: 'Vector Voyager', pose: 'learning', line: 'You know how AI finds the right page in a second!' },
+      canDo: 'Say what a vector database is for',
       cards: [
         { type: 'talk', pose: 'investigating', text: 'RAG has to find the right paragraph among millions.', sub: 'In well under a second. How?' },
         {
@@ -230,6 +241,7 @@ export const part5: Part = {
       emoji: '💻',
       minutes: 1,
       reward: { title: 'Local Hero', pose: 'graduation', line: 'Part 5 complete. You know how AI works with your own data!' },
+      canDo: 'Know what it takes to run AI on your own laptop',
       cards: [
         { type: 'talk', pose: 'excited', text: 'You do not always need the cloud.', sub: 'A model can run right on your own laptop.' },
         {

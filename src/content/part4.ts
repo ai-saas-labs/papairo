@@ -6,6 +6,14 @@ export const part4: Part = {
   title: 'Using AI well',
   emoji: '🛠️',
   blurb: 'Better prompts, fewer made-up answers, picking a model.',
+  outcome: {
+    stage: 'You can use AI well',
+    youCan: [
+      'Get better answers with clear prompts, examples and step-by-step thinking',
+      'Know when to trust an AI answer and when to check it',
+      'Pick the right kind of model for a job',
+    ],
+  },
   episodes: [
     {
       id: 'prompt-engineering',
@@ -15,6 +23,7 @@ export const part4: Part = {
       emoji: '✍️',
       minutes: 2,
       reward: { title: 'Prompt Crafter', pose: 'level-up', line: 'You can now get much better answers from any AI!' },
+      canDo: 'Write prompts that get clearly better answers',
       cards: [
         { type: 'talk', pose: 'happy', text: 'The AI is only as good as what you ask it.', sub: 'What you type is called a prompt.' },
         {
@@ -108,6 +117,7 @@ export const part4: Part = {
       emoji: '🫠',
       minutes: 1,
       reward: { title: 'Fact Checker', pose: 'investigating', line: 'You know when to trust an AI, and when to check!' },
+      canDo: 'Spot when AI may be making things up, and reduce it',
       cards: [
         { type: 'talk', pose: 'oops', text: 'Sometimes AI says something totally wrong…', sub: '…and sounds completely sure about it.' },
         {
@@ -186,6 +196,7 @@ export const part4: Part = {
       emoji: '🔓',
       minutes: 1,
       reward: { title: 'Model Picker', pose: 'graduation', line: 'Part 4 complete. You can use AI well!' },
+      canDo: 'Choose between a closed model and an open one',
       cards: [
         { type: 'talk', pose: 'curious', text: 'There are many AI models out there.', sub: 'They come in two big families.' },
         {

@@ -6,6 +6,14 @@ export const part6: Part = {
   title: 'AI that takes action',
   emoji: '🚀',
   blurb: 'Tools, agents, MCP and where it is all heading.',
+  outcome: {
+    stage: 'You know how AI agents work',
+    youCan: [
+      'Explain how AI goes from talking to doing, with tools',
+      'Tell a workflow, an agent and a team of agents apart',
+      'Follow talk about agents and MCP, and judge AI headlines for yourself',
+    ],
+  },
   episodes: [
     {
       id: 'tool-use',
@@ -15,6 +23,7 @@ export const part6: Part = {
       emoji: '🧰',
       minutes: 1,
       reward: { title: 'Tool Wielder', pose: 'level-up', line: 'You know how AI reaches beyond words!' },
+      canDo: 'Explain how AI uses tools like search or a calculator',
       cards: [
         { type: 'talk', pose: 'thinking', text: 'An LLM can only do one thing: write text.', sub: 'So how does it check the weather or book a ticket?' },
         {
@@ -90,6 +99,7 @@ export const part6: Part = {
       emoji: '🤖',
       minutes: 1,
       reward: { title: 'Agent Handler', pose: 'excited', line: 'You know what makes an AI an agent!' },
+      canDo: 'Tell a chatbot from an agent',
       cards: [
         { type: 'talk', pose: 'curious', text: 'A chatbot answers one message, then stops.', sub: 'An agent keeps going until the job is done.' },
         {
@@ -159,6 +169,7 @@ export const part6: Part = {
       emoji: '🔌',
       minutes: 1,
       reward: { title: 'Connector', pose: 'proud', line: 'You know how AI plugs into the world!' },
+      canDo: 'Explain what MCP is, and why people call it USB-C for AI',
       cards: [
         { type: 'talk', pose: 'oops', text: 'Remember when every phone had a different charger?', sub: 'AI tools had the same mess.' },
         {
@@ -224,6 +235,7 @@ export const part6: Part = {
       emoji: '👥',
       minutes: 1,
       reward: { title: 'Team Captain', pose: 'building', line: 'You can tell a workflow from an agent from a team of agents!' },
+      canDo: 'Decide when a workflow, an agent or a team of agents fits',
       cards: [
         { type: 'talk', pose: 'curious', text: 'Not every AI system needs to be a free-roaming agent.', sub: 'Sometimes a fixed recipe is better.' },
         {
@@ -295,6 +307,7 @@ export const part6: Part = {
       emoji: '🧭',
       minutes: 2,
       reward: { title: 'Agent Architect', pose: 'graduation', line: 'You finished the whole journey. You really understand how AI works!' },
+      canDo: 'Read any AI headline and ask the right questions',
       cards: [
         { type: 'talk', pose: 'proud', text: 'Look how far you have come.', sub: 'From “what is this bulb?” to teams of AI agents.' },
         {

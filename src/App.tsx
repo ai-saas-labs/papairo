@@ -98,6 +98,7 @@ export default function App() {
         wantBuild()
         track('interest', { feature: what })
       }}
+      onSeeSkills={() => track('skills_open', { skills: progress.completed.length })}
       onReset={() => {
         reset()
         setView({ name: 'journey' })

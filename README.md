@@ -32,6 +32,7 @@ npm run build    # static site in dist/
 
 ## How the journey behaves
 
+- Every episode has a `canDo` line (the skill it leaves you with) and every part an `outcome` (where finishing it puts you). They show on the level-up screen, the part-complete card and the "What you can do now" sheet on the journey.
 - The first episode of every part is open, so someone who knows the basics can jump ahead. Inside a part, episodes unlock in order.
 - Leaving an episode saves the spot. Finished episodes can be replayed for practice, without earning XP again.
 - In a lesson: `Enter` continues, `←` goes back a card, `Esc` leaves.

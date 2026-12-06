@@ -99,6 +99,8 @@ export type Episode = {
   minutes: number
   /** What Papi unlocks when you finish this episode. */
   reward: { title: string; pose: Pose; line: string }
+  /** The skill this episode leaves you with. Starts with a verb, so it reads after "You can now…". */
+  canDo: string
   cards: Card[]
 }
 
@@ -109,5 +111,7 @@ export type Part = {
   emoji: string
   /** One line on what this part is about. */
   blurb: string
+  /** Where finishing this part puts the learner: what they understand now, and what that lets them do in real life. */
+  outcome: { stage: string; youCan: string[] }
   episodes: Episode[]
 }

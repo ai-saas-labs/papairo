@@ -6,6 +6,14 @@ export const part3: Part = {
   title: 'How ChatGPT-style AI works',
   emoji: '💬',
   blurb: 'Tokens, attention and the models behind chatbots.',
+  outcome: {
+    stage: 'You know how ChatGPT works',
+    youCan: [
+      'Explain how a chatbot writes an answer, one token at a time',
+      'Use words like token, embedding, attention and context window with confidence',
+      'Understand why a chatbot forgets, and why the same question gets different answers',
+    ],
+  },
   episodes: [
     {
       id: 'tokens',
@@ -15,6 +23,7 @@ export const part3: Part = {
       emoji: '✂️',
       minutes: 1,
       reward: { title: 'Token Chopper', pose: 'level-up', line: 'You can see text the way an AI does!' },
+      canDo: 'See why AI counts tokens, not words',
       cards: [
         { type: 'talk', pose: 'curious', text: 'An AI chatbot never reads letters or whole sentences.', sub: 'It reads little chunks called tokens.' },
         {
@@ -76,6 +85,7 @@ export const part3: Part = {
       emoji: '📍',
       minutes: 1,
       reward: { title: 'Meaning Mapper', pose: 'excited', line: 'You know how AI captures meaning with numbers!' },
+      canDo: 'Explain how AI knows two words mean nearly the same thing',
       cards: [
         { type: 'talk', pose: 'thinking', text: 'Computers only understand numbers.', sub: 'So how can a number carry the meaning of a word?' },
         {
@@ -143,6 +153,7 @@ export const part3: Part = {
       emoji: '🔦',
       minutes: 1,
       reward: { title: 'Focus Finder', pose: 'learning', line: 'You get the idea that changed AI!' },
+      canDo: 'Explain how AI works out which words in a sentence matter',
       cards: [
         { type: 'talk', pose: 'curious', text: 'Read this: “The trophy didn’t fit in the suitcase because it was too big.”', sub: 'What was too big?' },
         {
@@ -206,6 +217,7 @@ export const part3: Part = {
       emoji: '🏗️',
       minutes: 1,
       reward: { title: 'Transformer Tamer', pose: 'proud', line: 'You know the engine inside modern AI!' },
+      canDo: 'Say what the “T” in ChatGPT stands for, and what it does',
       cards: [
         { type: 'talk', pose: 'excited', text: 'In 2017, researchers published a paper called “Attention Is All You Need”.', sub: 'It introduced the Transformer.' },
         {
@@ -271,6 +283,7 @@ export const part3: Part = {
       emoji: '🔮',
       minutes: 1,
       reward: { title: 'Word Predictor', pose: 'excited', line: 'You know the one trick behind every chatbot!' },
+      canDo: 'Explain how a chatbot writes: one predicted word at a time',
       cards: [
         { type: 'talk', pose: 'happy', text: 'Finish this: “Twinkle, twinkle, little…”', sub: 'You just did what a chatbot does.' },
         {
@@ -334,6 +347,7 @@ export const part3: Part = {
       emoji: '🏭',
       minutes: 1,
       reward: { title: 'Model Trainer', pose: 'learning', line: 'You know how a chatbot goes from zero to helpful!' },
+      canDo: 'Describe how a chatbot is made, from pre-training to human feedback',
       cards: [
         { type: 'talk', pose: 'curious', text: 'Nobody types knowledge into an LLM.', sub: 'It is raised in three stages, a bit like a person.' },
         {
@@ -405,6 +419,7 @@ export const part3: Part = {
       emoji: '🌡️',
       minutes: 2,
       reward: { title: 'Dial Master', pose: 'proud', line: 'You know two settings that shape every AI answer!' },
+      canDo: 'Explain why AI forgets long chats, and what temperature changes',
       cards: [
         { type: 'talk', pose: 'thinking', text: 'Ever had a long chat where the AI forgot something from the start?', sub: 'There is a reason for that.' },
         {
@@ -488,6 +503,7 @@ export const part3: Part = {
       emoji: '🎨',
       minutes: 1,
       reward: { title: 'Gen AI Guru', pose: 'graduation', line: 'Part 3 complete. You know how ChatGPT-style AI works!' },
+      canDo: 'Explain how AI turns noise into a picture',
       cards: [
         { type: 'talk', pose: 'excited', text: 'AI does not only write.', sub: 'It paints, speaks, sings and makes films too.' },
         {

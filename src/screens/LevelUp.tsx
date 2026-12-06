@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { Episode, Part } from '../content/types'
-import { allEpisodes } from '../content'
+import { allEpisodes, parts } from '../content'
 import { Papi } from '../components/Papi'
 import { Confetti } from '../components/Confetti'
 import { liveStreak, type Progress, type Rating } from '../state/progress'
@@ -49,7 +49,7 @@ export function LevelUp({ part, episode, xpGained, replay, progress, next, onRat
 
   const share = async () => {
     const text = partDone
-      ? `I just finished “${part.title}” on Papairo, bite-sized AI lessons you can play in a minute.`
+      ? `I just finished “${part.title}” on Papairo. ${part.outcome.stage.replace(/^You /, 'I ')} now. Bite-sized AI lessons you can play in a minute.`
       : `I'm learning how AI works on Papairo, one bite-sized episode at a time.`
     const url = location.origin + location.pathname
     track('share', { episode: episode.id })
@@ -85,6 +85,13 @@ export function LevelUp({ part, episode, xpGained, replay, progress, next, onRat
           {replay ? 'Going over it again is how it sticks.' : `${name ? `${name}, ` : ''}${name ? episode.reward.line.charAt(0).toLowerCase() + episode.reward.line.slice(1) : episode.reward.line}`}
         </p>
 
+        {!replay && !partDone && (
+          <div className="cando">
+            <small>You can now</small>
+            <strong>{episode.canDo}</strong>
+          </div>
+        )}
+
         {!replay && (
           <div className="levelup-stats">
             <div className="pill pill--gold">⭐ +{shownXp} XP</div>
@@ -101,9 +108,14 @@ export function LevelUp({ part, episode, xpGained, replay, progress, next, onRat
 
         {partDone && (
           <div className="cert">
-            <small>Papairo · Part {part.number} of 6</small>
-            <strong>{part.title}</strong>
-            <span>{name || 'You'} finished all {part.episodes.length} episodes 🎓</span>
+            <small>Part {part.number} of {parts.length} done · where you are now</small>
+            <strong>{part.outcome.stage}</strong>
+            <span>{name ? `${name}, you` : 'You'} can now:</span>
+            <ul className="cando-list">
+              {part.outcome.youCan.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
           </div>
         )}
 
