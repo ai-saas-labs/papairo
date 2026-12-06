@@ -123,11 +123,13 @@ export default function App() {
         }}
         onLearn={() => setView({ name: 'journey' })}
         onMaster={() => track('interest', { feature: 'master' })}
+        onWant={(labId) => track('interest', { feature: `lab_${labId}` })}
       />
     )
 
   if (view.name === 'lab') {
     const lab = labById(view.id)
+    if (lab.soon) return null
     const View = LAB_VIEWS[lab.id]
     return (
       <View

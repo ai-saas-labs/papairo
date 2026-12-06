@@ -192,7 +192,7 @@ export function Journey({ progress, onOpen, onWantBuild, onBuild, onSeeSkills, o
         <span>
           <small>New · Build</small>
           <strong>Build what you learn</strong>
-          <em>Six hands-on labs: train a classifier, tune weights, run a real model, fix prompts, build RAG and an agent.</em>
+          <em>Hands-on labs: train your own classifier, tune a model's weights, and run a real language model in your browser.</em>
         </span>
       </button>
 

@@ -16,6 +16,8 @@ export type LabMeta = {
   pose: Pose
   /** What you walk away having built. Starts with a verb, reads after "You…". */
   built: string
+  /** Shown on the Build tab but not playable yet. */
+  soon?: boolean
 }
 
 export const LABS: LabMeta[] = [
@@ -54,6 +56,7 @@ export const LABS: LabMeta[] = [
   },
   {
     id: 'prompts',
+    soon: true,
     number: 4,
     title: 'Prompt gym',
     emoji: '🏋️',
@@ -65,6 +68,7 @@ export const LABS: LabMeta[] = [
   },
   {
     id: 'notes',
+    soon: true,
     number: 5,
     title: 'Chat with your notes',
     emoji: '📚',
@@ -76,6 +80,7 @@ export const LABS: LabMeta[] = [
   },
   {
     id: 'agent',
+    soon: true,
     number: 6,
     title: 'Build Papi a helper',
     emoji: '🤖',
@@ -106,3 +111,6 @@ export const RUNS_ON: Record<RunsOn, { icon: string; label: string; long: string
 }
 
 export const labById = (id: string) => LABS.find((l) => l.id === id)!
+
+/** The labs anyone can play right now. */
+export const OPEN_LABS = LABS.filter((l) => !l.soon)

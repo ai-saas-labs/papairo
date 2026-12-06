@@ -3,20 +3,22 @@ import { Papi } from '../components/Papi'
 import { Sheet } from '../components/Sheet'
 import { Logo } from '../components/Logo'
 import { liveStreak, type Progress } from '../state/progress'
-import { LABS, RUNS_ON } from './labs'
-import { useLive } from './live'
+import { LABS, OPEN_LABS, RUNS_ON, type LabMeta } from './labs'
 
 type Props = {
   progress: Progress
   onOpen: (id: string) => void
   onLearn: () => void
   onMaster: () => void
+  /** Someone tapped a lab that is coming soon and said they want it. */
+  onWant: (labId: string) => void
 }
 
-export function BuildHub({ progress, onOpen, onLearn, onMaster }: Props) {
-  const live = useLive()
+export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props) {
   const [master, setMaster] = useState(false)
-  const done = progress.labsDone.length
+  const [soon, setSoon] = useState<LabMeta | null>(null)
+  const [wanted, setWanted] = useState<string[]>([])
+  const done = progress.labsDone.filter((id) => OPEN_LABS.some((l) => l.id === id)).length
   return (
     <div className="screen journey build-hub">
       <header className="topbar">
@@ -36,12 +38,12 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster }: Props) {
       <section className="hero hero--build">
         <div className="hero-text">
           <p className="hero-hi">Build what you learn</p>
-          <p className="hero-level">Six hands-on labs. You do the work, and Papi shows you every number.</p>
-          <div className="part-progress" role="progressbar" aria-valuemin={0} aria-valuemax={LABS.length} aria-valuenow={done} aria-label="Labs finished">
-            <div className="part-progress-fill" style={{ width: `${(done / LABS.length) * 100}%` }} />
+          <p className="hero-level">Hands-on labs. You do the work, and Papi shows you every number.</p>
+          <div className="part-progress" role="progressbar" aria-valuemin={0} aria-valuemax={OPEN_LABS.length} aria-valuenow={done} aria-label="Labs finished">
+            <div className="part-progress-fill" style={{ width: `${(done / OPEN_LABS.length) * 100}%` }} />
           </div>
           <p className="hero-sub">
-            {done} of {LABS.length} labs built
+            {done} of {OPEN_LABS.length} labs built
           </p>
         </div>
         <Papi pose="building" size={108} />
@@ -51,32 +53,67 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster }: Props) {
         {LABS.map((lab) => {
           const finished = progress.labsDone.includes(lab.id)
           const r = RUNS_ON[lab.runsOn]
-          const off = lab.runsOn === 'live' && live.status === 'off'
           return (
             <li key={lab.id}>
-              <button className={`lab-card ${finished ? 'lab-card--done' : ''}`} onClick={() => onOpen(lab.id)}>
-                <span className="lab-card-emoji">{finished ? '⭐' : lab.emoji}</span>
+              <button
+                className={`lab-card ${finished ? 'lab-card--done' : ''} ${lab.soon ? 'lab-card--soon' : ''}`}
+                onClick={() => (lab.soon ? setSoon(lab) : onOpen(lab.id))}
+                aria-label={lab.soon ? `Lab ${lab.number}: ${lab.title} (coming soon)` : undefined}
+              >
+                <span className="lab-card-emoji">{lab.soon ? '🔒' : finished ? '⭐' : lab.emoji}</span>
                 <span className="lab-card-text">
                   <small>
                     Lab {lab.number} · {lab.pairs}
                   </small>
                   <strong>{lab.title}</strong>
                   <em>{lab.tagline}</em>
-                  <span className={`runs-on runs-on--${lab.runsOn}`} title={r.long}>
-                    {r.icon} {off ? 'Live AI · coming soon' : r.label}
+                  {lab.soon ? (
+                    <span className="runs-on runs-on--soon">⏳ Coming soon</span>
+                  ) : (
+                    <span className={`runs-on runs-on--${lab.runsOn}`} title={r.long}>
+                      {r.icon} {r.label}
+                    </span>
+                  )}
+                </span>
+                {!lab.soon && (
+                  <span className="continue-go" aria-hidden>
+                    ▶
                   </span>
-                </span>
-                <span className="continue-go" aria-hidden>
-                  ▶
-                </span>
+                )}
               </button>
             </li>
           )
         })}
       </ol>
       <footer className="foot">
-        <p className="foot-note">Labs 1 and 2 run fully on your device. Labs 3 and 5 download a small open model once. Labs 4 and 6 talk to a live AI model.</p>
+        <p className="foot-note">Labs 1 and 2 run fully on your device. Lab 3 downloads a small open model once, then runs on your device too.</p>
       </footer>
+      {soon && (
+        <Sheet onClose={() => setSoon(null)} label={`${soon.title} is coming soon`}>
+          <div className="peek">
+            <span className="peek-emoji">{soon.emoji}</span>
+            <small>Lab {soon.number} · coming soon</small>
+            <h2>{soon.title}</h2>
+            <p>{soon.tagline}</p>
+            {wanted.includes(soon.id) ? (
+              <p className="peek-thanks">Thanks! Your vote is counted 💜</p>
+            ) : (
+              <button
+                className="btn btn--gold btn--xl"
+                onClick={() => {
+                  onWant(soon.id)
+                  setWanted((w) => [...w, soon.id])
+                }}
+              >
+                👍 I want this lab
+              </button>
+            )}
+            <button className="btn-link" onClick={() => setSoon(null)}>
+              Back to building
+            </button>
+          </div>
+        </Sheet>
+      )}
       {master && (
         <Sheet onClose={() => setMaster(false)} label="Master is on the way">
           <div className="peek">

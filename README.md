@@ -6,7 +6,7 @@ Bite-sized, tap-to-play lessons instead of long articles. Each episode is about 
 (Papi talking, quick questions, sorting games, a tiny training simulator) and ends with a Papi level-up.
 
 This version covers the full *Learn* journey: **30 episodes in 6 parts**, from "What is AI?" to AI agents,
-and **Build: six hands-on labs**, one per part, where learners build the thing themselves. *Master* shows as a "soon" tab.
+and **Build: hands-on labs**, one per part, where learners build the thing themselves. Labs 1 to 3 are live; labs 4 to 6 show as "coming soon" (with an "I want this" vote) until the live model is switched on. *Master* shows as a "soon" tab.
 
 ## Run it
 
@@ -56,6 +56,8 @@ Code lives in `src/build/`: `BuildHub.tsx` (the Build tab), `LabFrame.tsx` (the 
 `labs/*.tsx` (one file per lab), `local.ts` (in-browser models), `live.ts` + `LiveGate.tsx` (live model client).
 
 ### Switching on the live model (labs 4, 5 and 6)
+
+These labs are built but hidden behind "coming soon": remove `soon: true` from them in `src/build/labs.ts` to open them.
 
 `api/llm.ts` is a Vercel Function that relays to Claude with limits (size caps, max tokens, a per-instance rate limit).
 The browser builds every prompt and runs every tool, so learners see exactly what is sent.

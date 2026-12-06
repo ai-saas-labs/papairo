@@ -600,6 +600,10 @@ p { margin: 0; }
 .runs-on { align-self: flex-start; margin-top: 6px; font-size: 12px; font-weight: 900; padding: 3px 9px; border-radius: 99px; background: var(--mint-soft); color: #1d7a5e; }
 .runs-on--download { background: var(--butter); color: #8a6100; }
 .runs-on--live { background: var(--lavender); color: var(--indigo); }
+.runs-on--soon { background: var(--lavender); color: var(--ink-2); }
+.lab-card--soon { background: #f6f4fd; box-shadow: 0 0 0 2px var(--lavender), 0 5px 0 0 var(--lavender); }
+.lab-card--soon .lab-card-text strong, .lab-card--soon .lab-card-text em { color: var(--ink-3); }
+.lab-card--soon .lab-card-emoji { background: var(--white); }
 
 /* ============ Build: lab frame ============ */
 .screen.lab { padding-bottom: 0; }
