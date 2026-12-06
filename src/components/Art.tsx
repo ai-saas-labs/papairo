@@ -1,14 +1,3 @@
-/** Papairo paper-plane mark, in brand indigo and gold. */
-export function Logo({ size = 28 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden>
-      <path d="M4 26 L60 6 L30 34 Z" fill="#4B32C3" />
-      <path d="M30 34 L60 6 L44 58 Z" fill="#FFC83D" />
-      <path d="M30 34 L44 58 L34 40 Z" fill="#E0A800" />
-    </svg>
-  )
-}
-
 function Bulb() {
   return (
     <svg viewBox="0 0 160 200" className="art" aria-label="A light bulb">

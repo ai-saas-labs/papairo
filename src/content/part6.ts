@@ -1,0 +1,367 @@
+import type { Part } from './types'
+
+export const part6: Part = {
+  id: 'part-6',
+  number: 6,
+  title: 'AI that takes action',
+  emoji: '🚀',
+  blurb: 'Tools, agents, MCP and where it is all heading.',
+  episodes: [
+    {
+      id: 'tool-use',
+      number: 26,
+      title: 'Tool use',
+      tagline: 'AI that can call a calculator, a search engine or an API',
+      emoji: '🧰',
+      minutes: 1,
+      reward: { title: 'Tool Wielder', pose: 'level-up', line: 'You know how AI reaches beyond words!' },
+      cards: [
+        { type: 'talk', pose: 'thinking', text: 'An LLM can only do one thing: write text.', sub: 'So how does it check the weather or book a ticket?' },
+        {
+          type: 'chat',
+          prompt: 'A big sum, without and with a calculator tool.',
+          turns: [
+            {
+              label: 'No tools',
+              user: 'What is 4,837 × 2,916?',
+              ai: 'That is about 14,104,000.',
+              note: 'Close, but wrong. It is predicting digits, not calculating.',
+            },
+            {
+              label: 'With a calculator',
+              user: 'What is 4,837 × 2,916?',
+              context: '🧮 Tool call: calculator(4837 × 2916) → 14,104,692',
+              ai: '4,837 × 2,916 = 14,104,692.',
+              note: 'It asked a calculator, got the exact result and passed it on.',
+              good: true,
+            },
+          ],
+        },
+        {
+          type: 'insight',
+          tag: 'Key idea',
+          emoji: '🧰',
+          title: 'Tool use (function calling)',
+          text: 'The model is told which tools exist. When it needs one, it writes a request. The app runs the tool and hands the result back.',
+        },
+        {
+          type: 'order',
+          prompt: 'Put a tool call in order',
+          items: [
+            { label: 'You ask: “Weather in Paris?”', emoji: '❓' },
+            { label: 'Model writes: get_weather("Paris")', emoji: '✍️' },
+            { label: 'The app runs it and returns “18°C, sunny”', emoji: '⚙️' },
+            { label: 'Model answers in plain words', emoji: '💬' },
+          ],
+          feedback: 'The model decides and asks. The app does the actual work.',
+        },
+        {
+          type: 'match',
+          prompt: 'Pick the right tool for each request',
+          pairs: [
+            { a: '“What is in the news today?”', b: 'Web search' },
+            { a: '“Add lunch with Sam on Friday”', b: 'Calendar' },
+            { a: '“What is 17% of 2,350?”', b: 'Calculator' },
+            { a: '“Where is my order #812?”', b: 'Orders database' },
+          ],
+          feedback: 'Choosing the right tool is exactly what the model learns to do.',
+        },
+        {
+          type: 'choice',
+          prompt: 'Who actually runs the tool?',
+          visual: '⚙️',
+          options: [
+            { label: 'The app around the model', emoji: '🖥️', correct: true, feedback: 'Right. The model only writes the request. That also lets the app say no to risky actions.' },
+            { label: 'The model itself', emoji: '🧠', feedback: 'The model can only write text. It asks, and the app around it runs the tool.' },
+          ],
+        },
+        {
+          type: 'recap',
+          title: 'Episode 26 in a nutshell',
+          points: ['An LLM on its own only writes text.', 'With tools it can search, calculate and act.', 'The model asks, the app runs the tool.'],
+        },
+      ],
+    },
+    {
+      id: 'ai-agents',
+      number: 27,
+      title: 'AI agents',
+      tagline: 'The think, act, observe loop',
+      emoji: '🤖',
+      minutes: 1,
+      reward: { title: 'Agent Handler', pose: 'excited', line: 'You know what makes an AI an agent!' },
+      cards: [
+        { type: 'talk', pose: 'curious', text: 'A chatbot answers one message, then stops.', sub: 'An agent keeps going until the job is done.' },
+        {
+          type: 'insight',
+          tag: 'Key idea',
+          emoji: '🤖',
+          title: 'AI agent',
+          text: 'An LLM that works toward a goal in a loop: it decides what to do, uses a tool, looks at the result, and decides again.',
+        },
+        {
+          type: 'reveal',
+          title: 'The agent loop',
+          items: [
+            { emoji: '🧠', text: 'Think: what should I do next?' },
+            { emoji: '🛠️', text: 'Act: use a tool' },
+            { emoji: '👀', text: 'Observe: what came back?' },
+            { emoji: '🔁', text: 'Repeat until the goal is reached' },
+          ],
+        },
+        {
+          type: 'train',
+          prompt: 'Goal: “Book the cheapest flight to Goa on Friday.” Tap to run the loop.',
+          meter: 'Goal progress',
+          button: '🔁 Run loop',
+          steps: [
+            { accuracy: 30, note: 'Think: I need Friday’s flights. Act: search flights. Observe: 3 options found.' },
+            { accuracy: 65, note: 'Think: the 6 am one is cheapest. Act: check seats. Observe: seats available.' },
+            { accuracy: 100, note: 'Think: book it. Act: reserve the seat. Observe: confirmed!' },
+          ],
+          done: 'Three trips around the loop and the goal is done. Nobody told it each step.',
+        },
+        {
+          type: 'sort',
+          prompt: 'Chatbot or agent?',
+          buckets: [
+            { id: 'chat', label: 'Chatbot', emoji: '💬' },
+            { id: 'agent', label: 'Agent', emoji: '🤖' },
+          ],
+          items: [
+            { label: 'Explains what a black hole is', emoji: '🕳️', bucket: 'chat', why: 'One question, one answer. No actions needed.' },
+            { label: 'Finds a bug, fixes it and runs the tests', emoji: '🐞', bucket: 'agent', why: 'Many steps, using tools, and checking results along the way.' },
+            { label: 'Rewrites your sentence more politely', emoji: '✏️', bucket: 'chat', why: 'Text in, text out, and done.' },
+            { label: 'Researches 10 sites and writes a report', emoji: '📑', bucket: 'agent', why: 'It plans, searches, reads and decides what to do next.' },
+          ],
+        },
+        {
+          type: 'choice',
+          prompt: 'An agent can take real actions. What is wise?',
+          visual: '🛡️',
+          options: [
+            { label: 'Ask a person before risky steps, like paying', emoji: '🙋', correct: true, feedback: 'Yes. Good agents check in before anything that can’t be undone.' },
+            { label: 'Let it do anything, unwatched', emoji: '🎲', feedback: 'Agents make mistakes too. Limits and human approval keep them safe.' },
+          ],
+        },
+        {
+          type: 'recap',
+          title: 'Episode 27 in a nutshell',
+          points: ['Agent = LLM + tools + a loop.', 'Think → act → observe → repeat.', 'Keep a person in charge of risky actions.'],
+        },
+      ],
+    },
+    {
+      id: 'mcp',
+      number: 28,
+      title: 'MCP',
+      tagline: 'A “USB-C port” that connects AI to any tool',
+      emoji: '🔌',
+      minutes: 1,
+      reward: { title: 'Connector', pose: 'proud', line: 'You know how AI plugs into the world!' },
+      cards: [
+        { type: 'talk', pose: 'oops', text: 'Remember when every phone had a different charger?', sub: 'AI tools had the same mess.' },
+        {
+          type: 'reveal',
+          title: 'The problem',
+          items: [
+            { emoji: '🧩', text: 'Every AI app needed its own custom connection to every tool' },
+            { emoji: '😵', text: '5 apps × 20 tools = 100 connections to build' },
+            { emoji: '🔌', text: 'What if there was one standard plug?' },
+          ],
+        },
+        {
+          type: 'insight',
+          tag: 'Key idea',
+          emoji: '🔌',
+          title: 'MCP: Model Context Protocol',
+          text: 'An open standard for connecting AI apps to tools and data. Build a connector once and any MCP-ready app can use it. Like USB-C for AI.',
+        },
+        {
+          type: 'match',
+          prompt: 'Match each MCP part to its role',
+          pairs: [
+            { a: 'Host', b: 'The AI app you use' },
+            { a: 'Server', b: 'Offers a tool or data, like your calendar' },
+            { a: 'Protocol', b: 'The shared rules both sides follow' },
+          ],
+          feedback: 'The app plugs into servers using one shared set of rules.',
+        },
+        {
+          type: 'choice',
+          prompt: 'A company builds one MCP server for its database. Who can use it?',
+          visual: '🗄️',
+          options: [
+            { label: 'Any AI app that supports MCP', emoji: '🌍', correct: true, feedback: 'Exactly. Build once, plug in anywhere.' },
+            { label: 'Only one specific chatbot', emoji: '1️⃣', feedback: 'That was the old way. A standard means every MCP-ready app can connect.' },
+          ],
+        },
+        {
+          type: 'sort',
+          prompt: 'Function calling or MCP?',
+          buckets: [
+            { id: 'fc', label: 'Function calling', emoji: '🧰' },
+            { id: 'mcp', label: 'MCP', emoji: '🔌' },
+          ],
+          items: [
+            { label: 'How a model asks to use a tool', emoji: '✍️', bucket: 'fc', why: 'That is the skill from Episode 26: writing a tool request.' },
+            { label: 'A standard way to plug tools into any app', emoji: '🌍', bucket: 'mcp', why: 'MCP is the shared plug. The two work together.' },
+            { label: 'Lets tool makers build a connector once', emoji: '♻️', bucket: 'mcp', why: 'One connector, many apps.' },
+          ],
+        },
+        {
+          type: 'recap',
+          title: 'Episode 28 in a nutshell',
+          points: ['MCP is a standard plug between AI apps and tools.', 'Build a connector once, use it everywhere.', 'It works together with tool use.'],
+        },
+      ],
+    },
+    {
+      id: 'agentic-ai',
+      number: 29,
+      title: 'Agentic AI and multi-agent systems',
+      tagline: 'Workflows vs agents, and teams of agents',
+      emoji: '👥',
+      minutes: 1,
+      reward: { title: 'Team Captain', pose: 'building', line: 'You can tell a workflow from an agent from a team of agents!' },
+      cards: [
+        { type: 'talk', pose: 'curious', text: 'Not every AI system needs to be a free-roaming agent.', sub: 'Sometimes a fixed recipe is better.' },
+        {
+          type: 'insight',
+          tag: 'Option 1',
+          emoji: '🛤️',
+          title: 'Workflow',
+          text: 'Fixed steps that a person designed, with AI doing some of them. Step 1, then 2, then 3. Predictable, every time.',
+        },
+        {
+          type: 'insight',
+          tag: 'Option 2',
+          emoji: '🧭',
+          title: 'Agent',
+          text: 'The AI chooses its own steps as it goes. More flexible for messy tasks, but harder to predict.',
+        },
+        {
+          type: 'sort',
+          prompt: 'Workflow or agent?',
+          buckets: [
+            { id: 'wf', label: 'Workflow', emoji: '🛤️' },
+            { id: 'ag', label: 'Agent', emoji: '🧭' },
+          ],
+          items: [
+            { label: 'Every invoice: read it, pull the total, save it', emoji: '🧾', bucket: 'wf', why: 'The same steps every time. A fixed path is cheaper and safer.' },
+            { label: '“Find out why sales dropped last month”', emoji: '📉', bucket: 'ag', why: 'Nobody knows the steps in advance. It has to explore.' },
+            { label: 'Translate each new blog post into Hindi', emoji: '🌐', bucket: 'wf', why: 'One clear, repeatable job.' },
+            { label: '“Fix whatever is breaking the website”', emoji: '🔧', bucket: 'ag', why: 'Open-ended. It must investigate and adapt.' },
+          ],
+        },
+        {
+          type: 'insight',
+          tag: 'Word to know',
+          emoji: '👥',
+          title: 'Multi-agent system',
+          text: 'Several agents working as a team. Each has its own role and tools, and they pass work to one another.',
+        },
+        {
+          type: 'match',
+          prompt: 'Build a team to write a report. Who does what?',
+          pairs: [
+            { a: 'Researcher agent', b: 'Finds and reads the sources' },
+            { a: 'Writer agent', b: 'Turns the notes into a draft' },
+            { a: 'Reviewer agent', b: 'Checks the facts and fixes errors' },
+          ],
+          feedback: 'Like a human team: clear roles, and each one checks the other’s work.',
+        },
+        {
+          type: 'choice',
+          prompt: 'What is the smart default when building with AI?',
+          visual: '🧱',
+          options: [
+            { label: 'Start simple. Add agents only when needed', emoji: '🌱', correct: true, feedback: 'Yes. More agents means more cost and more ways to fail. Simple first.' },
+            { label: 'Always use as many agents as possible', emoji: '🎪', feedback: 'Every extra agent adds cost and confusion. Use the simplest thing that works.' },
+          ],
+        },
+        {
+          type: 'recap',
+          title: 'Episode 29 in a nutshell',
+          points: ['Workflow: fixed steps, predictable.', 'Agent: picks its own steps, flexible.', 'Multi-agent: a team with roles. Start simple.'],
+        },
+      ],
+    },
+    {
+      id: 'where-ai-is-heading',
+      number: 30,
+      title: 'Where AI is heading',
+      tagline: 'A recap of the journey, and what to learn next',
+      emoji: '🧭',
+      minutes: 2,
+      reward: { title: 'Agent Architect', pose: 'graduation', line: 'You finished the whole journey. You really understand how AI works!' },
+      cards: [
+        { type: 'talk', pose: 'proud', text: 'Look how far you have come.', sub: 'From “what is this bulb?” to teams of AI agents.' },
+        {
+          type: 'order',
+          prompt: 'Rebuild the story of AI, from the ground up',
+          items: [
+            { label: 'Learn patterns from data', emoji: '📦' },
+            { label: 'Neural networks with billions of knobs', emoji: '🧠' },
+            { label: 'LLMs that predict the next token', emoji: '🔮' },
+            { label: 'Agents that use tools to act', emoji: '🤖' },
+          ],
+          feedback: 'Each idea stands on the one before it. And you know them all.',
+        },
+        {
+          type: 'match',
+          prompt: 'Quick check: match the word to its meaning',
+          pairs: [
+            { a: 'Token', b: 'A small piece of text' },
+            { a: 'Embedding', b: 'Meaning as numbers' },
+            { a: 'RAG', b: 'Search first, then answer' },
+            { a: 'Agent', b: 'Think, act, observe, repeat' },
+          ],
+          feedback: 'Four ideas that most people only pretend to understand. You actually do.',
+        },
+        {
+          type: 'reveal',
+          title: 'Where things are heading',
+          items: [
+            { emoji: '🤖', text: 'Agents that handle longer, harder jobs on their own' },
+            { emoji: '🧩', text: 'Multimodal models that see, hear and speak' },
+            { emoji: '📱', text: 'Smaller models running on phones and laptops' },
+            { emoji: '🧠', text: 'Models that take time to reason before answering' },
+            { emoji: '🛡️', text: 'More focus on safety, trust and rules' },
+          ],
+          outro: 'The details change fast. The basics you learned stay the same.',
+        },
+        {
+          type: 'choice',
+          prompt: 'A new AI headline appears tomorrow. What is the best way to read it?',
+          visual: '📰',
+          options: [
+            { label: 'Ask: what data, what model, what tools?', emoji: '🔍', correct: true, feedback: 'That is thinking like someone who knows how it works. Hype can’t fool you now.' },
+            { label: 'Believe it straight away', emoji: '😮', feedback: 'You know better now! Ask how it works underneath: data, model, tools.' },
+          ],
+        },
+        {
+          type: 'reveal',
+          title: 'Your roadmap from here',
+          items: [
+            { emoji: '✍️', text: 'Use it: practise prompting on real tasks every day' },
+            { emoji: '🛠️', text: 'Build it: make a tiny RAG app or agent of your own' },
+            { emoji: '📚', text: 'Go deeper: revisit any episode, then explore the maths when you’re ready' },
+          ],
+          outro: 'Learning sticks when you build. That is what comes next on Papairo.',
+        },
+        {
+          type: 'recap',
+          title: 'The whole journey in a nutshell',
+          points: [
+            'AI learns patterns from examples.',
+            'Neural networks tune billions of knobs.',
+            'LLMs predict tokens, guided by attention.',
+            'Good prompts and RAG make answers better.',
+            'Tools and agents let AI take action.',
+          ],
+        },
+      ],
+    },
+  ],
+}

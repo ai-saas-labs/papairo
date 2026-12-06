@@ -1,0 +1,307 @@
+import type { Part } from './types'
+
+export const part5: Part = {
+  id: 'part-5',
+  number: 5,
+  title: 'AI with your own data',
+  emoji: '📂',
+  blurb: 'RAG, vector databases and running AI on your laptop.',
+  episodes: [
+    {
+      id: 'why-ai-doesnt-know-your-data',
+      number: 22,
+      title: 'Why AI doesn’t know your data',
+      tagline: 'The problem RAG solves',
+      emoji: '🙈',
+      minutes: 1,
+      reward: { title: 'Gap Spotter', pose: 'level-up', line: 'You know what an LLM can’t know!' },
+      cards: [
+        { type: 'talk', pose: 'thinking', text: 'An LLM has read a huge part of the internet.', sub: 'So does it know everything? Let’s test it.' },
+        {
+          type: 'chat',
+          prompt: 'Ask the AI three things.',
+          turns: [
+            {
+              label: 'General knowledge',
+              user: 'What is the capital of Japan?',
+              ai: 'The capital of Japan is Tokyo.',
+              note: 'Public, well-known and old. It learned this in training.',
+              good: true,
+            },
+            {
+              label: 'Your company',
+              user: 'What is our office’s leave policy?',
+              ai: 'I don’t have access to your company’s documents, so I can’t tell you your leave policy.',
+              note: 'Your private files were never part of its training.',
+            },
+            {
+              label: 'Yesterday',
+              user: 'Who won last night’s match?',
+              ai: 'I can’t know that. My training data stops at a certain date.',
+              note: 'Training stops at a cutoff date. Anything after that is invisible to it.',
+            },
+          ],
+        },
+        {
+          type: 'insight',
+          tag: 'Key idea',
+          emoji: '🧊',
+          title: 'Frozen knowledge',
+          text: 'A model only knows what was in its training data. Once training ends, its knowledge is frozen at that moment.',
+        },
+        {
+          type: 'sort',
+          prompt: 'Can a plain LLM know this?',
+          buckets: [
+            { id: 'yes', label: 'Probably knows', emoji: '✅' },
+            { id: 'no', label: 'Can’t know', emoji: '🙈' },
+          ],
+          items: [
+            { label: 'How photosynthesis works', emoji: '🌱', bucket: 'yes', why: 'Public and written about everywhere.' },
+            { label: 'Your notes from Monday’s meeting', emoji: '📝', bucket: 'no', why: 'Private. It was never in the training data.' },
+            { label: 'Today’s weather', emoji: '⛅', bucket: 'no', why: 'Too recent. It happened after the cutoff.' },
+            { label: 'The plot of Romeo and Juliet', emoji: '🎭', bucket: 'yes', why: 'Famous and centuries old.' },
+          ],
+        },
+        {
+          type: 'choice',
+          prompt: 'Should we retrain the whole model every time a document changes?',
+          visual: '💸',
+          options: [
+            { label: 'No. Far too slow and costly', emoji: '🙅', correct: true, feedback: 'Right. Training takes weeks and a fortune. We need something smarter.' },
+            { label: 'Yes, retrain every day', emoji: '🔁', feedback: 'Training a big model takes weeks and millions. There is an easier way.' },
+          ],
+        },
+        { type: 'talk', pose: 'excited', text: 'The trick: don’t teach it your data.', sub: 'Just hand it the right page when it needs it. That is next!' },
+        {
+          type: 'recap',
+          title: 'Episode 22 in a nutshell',
+          points: ['An LLM only knows its training data.', 'It can’t see private or recent information.', 'Retraining for every change isn’t practical.'],
+        },
+      ],
+    },
+    {
+      id: 'what-is-rag',
+      number: 23,
+      title: 'What is RAG?',
+      tagline: 'Search first, then answer, like an open-book exam',
+      emoji: '📖',
+      minutes: 1,
+      reward: { title: 'Open-Book Ace', pose: 'excited', line: 'You understand RAG, the most used AI pattern at work!' },
+      cards: [
+        { type: 'talk', pose: 'learning', text: 'Closed-book exam: answer from memory.', sub: 'Open-book exam: look it up, then answer. Which is safer?' },
+        {
+          type: 'insight',
+          tag: 'Key idea',
+          emoji: '📖',
+          title: 'RAG',
+          text: 'Retrieval-Augmented Generation. Before answering, the system searches your documents and hands the best bits to the LLM.',
+        },
+        {
+          type: 'order',
+          prompt: 'Put the RAG steps in order',
+          items: [
+            { label: 'You ask a question', emoji: '❓' },
+            { label: 'Search the documents for matching bits', emoji: '🔎' },
+            { label: 'Add those bits to the prompt', emoji: '📎' },
+            { label: 'The LLM answers using them', emoji: '💬' },
+          ],
+          feedback: 'Retrieve, augment, generate. That is where the name comes from.',
+        },
+        {
+          type: 'chat',
+          prompt: 'Same question, without and with RAG.',
+          turns: [
+            {
+              label: 'Without RAG',
+              user: 'How many leave days do I get?',
+              ai: 'Most companies offer around 15 to 25 days a year, but it varies.',
+              note: 'A general guess. It has never seen your handbook.',
+            },
+            {
+              label: 'With RAG',
+              user: 'How many leave days do I get?',
+              context: '🔎 Found in HR-Handbook.pdf, page 12: “Employees receive 24 days of paid leave per year.”',
+              ai: 'You get 24 days of paid leave per year (HR Handbook, page 12).',
+              note: 'It answered from your document, and it can say where it found it.',
+              good: true,
+            },
+          ],
+        },
+        {
+          type: 'multi',
+          prompt: 'Tap what RAG gives you',
+          options: [
+            { label: 'Answers from your own files', emoji: '📂', correct: true },
+            { label: 'Up-to-date information', emoji: '🗞️', correct: true },
+            { label: 'Sources you can check', emoji: '🔗', correct: true },
+            { label: 'A retrained model', emoji: '🏋️', correct: false },
+          ],
+          feedback: 'The model itself never changes. Only what you hand it changes.',
+          hint: 'Not quite. Remember, RAG never retrains the model.',
+        },
+        {
+          type: 'choice',
+          prompt: 'The search step brings back the wrong page. What happens?',
+          visual: '🗑️',
+          options: [
+            { label: 'The answer is probably wrong too', emoji: '😬', correct: true, feedback: 'Yes. RAG is only as good as its search. Good retrieval is most of the work.' },
+            { label: 'The LLM fixes it anyway', emoji: '🪄', feedback: 'It can only use what it is given. Wrong page in, wrong answer out.' },
+          ],
+        },
+        {
+          type: 'recap',
+          title: 'Episode 23 in a nutshell',
+          points: ['RAG = search first, then answer.', 'The model reads your documents at question time.', 'Better search means better answers.'],
+        },
+      ],
+    },
+    {
+      id: 'vector-databases',
+      number: 24,
+      title: 'Vector databases',
+      tagline: 'Where embeddings are stored and searched',
+      emoji: '🗄️',
+      minutes: 1,
+      reward: { title: 'Vector Voyager', pose: 'learning', line: 'You know how AI finds the right page in a second!' },
+      cards: [
+        { type: 'talk', pose: 'investigating', text: 'RAG has to find the right paragraph among millions.', sub: 'In well under a second. How?' },
+        {
+          type: 'choice',
+          prompt: 'Remember embeddings? What were they?',
+          visual: '📍',
+          options: [
+            { label: 'Numbers that place similar meanings close together', emoji: '📍', correct: true, feedback: 'Exactly. That map of meaning is about to be very useful.' },
+            { label: 'Small pieces of words', emoji: '✂️', feedback: 'Those are tokens. Embeddings are the map positions that capture meaning.' },
+          ],
+        },
+        {
+          type: 'insight',
+          tag: 'Key idea',
+          emoji: '🗄️',
+          title: 'Vector database',
+          text: 'A database that stores embeddings (also called vectors) and can quickly find the ones nearest to your question.',
+        },
+        {
+          type: 'reveal',
+          title: 'Getting your documents ready',
+          items: [
+            { emoji: '✂️', text: 'Split each document into small chunks' },
+            { emoji: '📍', text: 'Turn every chunk into an embedding' },
+            { emoji: '🗄️', text: 'Store them all in the vector database' },
+            { emoji: '🔎', text: 'Later: embed the question and grab the nearest chunks' },
+          ],
+        },
+        {
+          type: 'choice',
+          prompt: 'You ask: “How do I get my money back?” Which chunk is nearest?',
+          visual: '🔎',
+          options: [
+            { label: '“Refunds are issued within 7 days”', emoji: '💸', correct: true, feedback: 'No shared words, same meaning. That is semantic search.' },
+            { label: '“Back up your money files weekly”', emoji: '💾', feedback: 'It shares the words “money” and “back”, but the meaning is far away.' },
+            { label: '“Our office is open on Mondays”', emoji: '🏢', feedback: 'Nothing to do with refunds. Look for the same meaning.' },
+          ],
+        },
+        {
+          type: 'sort',
+          prompt: 'Keyword search or meaning search?',
+          buckets: [
+            { id: 'key', label: 'Keyword', emoji: '🔤' },
+            { id: 'sem', label: 'Meaning', emoji: '📍' },
+          ],
+          items: [
+            { label: 'Finds only pages with the exact word “refund”', emoji: '🎯', bucket: 'key', why: 'Exact matching. Fast, but it misses other ways of saying it.' },
+            { label: 'Finds “money back” when you type “refund”', emoji: '🧠', bucket: 'sem', why: 'It matches by meaning, using embeddings.' },
+            { label: 'Great for an order number like #A-1042', emoji: '🔢', bucket: 'key', why: 'Codes and IDs need exact matches. Many systems use both kinds together.' },
+          ],
+        },
+        {
+          type: 'recap',
+          title: 'Episode 24 in a nutshell',
+          points: ['Documents are chunked and turned into embeddings.', 'A vector database finds the nearest ones fast.', 'This is search by meaning, the heart of RAG.'],
+        },
+      ],
+    },
+    {
+      id: 'run-ai-on-your-laptop',
+      number: 25,
+      title: 'Run AI on your laptop',
+      tagline: 'Ollama, open-weight models and a line on quantization',
+      emoji: '💻',
+      minutes: 1,
+      reward: { title: 'Local Hero', pose: 'graduation', line: 'Part 5 complete. You know how AI works with your own data!' },
+      cards: [
+        { type: 'talk', pose: 'excited', text: 'You do not always need the cloud.', sub: 'A model can run right on your own laptop.' },
+        {
+          type: 'reveal',
+          title: 'What you need',
+          items: [
+            { emoji: '🔓', text: 'An open-weight model, like Llama, Mistral or Qwen' },
+            { emoji: '🧰', text: 'A tool to run it. Ollama is a popular free one' },
+            { emoji: '💻', text: 'A reasonably modern laptop' },
+          ],
+          outro: 'With Ollama, it is one command: download a model, then chat.',
+        },
+        {
+          type: 'multi',
+          prompt: 'Tap the real benefits of running AI locally',
+          options: [
+            { label: 'Your data stays private', emoji: '🔐', correct: true },
+            { label: 'Works offline', emoji: '✈️', correct: true },
+            { label: 'No fee per message', emoji: '🆓', correct: true },
+            { label: 'Smarter than the biggest cloud models', emoji: '🏆', correct: false },
+          ],
+          feedback: 'Private, offline and free to run. But the very biggest models still need a data centre.',
+          hint: 'Not quite. A laptop can’t beat a data centre on raw power.',
+        },
+        {
+          type: 'talk',
+          pose: 'oops',
+          text: 'One problem: big models are tens of gigabytes.',
+          sub: 'Too big for most laptops. So we shrink them.',
+        },
+        {
+          type: 'insight',
+          tag: 'Word to know',
+          emoji: '🗜️',
+          title: 'Quantization',
+          text: 'Storing each parameter with fewer digits, like rounding 3.14159 to 3.1. The model gets much smaller and faster, and only a little less accurate.',
+        },
+        {
+          type: 'slider',
+          prompt: 'Squeeze the model! Find a size that fits a laptop and still works well.',
+          label: 'Compression',
+          min: 0,
+          max: 100,
+          start: 0,
+          zones: [
+            { upTo: 25, emoji: '🐘', title: 'Full size: 28 GB', text: 'Top quality, but it won’t fit in a normal laptop’s memory.' },
+            { upTo: 75, emoji: '💻', title: 'Quantized: 5 GB', text: 'Fits nicely, runs fast, and answers are almost as good. The sweet spot!' },
+            { upTo: 100, emoji: '🥴', title: 'Crushed: 1 GB', text: 'Tiny and quick, but too much was rounded away. Answers get muddled.' },
+          ],
+          target: { min: 26, max: 75 },
+          done: 'That is the trade-off: smaller and faster, but squeeze too hard and quality drops.',
+        },
+        {
+          type: 'choice',
+          prompt: 'When is a local model the better pick?',
+          visual: '🤔',
+          options: [
+            { label: 'Summarising private notes on a flight', emoji: '✈️', correct: true, feedback: 'Private and offline. A perfect job for a local model.' },
+            { label: 'The hardest research question you have', emoji: '🔬', feedback: 'For the toughest problems, the biggest cloud models are usually stronger.' },
+          ],
+        },
+        {
+          type: 'recap',
+          title: 'Part 5 in a nutshell',
+          points: [
+            'An LLM doesn’t know your private or recent data.',
+            'RAG: search first, then answer.',
+            'Vector databases search by meaning.',
+            'Open models can run on your laptop, shrunk by quantization.',
+          ],
+        },
+      ],
+    },
+  ],
+}
