@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.17.0",
+    "@huggingface/transformers": "^4.3.2",
     "@neondatabase/serverless": "^1.2.2",
     "@vercel/analytics": "^2.0.1",
     "posthog-js": "^1.457.11",

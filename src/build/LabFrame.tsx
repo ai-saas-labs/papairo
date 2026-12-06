@@ -1,0 +1,104 @@
+import { useEffect, type ReactNode } from 'react'
+import type { Pose } from '../content/types'
+import { Papi } from '../components/Papi'
+import { Confetti } from '../components/Confetti'
+import type { LabMeta } from './labs'
+
+export type Coach = { pose: Pose; text: string }
+
+type Props = {
+  lab: LabMeta
+  stages: string[]
+  stage: number
+  coach: Coach
+  /** What the learner should do now. Shown until the stage's goal is met. */
+  goal: string
+  ready: boolean
+  onNext: () => void
+  onExit: () => void
+  children: ReactNode
+}
+
+/** The frame every lab shares: stage dots, Papi coaching, the work area, and a Next that only opens once you have done the thing. */
+export function LabFrame({ lab, stages, stage, coach, goal, ready, onNext, onExit, children }: Props) {
+  const last = stage === stages.length - 1
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onExit()
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [onExit])
+
+  return (
+    <div className="screen lab">
+      <header className="lesson-top">
+        <button className="icon-btn" onClick={onExit} aria-label="Leave the lab">
+          ✕
+        </button>
+        <div className="steps" role="progressbar" aria-valuemin={1} aria-valuemax={stages.length} aria-valuenow={stage + 1} aria-label={`Step ${stage + 1} of ${stages.length}`}>
+          {stages.map((_, i) => (
+            <span key={i} className={`step ${i < stage ? 'done' : i === stage ? 'now' : ''}`} />
+          ))}
+        </div>
+        <span className="lab-chip">
+          {lab.emoji} Lab {lab.number}
+        </span>
+      </header>
+
+      <p className="lesson-title">
+        Step {stage + 1} of {stages.length} · {stages[stage]}
+      </p>
+
+      <div className="lab-coach" key={coach.text}>
+        <Papi pose={coach.pose} size={64} motion="none" />
+        <p className="lab-coach-text">{coach.text}</p>
+      </div>
+
+      <main className="lab-work" key={stage}>
+        {children}
+      </main>
+
+      <footer className={`lesson-foot ${ready ? 'tone-good' : ''}`}>
+        {!ready && (
+          <p className="lab-goal">
+            <span aria-hidden>👉</span> {goal}
+          </p>
+        )}
+        <button className={`btn btn--xl ${ready ? 'btn--primary pulse-once' : 'btn--disabled'}`} onClick={onNext} disabled={!ready}>
+          {ready ? (last ? 'Finish the build ✨' : 'Next step →') : 'Your turn 👆'}
+        </button>
+      </footer>
+    </div>
+  )
+}
+
+/** The end of a lab: what you built, in your own numbers. */
+export function LabDone({ lab, facts, xp, onBack }: { lab: LabMeta; facts: string[]; xp: number; onBack: () => void }) {
+  return (
+    <div className="screen lab-done">
+      <Confetti />
+      <Papi pose="level-up" size={180} motion="jump" animated />
+      <p className="lab-done-kicker">Lab {lab.number} complete</p>
+      <h1>You built it!</h1>
+      <p className="lab-done-sub">You {lab.built}.</p>
+      <ul className="lab-facts">
+        {facts.map((f) => (
+          <li key={f}>{f}</li>
+        ))}
+      </ul>
+      {xp > 0 && <p className="lab-done-xp">⭐ +{xp} XP</p>}
+      <button className="btn btn--primary btn--xl" onClick={onBack} autoFocus>
+        Back to Build 🛠️
+      </button>
+    </div>
+  )
+}
+
+/** A small "how it works" fold-out. Every lab has a few, so the curious can see the real mechanics. */
+export function UnderTheHood({ title = 'Under the hood', children }: { title?: string; children: ReactNode }) {
+  return (
+    <details className="hood">
+      <summary>🔍 {title}</summary>
+      <div className="hood-body">{children}</div>
+    </details>
+  )
+}
