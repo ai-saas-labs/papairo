@@ -4,6 +4,7 @@ import { allEpisodes, isUnlocked, nextUp, parts } from '../content'
 import { Papi } from '../components/Papi'
 import { Logo } from '../components/Logo'
 import { Sheet } from '../components/Sheet'
+import { NotifyForm } from '../components/NotifyForm'
 import { levelFor, liveStreak, learnedToday, type Progress } from '../state/progress'
 
 type Props = {
@@ -196,6 +197,7 @@ export function Journey({ progress, onOpen, onWantBuild, onSeeSkills, onReset }:
       </button>
 
       <footer className="foot">
+        <NotifyForm source="journey_footer" />
         <p className="foot-note">More episodes are on the way. Your progress is saved on this device.</p>
         <button className="btn-link btn-link--muted" onClick={() => (confirmReset ? onReset() : setConfirmReset(true))} onBlur={() => setConfirmReset(false)}>
           {confirmReset ? 'Tap again to erase your progress' : 'Start over'}
@@ -264,7 +266,10 @@ export function Journey({ progress, onOpen, onWantBuild, onSeeSkills, onReset }:
             <h2>{SOON[soon].title}</h2>
             <p>{SOON[soon].text}</p>
             {voted.includes(soon) ? (
-              <p className="peek-thanks">Thanks! Your vote is counted 💜</p>
+              <>
+                <p className="peek-thanks">Thanks! Your vote is counted 💜</p>
+                <NotifyForm source={`soon_${soon}`} title="Want an email when it opens?" />
+              </>
             ) : (
               <button
                 className="btn btn--gold btn--xl"
