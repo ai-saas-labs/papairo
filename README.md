@@ -71,6 +71,30 @@ Locally, `ANTHROPIC_API_KEY=... npm run dev` serves the same function at `/api/l
 
 ## Measuring whether people like it
 
-`track()` fires these events: `onboarded`, `episode_start`, `card_done`, `episode_exit`, `episode_complete`,
-`episode_rating`, `interest` (votes for Master), `share`, and for Build: `lab_start`, `lab_exit`, `lab_complete`. They are forwarded to Plausible, PostHog or
-Google Tag Manager if one of those scripts is on the page. Without one, nothing leaves the browser.
+The live site sends events to **PostHog** (US Cloud), set up in `src/lib/track.ts`. PostHog loads after the app, in its own
+chunk, and nothing is sent from `npm run dev` or localhost. Session replay (inputs masked) and error tracking come with it.
+
+| Event | Props | Answers |
+| --- | --- | --- |
+| `$pageview`, `app_open` | `first_visit`, `days_since_last_visit`, `returned_next_day` | Do people come back the next day? (Also: PostHog Retention insight on `app_open`.) |
+| `onboarded` | `gave_name` | How many get past the welcome screen |
+| `episode_start` / `episode_complete` | `episode`, `replay`, `xp` | Which episodes people start and finish |
+| `card_done` | `episode`, `card`, `type`, `clean`, `slips` | How far into an episode people get |
+| `episode_exit` | `episode`, `card`, `of` | The card where people quit |
+| `episode_rating` | `episode`, `rating` | How people rate each episode |
+| `lab_start` / `lab_complete` / `lab_exit` | `lab`, `replay` | Which Build labs people open and finish |
+| `interest` | `feature` (`master`, `lab_…`) | "I want this" votes |
+| `email_signup` | `source` | Who asked to hear about new labs, and from where |
+| `share`, `skills_open` | | Sharing and the "What you can do now" sheet |
+
+Events also go to Plausible or Google Tag Manager if one of those scripts is on the page.
+
+## Email signups
+
+The optional "Want an email when new labs open?" box (`src/components/NotifyForm.tsx`) posts to `api/subscribe.ts`,
+a Vercel Function that saves the email to Neon Postgres. It needs `DATABASE_URL` in the Vercel project's environment
+variables and creates its `subscribers` table on first use. To see the list, run this in the Neon SQL editor:
+
+```sql
+select email, source, created_at from subscribers order by created_at desc;
+```

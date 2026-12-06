@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Papi } from '../components/Papi'
 import { Sheet } from '../components/Sheet'
+import { NotifyForm } from '../components/NotifyForm'
 import { Logo } from '../components/Logo'
 import { liveStreak, type Progress } from '../state/progress'
 import { LABS, OPEN_LABS, RUNS_ON, type LabMeta } from './labs'
@@ -86,6 +87,7 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props)
         })}
       </ol>
       <footer className="foot">
+        <NotifyForm source="build_footer" />
         <p className="foot-note">Labs 1 and 2 run fully on your device. Lab 3 downloads a small open model once, then runs on your device too.</p>
       </footer>
       {soon && (
@@ -96,7 +98,10 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props)
             <h2>{soon.title}</h2>
             <p>{soon.tagline}</p>
             {wanted.includes(soon.id) ? (
-              <p className="peek-thanks">Thanks! Your vote is counted 💜</p>
+              <>
+                <p className="peek-thanks">Thanks! Your vote is counted 💜</p>
+                <NotifyForm source={`soon_lab_${soon.id}`} title="Want an email when it opens?" />
+              </>
             ) : (
               <button
                 className="btn btn--gold btn--xl"
