@@ -2,6 +2,8 @@
 
 **Learn, build, master AI concepts step by step**, with Papi, the little origami AI buddy.
 
+Live at **https://papairo.com** (www.papairo.com and papairo.kagitha.com redirect there).
+
 Bite-sized, tap-to-play lessons instead of long articles. Each episode is about a minute of short cards
 (Papi talking, quick questions, sorting games, a tiny training simulator) and ends with a Papi level-up.
 
