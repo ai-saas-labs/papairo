@@ -7,10 +7,19 @@ type Props = {
   /** Where the box was shown, saved with the email and sent with the event (e.g. "soon_build", "journey_footer"). */
   source: string
   title?: string
+  button?: string
+  note?: string
+  done?: string
 }
 
 /** Optional "tell me when new labs open" email box. Saves to /api/subscribe (Neon). */
-export function NotifyForm({ source, title = 'Want an email when new labs open?' }: Props) {
+export function NotifyForm({
+  source,
+  title = 'Want an email when new labs open?',
+  button = 'Notify me',
+  note = 'Optional. Only Papairo news, no spam.',
+  done = "📬 You're on the list. We'll email you when new labs open.",
+}: Props) {
   const [email, setEmail] = useState('')
   const [website, setWebsite] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | 'done' | 'error'>(() => {
@@ -23,7 +32,7 @@ export function NotifyForm({ source, title = 'Want an email when new labs open?'
   const [error, setError] = useState('')
 
   if (state === 'done')
-    return <p className="notify-done">📬 You're on the list. We'll email you when new labs open.</p>
+    return <p className="notify-done">{done}</p>
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -66,12 +75,12 @@ export function NotifyForm({ source, title = 'Want an email when new labs open?'
           onChange={(e) => setEmail(e.target.value)}
         />
         <button className="btn btn--primary" type="submit" disabled={state === 'sending'}>
-          {state === 'sending' ? '…' : 'Notify me'}
+          {state === 'sending' ? '…' : button}
         </button>
       </div>
       {/* Honeypot for bots: hidden from people and screen readers. */}
       <input className="notify-hp" tabIndex={-1} aria-hidden="true" autoComplete="off" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} />
-      {error ? <p className="notify-error" role="alert">{error}</p> : <p className="notify-note">Optional. Only Papairo news, no spam.</p>}
+      {error ? <p className="notify-error" role="alert">{error}</p> : <p className="notify-note">{note}</p>}
     </form>
   )
 }
