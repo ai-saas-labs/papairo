@@ -10,6 +10,7 @@ type Props = {
   progress: Progress
   onOpen: (episodeId: string) => void
   onWantBuild: (feature: 'build' | 'master') => void
+  onBuild: () => void
   onSeeSkills: () => void
   onReset: () => void
 }
@@ -31,7 +32,7 @@ const SOON = {
   },
 }
 
-export function Journey({ progress, onOpen, onWantBuild, onSeeSkills, onReset }: Props) {
+export function Journey({ progress, onOpen, onWantBuild, onBuild, onSeeSkills, onReset }: Props) {
   const [nudge, setNudge] = useState<string | null>(null)
   const [peek, setPeek] = useState<Episode | null>(null)
   const [soon, setSoon] = useState<'build' | 'master' | null>(null)
@@ -140,7 +141,7 @@ export function Journey({ progress, onOpen, onWantBuild, onSeeSkills, onReset }:
 
       <nav className="modes" aria-label="Papairo modes">
         <button className="mode mode--on" aria-current="page">📖 Learn</button>
-        <button className="mode" onClick={() => setSoon('build')}>🛠️ Build <span>soon</span></button>
+        <button className="mode" onClick={onBuild}>🛠️ Build <span className="mode-new">new</span></button>
         <button className="mode" onClick={() => setSoon('master')}>🏆 Master <span>soon</span></button>
       </nav>
 
@@ -186,12 +187,12 @@ export function Journey({ progress, onOpen, onWantBuild, onSeeSkills, onReset }:
 
       {parts.map(renderPart)}
 
-      <button className="teaser" onClick={() => setSoon('build')}>
+      <button className="teaser" onClick={onBuild}>
         <Papi pose="building" size={84} motion="none" />
         <span>
-          <small>Coming next</small>
+          <small>New · Build</small>
           <strong>Build what you learn</strong>
-          <em>A hands-on sandbox for prompts, RAG and agents. Want it? Tap to vote.</em>
+          <em>Hands-on labs: train your own classifier, tune a model's weights, and run a real language model in your browser.</em>
         </span>
       </button>
 

@@ -5,8 +5,8 @@
 Bite-sized, tap-to-play lessons instead of long articles. Each episode is about a minute of short cards
 (Papi talking, quick questions, sorting games, a tiny training simulator) and ends with a Papi level-up.
 
-This version covers the full *Learn* journey: **30 episodes in 6 parts**, from "What is AI?" to AI agents.
-*Build* and *Master* show as "soon" tabs where learners can vote that they want them.
+This version covers the full *Learn* journey: **30 episodes in 6 parts**, from "What is AI?" to AI agents,
+and **Build: hands-on labs**, one per part, where learners build the thing themselves. Labs 1 to 3 are live; labs 4 to 6 show as "coming soon" (with an "I want this" vote) until the live model is switched on. *Master* shows as a "soon" tab.
 
 ## Run it
 
@@ -37,8 +37,40 @@ npm run build    # static site in dist/
 - Leaving an episode saves the spot. Finished episodes can be replayed for practice, without earning XP again.
 - In a lesson: `Enter` continues, `←` goes back a card, `Esc` leaves.
 
+## Build labs
+
+Each lab is a few steps. Papi coaches, and **Next only opens once you have done the step yourself** (drawn, labelled,
+dragged, picked, edited, approved). Every lab shows its real numbers and has "Under the hood" fold-outs. Nothing is faked:
+if a step needs something that is not available, the lab says so instead of pretending.
+
+| Lab | What the learner does | Where it runs |
+| --- | --- | --- |
+| 1. Teach a machine | Draws ⭕ and ✖️ examples, labels them, trains a softmax classifier (watching its 514 weights form as heatmaps), tests it on new drawings, then flips labels and retrains to watch it break. | In the browser, plain TypeScript (`src/build/ml.ts`). |
+| 2. Tune the knobs | Fits a line to lemonade-stand data by dragging w and b, then steps gradient descent by hand, then finds a learning rate that crawls, lands or explodes. | In the browser. |
+| 3. Token and temperature | Types text into SmolLM2's real tokenizer, then picks the next token from SmolLM2-135M's real probabilities, then reshapes them with temperature and lets it write. | Real open model, downloaded once (~120 MB) and run in the browser with Transformers.js. |
+| 4. Prompt gym | Runs a failing prompt against 3 test inputs, edits it until a code grader passes every test. Three challenges. | Live Claude model through `api/llm.ts`. |
+| 5. Chat with your notes | Chunks a document, embeds each chunk with all-MiniLM-L6-v2, searches by meaning on a 2D map, then compares answers with and without RAG. | Embeddings in the browser (~23 MB download); the answer step uses the live model. |
+| 6. Build Papi a helper | Packs tools (calculator, calendar, notes), gives Papi a job, approves or denies each tool call in the think → act → observe loop, then faces a prompt injection hidden in the notes. | Live Claude model decides; the tools run as code in the browser. |
+
+Code lives in `src/build/`: `BuildHub.tsx` (the Build tab), `LabFrame.tsx` (the shared step frame and finish screen),
+`labs/*.tsx` (one file per lab), `local.ts` (in-browser models), `live.ts` + `LiveGate.tsx` (live model client).
+
+### Switching on the live model (labs 4, 5 and 6)
+
+These labs are built but hidden behind "coming soon": remove `soon: true` from them in `src/build/labs.ts` to open them.
+
+`api/llm.ts` is a Vercel Function that relays to Claude with limits (size caps, max tokens, a per-instance rate limit).
+The browser builds every prompt and runs every tool, so learners see exactly what is sent.
+
+1. In the Vercel project, add the environment variable `ANTHROPIC_API_KEY` (from the Claude Console), and redeploy.
+2. Optional: `PAPAIRO_MODEL` to use another model. The default is `claude-opus-5-5`; `claude-haiku-5-5` costs much less per request.
+3. Set a monthly spend limit on the key in the Claude Console, since the site is public.
+
+Without the key, those steps show "This step needs a live AI model" and everything else keeps working.
+Locally, `ANTHROPIC_API_KEY=... npm run dev` serves the same function at `/api/llm`.
+
 ## Measuring whether people like it
 
 `track()` fires these events: `onboarded`, `episode_start`, `card_done`, `episode_exit`, `episode_complete`,
-`episode_rating`, `interest` (votes for Build / Master) and `share`. They are forwarded to Plausible, PostHog or
+`episode_rating`, `interest` (votes for Master), `share`, and for Build: `lab_start`, `lab_exit`, `lab_complete`. They are forwarded to Plausible, PostHog or
 Google Tag Manager if one of those scripts is on the page. Without one, nothing leaves the browser.

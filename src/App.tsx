@@ -7,14 +7,37 @@ import { Lesson } from './screens/Lesson'
 import { LevelUp } from './screens/LevelUp'
 import { preloadPapi } from './components/Papi'
 import { track } from './lib/track'
+import { BuildHub } from './build/BuildHub'
+import { LabDone } from './build/LabFrame'
+import { labById } from './build/labs'
+import { TeachLab } from './build/labs/TeachLab'
+import { KnobsLab } from './build/labs/KnobsLab'
+import { TokenLab } from './build/labs/TokenLab'
+import { PromptGym } from './build/labs/PromptGym'
+import { NotesLab } from './build/labs/NotesLab'
+import { AgentLab } from './build/labs/AgentLab'
+import type { LabProps } from './build/labs/types'
+
+const LAB_VIEWS: Record<string, (p: LabProps) => React.ReactElement> = {
+  teach: TeachLab,
+  knobs: KnobsLab,
+  tokens: TokenLab,
+  prompts: PromptGym,
+  notes: NotesLab,
+  agent: AgentLab,
+}
+const LAB_XP = 50
 
 type View =
   | { name: 'journey' }
   | { name: 'lesson'; id: string }
   | { name: 'levelup'; id: string; xp: number; replay: boolean }
+  | { name: 'build' }
+  | { name: 'lab'; id: string }
+  | { name: 'labdone'; id: string; facts: string[]; xp: number }
 
 export default function App() {
-  const { progress, finishEpisode, saveSpot, rate, wantBuild, onboard, reset } = useProgress()
+  const { progress, finishEpisode, finishLab, saveSpot, rate, wantBuild, onboard, reset } = useProgress()
   const [view, setView] = useState<View>({ name: 'journey' })
 
   useEffect(() => {
@@ -90,6 +113,45 @@ export default function App() {
     )
   }
 
+  if (view.name === 'build')
+    return (
+      <BuildHub
+        progress={progress}
+        onOpen={(id) => {
+          track('lab_start', { lab: id, replay: progress.labsDone.includes(id) })
+          setView({ name: 'lab', id })
+        }}
+        onLearn={() => setView({ name: 'journey' })}
+        onMaster={() => track('interest', { feature: 'master' })}
+        onWant={(labId) => track('interest', { feature: `lab_${labId}` })}
+      />
+    )
+
+  if (view.name === 'lab') {
+    const lab = labById(view.id)
+    if (lab.soon) return null
+    const View = LAB_VIEWS[lab.id]
+    return (
+      <View
+        key={lab.id}
+        lab={lab}
+        onExit={() => {
+          track('lab_exit', { lab: lab.id })
+          setView({ name: 'build' })
+        }}
+        onFinish={(facts) => {
+          const xp = progress.labsDone.includes(lab.id) ? 0 : LAB_XP
+          finishLab(lab.id, LAB_XP)
+          track('lab_complete', { lab: lab.id })
+          setView({ name: 'labdone', id: lab.id, facts, xp })
+        }}
+      />
+    )
+  }
+
+  if (view.name === 'labdone')
+    return <LabDone lab={labById(view.id)} facts={view.facts} xp={view.xp} onBack={() => setView({ name: 'build' })} />
+
   return (
     <Journey
       progress={progress}
@@ -98,6 +160,7 @@ export default function App() {
         wantBuild()
         track('interest', { feature: what })
       }}
+      onBuild={() => setView({ name: 'build' })}
       onSeeSkills={() => track('skills_open', { skills: progress.completed.length })}
       onReset={() => {
         reset()
