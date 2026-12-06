@@ -18,6 +18,17 @@ export type LabMeta = {
   built: string
   /** The words the learner owns after this lab, shown on the finish screen. */
   terms?: string[]
+  /** Shown before the lab starts, so the learner knows what to look for. Plain English, no jargon. */
+  brief?: {
+    /** The one question this lab answers. */
+    question: string
+    /** The idea to hold in mind while playing. */
+    idea: string
+    /** What the learner will do, in order. */
+    steps: { emoji: string; text: string }[]
+    /** The one thing to keep an eye on. */
+    watch: string
+  }
   /** About how long it takes. */
   minutes?: number
   /** Shown on the Build tab but not playable yet. */
@@ -32,6 +43,16 @@ export const LABS: LabMeta[] = [
     emoji: '📬',
     tagline: 'Teach Papi to spot spam with your own examples. Then catch its mistake and fix it.',
     terms: ['Training data', 'Model', 'Prediction', 'Bias in data'],
+    brief: {
+      question: 'How can a machine learn something that nobody programmed into it?',
+      idea: 'Normal software follows rules that a person wrote. AI is different. You show it examples with the right answer, and it finds the pattern by itself.',
+      steps: [
+        { emoji: '🏷️', text: 'Teach: label 8 messages as spam or friend' },
+        { emoji: '🔍', text: 'Test: see how Papi judges messages it has never seen' },
+        { emoji: '🩹', text: 'Fix: catch Papi’s mistake and repair it with better examples' },
+      ],
+      watch: 'Keep an eye on Papi’s notebook. Everything Papi knows comes from the examples you give it, and nothing else.',
+    },
     minutes: 4,
     pairs: 'Part 1 · What is AI?',
     runsOn: 'device',
@@ -45,6 +66,16 @@ export const LABS: LabMeta[] = [
     emoji: '🍕',
     tagline: 'Find pizza prices by turning two knobs. Then watch Papi learn to turn them alone.',
     terms: ['Weights', 'Training', 'Gradient descent', 'Learning rate'],
+    brief: {
+      question: 'What is really inside an AI, and what does “training” change?',
+      idea: 'Inside an AI there are only numbers, like knobs on a machine. When the knobs are set well, the answers come out right. Training is how the machine finds those settings by itself.',
+      steps: [
+        { emoji: '🎛️', text: 'Turn two knobs by hand until Papi’s pizza prices match the receipts' },
+        { emoji: '🤖', text: 'Watch Papi turn the knobs alone: guess, check, nudge' },
+        { emoji: '🦘', text: 'Try nudges that are too small and too big' },
+      ],
+      watch: 'Keep an eye on the knobs. When they move, the guesses move. Learning is nothing more than that.',
+    },
     minutes: 4,
     pairs: 'Part 2 · Inside the AI brain',
     runsOn: 'device',
@@ -58,6 +89,16 @@ export const LABS: LabMeta[] = [
     emoji: '🎲',
     tagline: 'Chop your name into tokens, then write a story with a real language model, one token at a time.',
     terms: ['Token', 'Next-token prediction', 'Temperature'],
+    brief: {
+      question: 'How does a chatbot read your words and write its answer?',
+      idea: 'A chatbot does not read whole words or plan whole sentences. It cuts text into small pieces called tokens, then guesses the next piece, one at a time.',
+      steps: [
+        { emoji: '✂️', text: 'Chop your own name into tokens' },
+        { emoji: '🔮', text: 'Guess the next token, then pick tokens to write a story' },
+        { emoji: '🌡️', text: 'Turn the temperature down and up, and see the writing change' },
+      ],
+      watch: 'Keep an eye on the chances. The model never “knows” the next word. It gives every option a chance and picks one.',
+    },
     minutes: 6,
     pairs: 'Part 3 · How ChatGPT-style AI works',
     runsOn: 'download',
