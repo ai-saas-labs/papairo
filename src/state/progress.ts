@@ -1,17 +1,37 @@
 import { useCallback, useEffect, useState } from 'react'
 
+export type Rating = 'meh' | 'good' | 'love'
+
 export type Progress = {
   name: string
   onboarded: boolean
   xp: number
   completed: string[]
+  /** The episode finished most recently: the journey continues from here. */
+  lastId: string | null
   streak: number
   lastDay: string | null
+  /** A half-finished episode, so leaving never loses your spot. */
+  resume: { id: string; idx: number; xp: number } | null
+  ratings: Record<string, Rating>
+  /** Tapped "Tell me when Build is ready". */
+  buildInterest: boolean
 }
 
 const KEY = 'papairo.progress.v1'
 
-const fresh: Progress = { name: '', onboarded: false, xp: 0, completed: [], streak: 0, lastDay: null }
+const fresh: Progress = {
+  name: '',
+  onboarded: false,
+  xp: 0,
+  completed: [],
+  lastId: null,
+  streak: 0,
+  lastDay: null,
+  resume: null,
+  ratings: {},
+  buildInterest: false,
+}
 
 function load(): Progress {
   try {
@@ -22,14 +42,25 @@ function load(): Progress {
   }
 }
 
-const today = () => new Date().toISOString().slice(0, 10)
+/** Local calendar day, so a streak rolls over at the learner's midnight, not UTC's. */
+function day(offset = 0) {
+  const d = new Date()
+  d.setDate(d.getDate() + offset)
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
 
 function bumpStreak(p: Progress): Progress {
-  const t = today()
+  const t = day()
   if (p.lastDay === t) return p
-  const y = new Date(Date.now() - 86400000).toISOString().slice(0, 10)
-  return { ...p, lastDay: t, streak: p.lastDay === y ? p.streak + 1 : 1 }
+  return { ...p, lastDay: t, streak: p.lastDay === day(-1) ? p.streak + 1 : 1 }
 }
+
+/** The streak as it stands today: it lapses if a whole day was missed. */
+export function liveStreak(p: Progress) {
+  return p.lastDay === day() || p.lastDay === day(-1) ? p.streak : 0
+}
+
+export const learnedToday = (p: Progress) => p.lastDay === day()
 
 export function useProgress() {
   const [progress, setProgress] = useState<Progress>(load)
@@ -47,10 +78,22 @@ export function useProgress() {
       bumpStreak({
         ...p,
         xp: p.xp + xpEarned,
+        lastId: id,
+        resume: null,
         completed: p.completed.includes(id) ? p.completed : [...p.completed, id],
       }),
     )
   }, [])
+
+  const saveSpot = useCallback((resume: Progress['resume']) => {
+    setProgress((p) => ({ ...p, resume }))
+  }, [])
+
+  const rate = useCallback((id: string, rating: Rating) => {
+    setProgress((p) => ({ ...p, ratings: { ...p.ratings, [id]: rating } }))
+  }, [])
+
+  const wantBuild = useCallback(() => setProgress((p) => ({ ...p, buildInterest: true })), [])
 
   const onboard = useCallback((name: string) => {
     setProgress((p) => ({ ...p, name: name.trim(), onboarded: true }))
@@ -58,10 +101,21 @@ export function useProgress() {
 
   const reset = useCallback(() => setProgress(fresh), [])
 
-  return { progress, finishEpisode, onboard, reset }
+  return { progress, finishEpisode, saveSpot, rate, wantBuild, onboard, reset }
 }
 
+const RANKS: [number, string][] = [
+  [30, 'Agent Architect'],
+  [25, 'Data Wrangler'],
+  [21, 'Prompt Pro'],
+  [18, 'Language Whisperer'],
+  [10, 'Brain Builder'],
+  [5, 'AI Explorer'],
+  [1, 'First Fold'],
+  [0, 'Blank Paper'],
+]
+
 /** Every finished episode is a level up. You start as a blank sheet of paper. */
-export function levelFor(completed: number, titles: string[]) {
-  return { level: completed + 1, title: completed === 0 ? 'Blank Paper' : titles[completed - 1] ?? titles[titles.length - 1] }
+export function levelFor(completed: number) {
+  return { level: completed + 1, title: RANKS.find(([n]) => completed >= n)![1] }
 }

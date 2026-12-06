@@ -4,7 +4,8 @@ export const part1: Part = {
   id: 'part-1',
   number: 1,
   title: 'What is AI?',
-  level: 'Beginner',
+  emoji: '💡',
+  blurb: 'The basics: what AI is and how machines learn.',
   episodes: [
     {
       id: 'what-is-ai',
@@ -64,6 +65,7 @@ export const part1: Part = {
             { label: 'Light switch', emoji: '🔌', correct: false },
           ],
           feedback: 'A light switch just follows on/off. The other three recognize, understand or predict.',
+          hint: 'Not quite. Which ones need to recognize, understand or predict something?',
         },
         {
           type: 'recap',
@@ -356,12 +358,3 @@ export const part1: Part = {
     },
   ],
 }
-
-/** Coming next, shown as a single teaser so the journey stays focused. */
-export const upcomingParts = [
-  { number: 2, title: 'Inside the AI brain', emoji: '🧠' },
-  { number: 3, title: 'How ChatGPT-style AI works', emoji: '💬' },
-  { number: 4, title: 'Using AI well', emoji: '🛠️' },
-  { number: 5, title: 'AI with your own data', emoji: '📂' },
-  { number: 6, title: 'AI that takes action', emoji: '🚀' },
-]

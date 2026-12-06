@@ -32,7 +32,7 @@ export function TalkCard({ card, done }: CardProps<'talk'>) {
   useEffect(() => done(true), [done])
   return (
     <div className="card-talk">
-      <Papi pose={card.pose ?? 'happy'} size={200} motion="pop" />
+      <Papi pose={card.pose ?? 'happy'} size={200} motion="pop" animated />
       <div className="bubble">
         <p className="bubble-main">{card.text}</p>
         {card.sub && <p className="bubble-sub">{card.sub}</p>}
@@ -143,7 +143,7 @@ export function MultiCard({ card, done, say, slip, setAction }: CardProps<'multi
       setMisses((m) => m + 1)
       slip()
       buzz([20, 40, 20])
-      say('try', 'Not quite. Which ones need to recognize, understand or predict something?')
+      say('try', card.hint ?? 'Not quite. Look at each one again, then check.')
     }
   }
   useEffect(() => {
@@ -314,7 +314,7 @@ export function TrainCard({ card, done, say }: CardProps<'train'>) {
       <h2 className="prompt">{card.prompt}</h2>
       <div className="meter" role="meter" aria-valuenow={acc} aria-valuemin={0} aria-valuemax={100}>
         <div className="meter-fill" style={{ width: `${acc}%` }} />
-        <span className="meter-label">Accuracy {acc}%</span>
+        <span className="meter-label">{card.meter ?? 'Accuracy'} {acc}%</span>
       </div>
       <div className="rounds">
         {card.steps.map((_, i) => (
@@ -323,7 +323,7 @@ export function TrainCard({ card, done, say }: CardProps<'train'>) {
       </div>
       {!finished && (
         <button className="btn btn--gold big-tap" onClick={train}>
-          🏋️ Train round {round + 1}
+          {card.button ?? '🏋️ Train round'} {round + 1}
         </button>
       )}
     </div>
@@ -386,7 +386,7 @@ export function RecapCard({ card, done }: CardProps<'recap'>) {
   useEffect(() => done(true), [done])
   return (
     <div className="card-recap">
-      <Papi pose="proud" size={card.points.length > 3 ? 104 : 150} motion="pop" />
+      <Papi pose="proud" size={card.points.length > 3 ? 104 : 150} motion="pop" animated />
       <h2 className="prompt">{card.title}</h2>
       <ul className="recap-list">
         {card.points.map((p, i) => (
@@ -396,6 +396,290 @@ export function RecapCard({ card, done }: CardProps<'recap'>) {
           </li>
         ))}
       </ul>
+    </div>
+  )
+}
+
+export function SliderCard({ card, done, say, slip, setAction }: CardProps<'slider'>) {
+  const zoneOf = (v: number) => {
+    const i = card.zones.findIndex((z) => v <= z.upTo)
+    return i === -1 ? card.zones.length - 1 : i
+  }
+  const [v, setV] = useState(card.start)
+  const [seen, setSeen] = useState<Set<number>>(() => new Set([zoneOf(card.start)]))
+  const [fin, setFin] = useState(false)
+  const [miss, setMiss] = useState(0)
+  const zi = zoneOf(v)
+  const zone = card.zones[zi]
+  const finish = (clean: boolean) => {
+    setFin(true)
+    buzz(30)
+    say('good', card.done)
+    done(clean)
+  }
+  const move = (n: number) => {
+    setV(n)
+    const z = zoneOf(n)
+    if (!seen.has(z)) {
+      const next = new Set(seen).add(z)
+      setSeen(next)
+      buzz(10)
+      if (!card.target && !fin && next.size === card.zones.length) finish(true)
+    }
+  }
+  const lock = () => {
+    if (!card.target) return
+    if (v >= card.target.min && v <= card.target.max) finish(miss === 0)
+    else {
+      setMiss((m) => m + 1)
+      slip()
+      buzz([20, 40, 20])
+      say('try', `${zone.title}. Not there yet, keep tuning!`)
+    }
+  }
+  useEffect(() => {
+    setAction(card.target && !fin ? { label: 'Lock it in 🔒', run: lock } : null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [fin, v, miss])
+  const pct = ((v - card.min) / (card.max - card.min)) * 100
+  return (
+    <div className="card-q card-slider">
+      <h2 className="prompt">{card.prompt}</h2>
+      <div key={zi} className="zone">
+        <span className="zone-emoji">{zone.emoji}</span>
+        <strong>{zone.title}</strong>
+        <p>{zone.text}</p>
+      </div>
+      <label className="knob">
+        <span className="knob-label">
+          {card.label} <b>{v}{card.unit ?? ''}</b>
+        </span>
+        <input
+          type="range"
+          min={card.min}
+          max={card.max}
+          value={v}
+          onChange={(e) => move(Number(e.target.value))}
+          style={{ '--pct': `${pct}%` } as React.CSSProperties}
+        />
+      </label>
+      {!card.target && (
+        <p className="hint">
+          {fin ? 'You tried the whole range ✓' : `Drag the knob to explore · ${seen.size}/${card.zones.length} found`}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export function TokensCard({ card, done, say }: CardProps<'tokens'>) {
+  const [cur, setCur] = useState<number | null>(null)
+  const [tried, setTried] = useState<Set<number>>(new Set())
+  const run = (i: number) => {
+    setCur(i)
+    buzz(15)
+    const n = new Set(tried).add(i)
+    setTried(n)
+    const all = n.size >= card.samples.length
+    say(all ? 'good' : 'info', card.samples[i].note)
+    if (all && tried.size < card.samples.length) done(true)
+  }
+  const s = cur !== null ? card.samples[cur] : null
+  return (
+    <div className="card-q">
+      <h2 className="prompt">{card.prompt}</h2>
+      <div className="token-box">
+        {s ? (
+          <>
+            <div key={cur} className="token-row">
+              {s.tokens.map((t, i) => (
+                <span key={i} className={`token token--${i % 4}`} style={{ animationDelay: `${i * 0.07}s` }}>
+                  {t}
+                </span>
+              ))}
+            </div>
+            <small>{s.tokens.length} tokens</small>
+          </>
+        ) : (
+          <small>Tap a sentence below ✂️</small>
+        )}
+      </div>
+      <div className="options options--3">
+        {card.samples.map((x, i) => (
+          <button key={i} className={`option ${tried.has(i) ? 'option--photo seen' : ''} ${cur === i ? 'option--photo current' : ''}`} onClick={() => run(i)}>
+            <span className="option-emoji">✂️</span>
+            <span>{x.text}</span>
+          </button>
+        ))}
+      </div>
+      <p className="hint">Try all {card.samples.length}</p>
+    </div>
+  )
+}
+
+export function PredictCard({ card, done, say, slip }: CardProps<'predict'>) {
+  const [step, setStep] = useState(0)
+  const [words, setWords] = useState<string[]>([])
+  const [shown, setShown] = useState(false)
+  const [wrong, setWrong] = useState<number | null>(null)
+  const [miss, setMiss] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const fin = step >= card.steps.length
+  const opts = fin ? [] : card.steps[step].options
+  const best = opts.reduce((b, o, i) => (o.p > opts[b].p ? i : b), 0)
+  const pick = (i: number) => {
+    if (busy || fin) return
+    setShown(true)
+    if (i === best) {
+      buzz(20)
+      setBusy(true)
+      setWords((w) => [...w, opts[i].word])
+      setTimeout(() => {
+        const last = step + 1 >= card.steps.length
+        setStep(step + 1)
+        setShown(false)
+        setWrong(null)
+        setBusy(false)
+        if (last) {
+          say('good', card.done)
+          done(miss === 0)
+        }
+      }, 900)
+    } else {
+      setWrong(i)
+      setMiss((m) => m + 1)
+      slip()
+      buzz([20, 40, 20])
+      say('try', `“${opts[i].word}” is possible, but not the most likely. Look at the bars!`)
+    }
+  }
+  return (
+    <div className="card-q">
+      <h2 className="prompt">{card.prompt}</h2>
+      <div className="predict-text">
+        {card.start}{' '}
+        {words.map((w, i) => (
+          <span key={i} className="predict-word">{w} </span>
+        ))}
+        {!fin && <span className="predict-caret">▍</span>}
+      </div>
+      {!fin && (
+        <div className="options options--3">
+          {opts.map((o, i) => (
+            <button key={`${step}-${i}`} className={`option option--bar ${shown && i === best && busy ? 'right' : ''} ${wrong === i ? 'wrong' : ''}`} onClick={() => pick(i)}>
+              <span>{o.word}</span>
+              {shown && (
+                <span className="bar">
+                  <span style={{ width: `${o.p}%` }} />
+                  <small>{o.p}%</small>
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="hint">{fin ? 'Sentence complete ✓' : `Word ${step + 1} of ${card.steps.length} · which is most likely?`}</p>
+    </div>
+  )
+}
+
+export function MatchCard({ card, done, say, slip }: CardProps<'match'>) {
+  const right = useMemo(() => {
+    let s = shuffle(card.pairs.map((_, i) => i))
+    while (card.pairs.length > 1 && s.every((v, i) => v === i)) s = shuffle(s)
+    return s
+  }, [card])
+  const [sel, setSel] = useState<number | null>(null)
+  const [matched, setMatched] = useState<Set<number>>(new Set())
+  const [bad, setBad] = useState<number | null>(null)
+  const [miss, setMiss] = useState(0)
+  const tapRight = (k: number) => {
+    if (matched.has(k)) return
+    if (sel === null) return say('info', 'Tap one on the left first, then its match on the right.')
+    if (k === sel) {
+      const n = new Set(matched).add(k)
+      setMatched(n)
+      setSel(null)
+      buzz(20)
+      if (n.size === card.pairs.length) {
+        say('good', card.feedback)
+        done(miss === 0)
+      }
+    } else {
+      setBad(k)
+      setMiss((m) => m + 1)
+      slip()
+      buzz([20, 40, 20])
+      say('try', 'Not a match. Try another one!')
+      setTimeout(() => setBad(null), 450)
+    }
+  }
+  return (
+    <div className="card-q">
+      <h2 className="prompt">{card.prompt}</h2>
+      <div className="match">
+        <div className="match-col">
+          {card.pairs.map((p, i) => (
+            <button key={i} className={`match-item ${sel === i ? 'on' : ''} ${matched.has(i) ? 'right' : ''}`} onClick={() => !matched.has(i) && setSel(i)} disabled={matched.has(i)}>
+              {p.a}
+            </button>
+          ))}
+        </div>
+        <div className="match-col">
+          {right.map((k) => (
+            <button key={k} className={`match-item match-item--b ${matched.has(k) ? 'right' : ''} ${bad === k ? 'shake' : ''}`} onClick={() => tapRight(k)} disabled={matched.has(k)}>
+              {card.pairs[k].b}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="hint">{matched.size}/{card.pairs.length} matched</p>
+    </div>
+  )
+}
+
+export function ChatCard({ card, done, say }: CardProps<'chat'>) {
+  const [cur, setCur] = useState<number | null>(null)
+  const [typing, setTyping] = useState(false)
+  const [tried, setTried] = useState<Set<number>>(new Set())
+  const run = (i: number) => {
+    if (typing) return
+    setCur(i)
+    setTyping(true)
+    setTimeout(() => {
+      setTyping(false)
+      const n = new Set(tried).add(i)
+      setTried(n)
+      say(card.turns[i].good ? 'good' : 'info', card.turns[i].note)
+      if (n.size >= card.turns.length && tried.size < card.turns.length) done(true)
+    }, 900)
+  }
+  const t = cur !== null ? card.turns[cur] : null
+  return (
+    <div className="card-q">
+      <h2 className="prompt">{card.prompt}</h2>
+      <div className="chat">
+        {t ? (
+          <>
+            <div key={`u${cur}`} className="msg msg--user">{t.user}</div>
+            {t.context && <div key={`c${cur}`} className="msg-context">{t.context}</div>}
+            <div key={`a${cur}`} className="msg msg--ai">
+              <span className="msg-who">🤖 AI</span>
+              {typing ? <span className="dots">•••</span> : t.ai}
+            </div>
+          </>
+        ) : (
+          <small className="chat-empty">Pick one below to send it 💬</small>
+        )}
+      </div>
+      <div className="chat-picks">
+        {card.turns.map((x, i) => (
+          <button key={i} className={`chip ${cur === i ? 'chip--on' : ''} ${tried.has(i) ? 'chip--seen' : ''}`} onClick={() => run(i)}>
+            {x.label}
+          </button>
+        ))}
+      </div>
+      <p className="hint">Try all {card.turns.length}</p>
     </div>
   )
 }

@@ -29,6 +29,8 @@ export type Card =
       prompt: string
       options: { label: string; emoji: string; correct: boolean }[]
       feedback: string
+      /** Shown after a wrong check. */
+      hint?: string
     }
   | {
       type: 'sort'
@@ -42,11 +44,49 @@ export type Card =
       prompt: string
       steps: { accuracy: number; note: string }[]
       done: string
+      /** What the bar measures (default "Accuracy") and the tap button's label (default "🏋️ Train round"). */
+      meter?: string
+      button?: string
     }
   | {
       type: 'tryModel'
       prompt: string
       inputs: { emoji: string; label: string; guess: string; confidence: number; note: string }[]
+    }
+  | {
+      /** A knob to drag. Each zone of the range shows a different result. */
+      type: 'slider'
+      prompt: string
+      label: string
+      min: number
+      max: number
+      start: number
+      unit?: string
+      zones: { upTo: number; emoji: string; title: string; text: string }[]
+      /** If set, the learner must land the knob in this range. Otherwise they explore every zone. */
+      target?: { min: number; max: number }
+      done: string
+    }
+  | {
+      /** Tap a sentence to watch it break into tokens. */
+      type: 'tokens'
+      prompt: string
+      samples: { text: string; tokens: string[]; note: string }[]
+    }
+  | {
+      /** Be the LLM: pick the most likely next word, one word at a time. */
+      type: 'predict'
+      prompt: string
+      start: string
+      steps: { options: { word: string; p: number }[] }[]
+      done: string
+    }
+  | { type: 'match'; prompt: string; pairs: { a: string; b: string }[]; feedback: string }
+  | {
+      /** A pretend chat. Tap each variant to see how the AI answers. */
+      type: 'chat'
+      prompt: string
+      turns: { label: string; user: string; context?: string; ai: string; note: string; good?: boolean }[]
     }
   | { type: 'recap'; title: string; points: string[] }
 
@@ -66,6 +106,8 @@ export type Part = {
   id: string
   number: number
   title: string
-  level: string
+  emoji: string
+  /** One line on what this part is about. */
+  blurb: string
   episodes: Episode[]
 }
