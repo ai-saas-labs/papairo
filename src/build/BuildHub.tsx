@@ -39,7 +39,7 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props)
       <section className="hero hero--build">
         <div className="hero-text">
           <p className="hero-hi">Build what you learn</p>
-          <p className="hero-level">Hands-on labs. You do the work, and Papi shows you every number.</p>
+          <p className="hero-level">Short hands-on labs. One small step at a time, and you do every step yourself.</p>
           <div className="part-progress" role="progressbar" aria-valuemin={0} aria-valuemax={OPEN_LABS.length} aria-valuenow={done} aria-label="Labs finished">
             <div className="part-progress-fill" style={{ width: `${(done / OPEN_LABS.length) * 100}%` }} />
           </div>
@@ -65,6 +65,7 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props)
                 <span className="lab-card-text">
                   <small>
                     Lab {lab.number} · {lab.pairs}
+                    {!lab.soon && lab.minutes ? ` · ${lab.minutes} min` : ''}
                   </small>
                   <strong>{lab.title}</strong>
                   <em>{lab.tagline}</em>

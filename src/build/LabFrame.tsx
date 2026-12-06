@@ -85,6 +85,18 @@ export function LabDone({ lab, facts, xp, onBack }: { lab: LabMeta; facts: strin
           <li key={f}>{f}</li>
         ))}
       </ul>
+      {lab.terms && (
+        <>
+          <p className="lab-terms-title">Words you now own</p>
+          <div className="lab-terms">
+            {lab.terms.map((t, i) => (
+              <span key={t} style={{ animationDelay: `${0.3 + i * 0.12}s` }}>
+                {t}
+              </span>
+            ))}
+          </div>
+        </>
+      )}
       {xp > 0 && <p className="lab-done-xp">⭐ +{xp} XP</p>}
       <button className="btn btn--primary btn--xl" onClick={onBack} autoFocus>
         Back to Build 🛠️
