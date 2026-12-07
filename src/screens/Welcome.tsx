@@ -11,6 +11,7 @@ export function Welcome({ onStart }: { onStart: (name: string) => void }) {
       <div className="welcome-brand">
         <Logo size={34} />
       </div>
+      <h1 className="sr-only">Papairo: learn AI step by step, free</h1>
 
       {step === 0 ? (
         <div key="s0" className="welcome-body enter">
@@ -28,6 +29,12 @@ export function Welcome({ onStart }: { onStart: (name: string) => void }) {
             Let's go!
           </button>
           <p className="welcome-fine">Free · No sign-up · Your progress stays on this device</p>
+          <nav className="welcome-guides" aria-label="Guides">
+            <a href="/learn-ai/">Learn AI</a>
+            <a href="/ai-for-beginners/">AI for beginners</a>
+            <a href="/practice-ai/">Practice AI</a>
+            <a href="/ai-glossary/">AI glossary</a>
+          </nav>
         </div>
       ) : (
         <form
