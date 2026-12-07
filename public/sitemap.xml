@@ -2,5 +2,37 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://papairo.com/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://papairo.com/learn-ai/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://papairo.com/ai-for-beginners/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://papairo.com/learn-ai-from-scratch/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://papairo.com/practice-ai/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://papairo.com/ai-glossary/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://papairo.com/teach-ai/</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.8</priority>
   </url>
 </urlset>

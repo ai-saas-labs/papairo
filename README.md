@@ -103,3 +103,9 @@ variables and creates its `subscribers` table on first use. To see the list, run
 ```sql
 select email, source, created_at from subscribers order by created_at desc;
 ```
+
+## Search (SEO)
+
+- `index.html` holds the home page's title, description, Open Graph / Twitter tags and JSON-LD (Organization, WebSite, WebApplication, Course), plus a short crawlable summary inside `#root` that React replaces on start.
+- `scripts/seo-pages.mjs` builds the static guide pages (`/learn-ai/`, `/ai-for-beginners/`, `/learn-ai-from-scratch/`, `/practice-ai/`, `/ai-glossary/`, `/teach-ai/`) and `public/sitemap.xml` from the real lesson and lab content. It runs at the start of `npm run build`; run `npm run seo` to refresh the files in `public/`. Bump `SITE_UPDATED` in it when the pages change meaningfully.
+- `npm run indexnow` pings Bing and other IndexNow engines with every URL after a deploy. Its key file sits at the site root in `public/`.
