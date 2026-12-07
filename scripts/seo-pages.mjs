@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url'
 
 const SITE = 'https://papairo.com'
 const SITE_UPDATED = '2026-12-07'
+const MAX_DESCRIPTION = 155 // Bing flags descriptions over ~160 characters
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = join(root, 'public')
 
@@ -230,7 +231,7 @@ const basics = terms.filter((t) => t.part.number <= 2)
 pages.push({
   path: '/ai-for-beginners/',
   title: 'AI for Beginners: Learn What AI Is in Plain English | Papairo',
-  description: 'AI for beginners, explained simply. What AI is, how machine learning works, what a model is, and how neural networks learn, in one-minute interactive episodes. Free.',
+  description: 'AI for beginners, explained simply: what AI is, how machine learning works and how neural networks learn, in one-minute interactive episodes. Free.',
   h1: 'AI for beginners, in plain English',
   lede: 'Never studied AI? Perfect. Papairo starts from zero and explains each idea with an everyday example first, like how you spot a light bulb, then lets you try it yourself.',
   pose: 'curious',
@@ -267,7 +268,7 @@ pages.push({
 pages.push({
   path: '/learn-ai-from-scratch/',
   title: 'Learn AI From Scratch: A 6-Step Roadmap for Beginners | Papairo',
-  description: `A beginner roadmap to learn AI from scratch in ${parts.length} steps: basics, neural networks, how ChatGPT works, using AI well, AI with your own data, and AI agents. Free and interactive.`,
+  description: `Learn AI from scratch in ${parts.length} steps: the basics, neural networks, how ChatGPT works, prompting, RAG and AI agents. A free, interactive beginner roadmap.`,
   h1: 'Learn AI from scratch: your roadmap',
   lede: `No background needed. This roadmap takes you through ${parts.length} stages, in the order that makes each next idea easy. Each stage is a part of Papairo, and each ends with things you can actually do.`,
   pose: 'investigating',
@@ -301,7 +302,7 @@ pages.push({
 pages.push({
   path: '/practice-ai/',
   title: 'Practice AI Hands-On: Free Interactive AI Labs | Papairo',
-  description: 'Practice AI by doing: train a spam filter, tune a model’s knobs with gradient descent, and write with a real language model in your browser. Free hands-on AI labs for beginners.',
+  description: 'Practice AI hands-on: train a spam filter, tune a model with gradient descent and write with a real language model, right in your browser. Free labs.',
   h1: 'Practice AI by building it',
   lede: 'Reading about AI only goes so far. Papairo’s labs let you build the real thing in your browser, one small step at a time. The models are tiny but real, and every number on screen comes from them.',
   pose: 'building',
@@ -336,7 +337,7 @@ pages.push({
 pages.push({
   path: '/ai-glossary/',
   title: `AI Glossary for Beginners: ${terms.length} AI Terms Explained Simply | Papairo`,
-  description: `Plain-English definitions of ${terms.length} AI terms: machine learning, neural network, token, embedding, transformer, LLM, RAG, MCP, AI agent and more. Each links to a one-minute interactive lesson.`,
+  description: `${terms.length} AI terms explained in plain English: machine learning, neural network, token, embedding, transformer, LLM, RAG, MCP, AI agent and more.`,
   h1: 'AI glossary: the words, explained simply',
   lede: `Every AI term you keep hearing, in one or two plain sentences. Each one comes from a one-minute Papairo episode where you can try the idea yourself.`,
   pose: 'thinking',
@@ -369,7 +370,7 @@ pages.push({
 pages.push({
   path: '/teach-ai/',
   title: 'Teach AI to Students and Beginners: Free Interactive Lessons | Papairo',
-  description: 'Free, ready-made lessons to teach AI in class or at home. One-minute interactive episodes and hands-on labs on AI, machine learning, ChatGPT, prompts and AI agents. No accounts needed.',
+  description: 'Free, ready-made lessons to teach AI in class or at home: one-minute interactive episodes and hands-on labs, from AI basics to agents. No accounts needed.',
   h1: 'Teach AI with ready-made, one-minute lessons',
   lede: 'Teachers, parents, trainers and team leads use Papairo to introduce AI without slides or jargon. Each episode is one idea, about a minute long, and ends with something the learner can now explain.',
   pose: 'proud',
@@ -409,6 +410,7 @@ pages.push({
 /* ---------- write ---------- */
 
 for (const p of pages) {
+  if (p.description.length > MAX_DESCRIPTION) throw new Error(`seo: description for ${p.path} is ${p.description.length} characters, keep it to ${MAX_DESCRIPTION}`)
   const file = join(pub, p.path, 'index.html')
   mkdirSync(dirname(file), { recursive: true })
   writeFileSync(file, page(p))
