@@ -133,7 +133,7 @@ p { margin: 0; }
 
 /* ============ Welcome ============ */
 .welcome { align-items: center; gap: 12px; text-align: center; }
-.welcome-brand { display: flex; align-items: center; gap: 10px; }
+.welcome-brand { display: flex; align-items: center; gap: 10px; margin: 0; font: inherit; }
 .welcome-body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; width: 100%; max-width: 420px; flex: 1; padding-bottom: 12px; }
 .welcome-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; width: 100%; text-align: left; }
 .welcome-points li { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 15px; color: var(--ink-2); line-height: 1.3; }

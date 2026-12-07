@@ -8,10 +8,10 @@ export function Welcome({ onStart }: { onStart: (name: string) => void }) {
 
   return (
     <div className="screen welcome">
-      <div className="welcome-brand">
+      <h1 className="welcome-brand">
         <Logo size={34} />
-      </div>
-      <h1 className="sr-only">Papairo: learn AI step by step, free</h1>
+        <span className="sr-only">: learn AI step by step, free</span>
+      </h1>
 
       {step === 0 ? (
         <div key="s0" className="welcome-body enter">
