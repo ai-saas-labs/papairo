@@ -51,7 +51,7 @@ Nothing is faked: the models are tiny but real, and every number on screen comes
 | 1. Teach a machine | Labels 8 messages as spam or friend and watches Papi's notebook fill with word tallies, tests it on new and self-typed messages, catches it calling "Are you free for lunch?" spam, and fixes it with 4 more examples instead of a rule. | In the browser: a word-counting classifier (`src/build/spam.ts`). |
 | 2. Tune the knobs | Finds pizza prices from 4 receipts by dragging two knobs (plain price, extra per topping), then watches Papi learn them alone, one receipt at a time (guess, check, nudge), tries three nudge sizes, and prices a pizza no receipt showed. | In the browser: per-receipt gradient descent in `labs/KnobsLab.tsx`. |
 | 3. Tokens and temperature | Chops their own name with SmolLM2's real tokenizer, hunts for a word that breaks into 4+ tokens, flips tokens to IDs, then picks next tokens from SmolLM2-135M's real chances and writes the same story cold and hot. | Real open model, downloaded once (~120 MB) and run in the browser with Transformers.js. The token chapter needs only ~2 MB, and the lab can be finished there. |
-| 4. Prompt gym | Runs a failing prompt against 3 test inputs, edits it until a code grader passes every test. Three challenges. | Live Claude model through `api/llm.ts`. |
+| 4. Prompt gym | Runs a failing prompt against 3 test inputs, edits it until a code grader passes every test. Three challenges. | Live Claude model (Haiku) through `api/llm.ts`. |
 | 5. Chat with your notes | Chunks a document, embeds each chunk with all-MiniLM-L6-v2, searches by meaning on a 2D map, then compares answers with and without RAG. | Embeddings in the browser (~23 MB download); the answer step uses the live model. |
 | 6. Build Papi a helper | Packs tools (calculator, calendar, notes), gives Papi a job, approves or denies each tool call in the think → act → observe loop, then faces a prompt injection hidden in the notes. | Live Claude model decides; the tools run as code in the browser. |
 
@@ -67,7 +67,7 @@ These labs are built but hidden behind "coming soon": remove `soon: true` from t
 The browser builds every prompt and runs every tool, so learners see exactly what is sent.
 
 1. In the Vercel project, add the environment variable `ANTHROPIC_API_KEY` (from the Claude Console), and redeploy.
-2. Optional: `PAPAIRO_MODEL` to use another model. The default is `claude-opus-5-5`; `claude-haiku-5-5` costs much less per request.
+2. The relay is locked to `claude-haiku-5-5`, Claude's cheapest model. Premium models (Sonnet, Opus, Fable) cannot be reached: the `PAPAIRO_MODEL` variable is ignored, the browser cannot name a model, no fallback models are used, and the relay switches itself off if a reply ever comes from another model. To change the model, edit `CHEAPEST_MODEL` in `api/llm.ts`.
 3. Set a monthly spend limit on the key in the Claude Console, since the site is public.
 
 Without the key, those steps show "This step needs a live AI model" and everything else keeps working.

@@ -3,16 +3,35 @@
  * (Prompt gym, Chat with your notes, Build Papi a helper).
  *
  * Runs as a Vercel Function. Set ANTHROPIC_API_KEY in the Vercel project's environment variables.
- * Optional: PAPAIRO_MODEL to choose another Claude model.
+ *
+ * Cost guard: this relay only ever calls the model named in CHEAPEST_MODEL below. See "Model lock".
  *
  * The browser builds every prompt and runs every tool itself, so learners see exactly what is sent.
  * This file only adds the key and enforces limits.
  */
 import Anthropic from '@anthropic-ai/sdk'
 
-const MODEL = process.env.PAPAIRO_MODEL || 'claude-opus-5-5'
-// Server-side refusal fallbacks are only offered on the newest models.
-const FALLBACKS = /^claude-(opus-5|sonnet-5-5|fable-5)/.test(MODEL)
+/**
+ * Model lock. The labs are practice, so they run on Claude's cheapest model and nothing else.
+ * Premium models (Sonnet, Opus, Fable, Mythos) cost 20 to 80 times more per request, so four things keep them out:
+ *
+ * 1. The model is this constant. To change it, edit this line in a reviewed pull request.
+ * 2. The PAPAIRO_MODEL environment variable cannot pick another model. Any other value is ignored (and logged).
+ * 3. The browser cannot pick a model: the request body has no model field, and unknown fields are never forwarded.
+ * 4. No fallback models are requested, and if a reply ever comes back from a different model the relay
+ *    switches itself off until the next deploy.
+ *
+ * Anthropic's API does not report prices, so "cheapest" cannot be looked up at run time. When a cheaper
+ * model is released, update this constant.
+ */
+const CHEAPEST_MODEL = 'claude-haiku-5-5'
+const MODEL = CHEAPEST_MODEL
+const asked = process.env.PAPAIRO_MODEL?.trim()
+if (asked && asked !== CHEAPEST_MODEL) {
+  console.error(`[llm] PAPAIRO_MODEL="${asked}" ignored: this relay is locked to ${CHEAPEST_MODEL}.`)
+}
+/** Set if a reply ever arrives from another model. Refuses every later request on this instance. */
+let tripped = false
 
 const MAX_CHARS = 40_000
 const MAX_TOKENS = 1500
@@ -52,6 +71,7 @@ export function GET() {
 
 export async function POST(req: Request) {
   if (!process.env.ANTHROPIC_API_KEY) return json({ error: 'not_configured' }, 503)
+  if (tripped) return json({ error: 'model_lock' }, 503)
   const ip = (req.headers.get('x-forwarded-for') ?? 'local').split(',')[0].trim()
   if (limited(ip)) return json({ error: 'rate_limited' }, 429)
 
@@ -75,8 +95,12 @@ export async function POST(req: Request) {
       tools: body.tools?.map((t) => ({ name: t.name, description: t.description, input_schema: t.input_schema })),
       thinking: { type: 'adaptive', display: body.showThinking ? 'summarized' : 'omitted' },
       output_config: { effort: body.effort === 'medium' ? 'medium' : 'low' },
-      ...(FALLBACKS ? { betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default' as const } : {}),
     })
+    if (!msg.model.startsWith(CHEAPEST_MODEL)) {
+      tripped = true
+      console.error(`[llm] Reply came from "${msg.model}", not ${CHEAPEST_MODEL}. Relay switched off.`)
+      return json({ error: 'model_lock' }, 503)
+    }
     return json({ content: msg.content, stop_reason: msg.stop_reason, model: msg.model, usage: { input: msg.usage.input_tokens, output: msg.usage.output_tokens } })
   } catch (e) {
     if (e instanceof Anthropic.RateLimitError) return json({ error: 'rate_limited' }, 429)
