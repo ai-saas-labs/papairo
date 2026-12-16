@@ -33,6 +33,8 @@ export type LabMeta = {
   minutes?: number
   /** Shown on the Build tab but not playable yet. */
   soon?: boolean
+  /** The Learn episode it follows on the map: the lab is offered right after that episode. */
+  after?: string
 }
 
 export const LABS: LabMeta[] = [
@@ -55,6 +57,7 @@ export const LABS: LabMeta[] = [
     },
     minutes: 4,
     pairs: 'Part 1 · What is AI?',
+    after: 'how-machines-learn',
     runsOn: 'device',
     pose: 'learning',
     built: 'trained a spam filter from examples, found its blind spot, and fixed it with better data',
@@ -77,7 +80,8 @@ export const LABS: LabMeta[] = [
       watch: 'Keep an eye on the knobs. When they move, the guesses move. Learning is nothing more than that.',
     },
     minutes: 4,
-    pairs: 'Part 2 · Inside the AI brain',
+    pairs: 'Deep dive · Inside the AI brain',
+    after: 'weights-parameters',
     runsOn: 'device',
     pose: 'building',
     built: 'tuned a model by hand, then watched it train itself: guess, check, nudge',
@@ -100,7 +104,8 @@ export const LABS: LabMeta[] = [
       watch: 'Keep an eye on the chances. The model never “knows” the next word. It gives every option a chance and picks one.',
     },
     minutes: 6,
-    pairs: 'Part 3 · How ChatGPT-style AI works',
+    pairs: 'Part 2 · How ChatGPT-style AI works',
+    after: 'tokens',
     runsOn: 'download',
     pose: 'curious',
     built: 'explored how a language model reads and writes, one token at a time',
@@ -112,7 +117,7 @@ export const LABS: LabMeta[] = [
     title: 'Prompt gym',
     emoji: '🏋️',
     tagline: 'A failing prompt you fix until the grader passes it.',
-    pairs: 'Part 4 · Using AI well',
+    pairs: 'Part 3 · Using AI well',
     runsOn: 'live',
     pose: 'thinking',
     built: 'turned failing prompts into ones that pass an automatic grader',
@@ -124,7 +129,7 @@ export const LABS: LabMeta[] = [
     title: 'Chat with your notes',
     emoji: '📚',
     tagline: 'Paste a document and see chunks, retrieval, and answers with and without RAG.',
-    pairs: 'Part 5 · AI with your own data',
+    pairs: 'Part 4 · AI with your own data',
     runsOn: 'download',
     pose: 'investigating',
     built: 'built a small RAG pipeline: chunks, embeddings, search and grounded answers',
@@ -136,7 +141,7 @@ export const LABS: LabMeta[] = [
     title: 'Build Papi a helper',
     emoji: '🤖',
     tagline: 'Give an agent tools, watch it think, act and observe, then try to trick it.',
-    pairs: 'Part 6 · AI that takes action',
+    pairs: 'Part 5 · AI that takes action',
     runsOn: 'live',
     pose: 'excited',
     built: 'built a tool-using agent, approved its every move, and defended it from a trick',
@@ -165,3 +170,6 @@ export const labById = (id: string) => LABS.find((l) => l.id === id)!
 
 /** The labs anyone can play right now. */
 export const OPEN_LABS = LABS.filter((l) => !l.soon)
+
+/** The playable lab offered right after this episode, if any. */
+export const labAfter = (episodeId: string) => OPEN_LABS.find((l) => l.after === episodeId) ?? null

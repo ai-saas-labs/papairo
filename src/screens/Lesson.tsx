@@ -3,6 +3,7 @@ import type { Card, Episode } from '../content/types'
 import * as C from '../cards/Cards'
 import type { Tone } from '../cards/Cards'
 import { track } from '../lib/track'
+import { partLabel, partOf } from '../content'
 
 const INTERACTIVE: Card['type'][] = ['choice', 'multi', 'sort', 'order', 'train', 'tryModel', 'slider', 'tokens', 'predict', 'match', 'chat']
 
@@ -135,7 +136,7 @@ export function Lesson({ episode, replay, startAt, startXp, onExit, onFinish }: 
       </header>
 
       <p className="lesson-title">
-        Episode {episode.number} · {episode.title}
+        {partLabel(partOf(episode.id))} · {episode.title}
       </p>
 
       <main className="stage">

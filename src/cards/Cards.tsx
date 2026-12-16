@@ -387,7 +387,8 @@ export function RecapCard({ card, done }: CardProps<'recap'>) {
   return (
     <div className="card-recap">
       <Papi pose="proud" size={card.points.length > 3 ? 104 : 150} motion="pop" animated />
-      <h2 className="prompt">{card.title}</h2>
+      {/* Episode numbers are not shown in the app (deep dives sit beside the main path), so "Episode 15 in a nutshell" reads as "In a nutshell". */}
+      <h2 className="prompt">{card.title.replace(/^Episode \d+ in a nutshell$/, 'In a nutshell')}</h2>
       <ul className="recap-list">
         {card.points.map((p, i) => (
           <li key={i} style={{ animationDelay: `${0.15 + i * 0.12}s` }}>

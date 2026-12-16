@@ -233,7 +233,7 @@ export const part4: Part = {
           emoji: '🔓',
           title: 'You can download it',
           term: 'Open-weight models',
-          text: 'The company shares the AI file for free, so anyone can download it and run it on their own computer. Examples: Llama, Mistral, Qwen. These are called “open-weight models” (the “weights” are those knobs from Part 2).',
+          text: 'The company shares the AI file for free, so anyone can download it and run it on their own computer. Examples: Llama, Mistral, Qwen. These are called “open-weight models” (the “weights” are the billions of little number knobs inside the AI).',
         },
         {
           type: 'sort',
