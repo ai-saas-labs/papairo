@@ -5,6 +5,8 @@ import { engineMore } from './deep/track2b'
 import { prompting } from './deep/track3'
 import { promptingMore } from './deep/track3b'
 import { ragPro } from './deep/track4'
+import { agentsPro } from './deep/track5'
+import { media } from './deep/track6'
 
 /**
  * Master · Deep dives: 70 next-level episodes that Learn skips, numbered 31 to 100
@@ -513,7 +515,7 @@ export const TRACKS: Track[] = [
     emoji: '🤖',
     blurb: 'Design agents that plan, remember and stay safe with real money and data.',
     after: 'part-6',
-    episodes: [],
+    episodes: agentsPro,
     topics: [
       { title: 'Planning and task breakdown', emoji: '🗺️' },
       { title: 'Agent memory', emoji: '🧠' },
@@ -534,7 +536,7 @@ export const TRACKS: Track[] = [
     emoji: '🎨',
     blurb: 'How AI sees, hears, speaks and creates beyond text.',
     after: 'part-3',
-    episodes: [],
+    episodes: media,
     topics: [
       { title: 'How diffusion paints', emoji: '🌫️' },
       { title: 'Models that see and read', emoji: '👁️' },
