@@ -338,7 +338,7 @@ export const part6: Part = {
       reward: { title: 'Agent Architect', pose: 'graduation', line: 'You finished the whole journey. You really understand how AI works!' },
       canDo: 'Read any AI headline and ask the right questions',
       cards: [
-        { type: 'talk', pose: 'proud', text: 'Look how far you’ve come.', sub: 'From “what is this bulb?” to teams of AI agents.' },
+        { type: 'talk', pose: 'proud', text: 'Look how far you’ve come.', sub: 'From playing “guess the next word” to teams of AI agents.' },
         {
           type: 'order',
           prompt: 'Tell the story of AI, from the start',

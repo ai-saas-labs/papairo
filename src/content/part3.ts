@@ -313,7 +313,7 @@ export const part3: Part = {
       reward: { title: 'Word Predictor', pose: 'excited', line: 'You know the one trick behind every chatbot!' },
       canDo: 'Explain how a chatbot writes: one guessed word at a time',
       cards: [
-        { type: 'talk', pose: 'happy', text: 'Finish this: “Twinkle, twinkle, little…”', sub: 'You just did what a chatbot does all day.' },
+        { type: 'talk', pose: 'happy', text: 'Finish this: “Twinkle, twinkle, little…”', sub: 'You played this game in your very first episode. Now let’s look closer.' },
         {
           type: 'talk',
           pose: 'thinking',

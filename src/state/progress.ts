@@ -152,11 +152,12 @@ export function useProgress() {
     })
   }, [])
 
-  const setName = useCallback((name: string) => setProgress((p) => ({ ...p, name: name.trim() })), [])
 
   const onboard = useCallback((name: string) => {
     setProgress((p) => ({ ...p, name: name.trim(), onboarded: true }))
   }, [])
+
+  const setName = useCallback((name: string) => setProgress((p) => ({ ...p, name: name.trim().slice(0, 24) })), [])
 
   const reset = useCallback(() => setProgress(fresh), [])
 
@@ -177,4 +178,9 @@ const RANKS: [number, string][] = [
 /** Every finished episode is a level up. You start as a blank sheet of paper. */
 export function levelFor(completed: number) {
   return { level: completed + 1, title: RANKS.find(([n]) => completed >= n)![1] }
+}
+
+/** A new rank is the real level-up moment: it comes after episodes 1, 5, 10, 18, 21, 25 and 30, not after every one. */
+export function rankedUp(completed: number) {
+  return completed > 0 && levelFor(completed).title !== levelFor(completed - 1).title
 }

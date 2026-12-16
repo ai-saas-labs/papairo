@@ -136,7 +136,7 @@ export function LabBrief({ lab, onStart, onExit }: { lab: LabMeta; onStart: () =
 }
 
 /** The end of a lab: what you built, in your own numbers. */
-export function LabDone({ lab, facts, xp, onBack }: { lab: LabMeta; facts: string[]; xp: number; onBack: () => void }) {
+export function LabDone({ lab, facts, xp, onBack, backLabel = 'Back to Build 🛠️' }: { lab: LabMeta; facts: string[]; xp: number; onBack: () => void; backLabel?: string }) {
   return (
     <div className="screen lab-done">
       <Confetti />
@@ -163,7 +163,7 @@ export function LabDone({ lab, facts, xp, onBack }: { lab: LabMeta; facts: strin
       )}
       {xp > 0 && <p className="lab-done-xp">⭐ +{xp} XP</p>}
       <button className="btn btn--primary btn--xl" onClick={onBack} autoFocus>
-        Back to Build 🛠️
+        {backLabel}
       </button>
     </div>
   )

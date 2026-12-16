@@ -22,7 +22,7 @@ async function load(entry) {
   const r = await build({ entryPoints: [join(root, entry)], bundle: true, format: 'esm', write: false, platform: 'node', logLevel: 'silent' })
   return import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64'))
 }
-const { parts } = await load('src/content/index.ts')
+const { parts, partLabel } = await load('src/content/index.ts')
 const { LABS } = await load('src/build/labs.ts')
 
 const episodes = parts.flatMap((p) => p.episodes)
@@ -75,7 +75,7 @@ const COURSE = {
     courseMode: 'Online',
     courseWorkload: `PT${episodes.reduce((n, e) => n + (e.minutes || 1), 0)}M`,
   },
-  syllabusSections: parts.map((p) => ({ '@type': 'Syllabus', name: `Part ${p.number}: ${p.title}`, description: p.blurb })),
+  syllabusSections: parts.map((p) => ({ '@type': 'Syllabus', name: `${partLabel(p)}: ${p.title}`, description: p.blurb })),
 }
 
 const breadcrumb = (path, name) => ({
@@ -104,9 +104,9 @@ const curriculumHtml = (withCanDo = true) =>
   parts
     .map(
       (p) => `
-    <h3>Part ${p.number}: ${esc(p.title)}</h3>
+    <h3>${partLabel(p)}${p.optional ? ' (optional)' : ''}: ${esc(p.title)}</h3>
     <p>${esc(p.blurb)}</p>
-    <ol start="${p.episodes[0].number}">
+    <ol>
       ${p.episodes
         .map((e) => `<li><strong>${esc(e.title)}</strong>: ${esc(e.tagline)}.${withCanDo ? ` <em>You will be able to: ${esc(e.canDo.charAt(0).toLowerCase() + e.canDo.slice(1))}.</em>` : ''}</li>`)
         .join('\n      ')}
@@ -233,7 +233,7 @@ pages.push({
   title: 'AI for Beginners: Learn What AI Is in Plain English | Papairo',
   description: 'AI for beginners, explained simply: what AI is, how machine learning works and how neural networks learn, in one-minute interactive episodes. Free.',
   h1: 'AI for beginners, in plain English',
-  lede: 'Never studied AI? Perfect. Papairo starts from zero and explains each idea with an everyday example first, like how you spot a light bulb, then lets you try it yourself.',
+  lede: 'Never studied AI? Perfect. Papairo starts from zero and explains each idea with an everyday example first, like guessing the next word the way ChatGPT does, then lets you try it yourself.',
   pose: 'curious',
   ld: [COURSE],
   body: `
@@ -280,7 +280,7 @@ pages.push({
       .map(
         (p) => `
     <article class="step">
-      <h3>Step ${p.number}: ${esc(p.title)}</h3>
+      <h3>${p.optional ? 'Optional deep dive' : partLabel(p).replace('Part', 'Step')}: ${esc(p.title)}</h3>
       <p>${esc(p.blurb)} <em>${p.episodes.length} episodes: ${p.episodes.map((e) => esc(e.title)).join(', ')}.</em></p>
       <p><strong>${esc(p.outcome.stage)}.</strong> You can:</p>
       <ul class="ticks">${p.outcome.youCan.map((y) => `<li>${esc(y)}</li>`).join('')}</ul>

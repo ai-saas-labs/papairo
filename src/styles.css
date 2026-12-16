@@ -1480,3 +1480,30 @@ body:has(.master)::before, body:has(.master)::after { display: none; }
   .deep-tracks { grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .screen.track-screen { max-width: 760px; }
 }
+/* ---- Shorter map: folded parts, deep dives, labs on the path ---- */
+.part-head { width: 100%; text-align: left; }
+.part-head:disabled { cursor: default; }
+.part-head:not(:disabled):hover { box-shadow: 0 0 0 2px var(--indigo-soft); }
+.part--folded { margin-top: 12px; }
+.part--folded .part-head { position: static; }
+.part--folded .part-count { background: transparent; color: var(--ink-3); font-size: 16px; }
+.part--dive .part-head { background: #f7f5ff; box-shadow: 0 0 0 2px var(--lavender-2); border: 2px dashed transparent; }
+.part-optional { font-style: normal; margin-left: 8px; padding: 1px 8px; border-radius: 99px; background: var(--butter); color: #8a6100; font-size: 10px; font-weight: 900; letter-spacing: 0.4px; text-transform: uppercase; vertical-align: 1px; }
+.side-part-text .part-optional { margin-left: 6px; }
+.part-more { display: block; margin: 6px auto 0; padding: 8px 16px; border-radius: 99px; background: var(--lavender); color: var(--indigo); font-weight: 900; font-size: 14px; }
+.part-more:hover { background: var(--lavender-2); }
+.node--lab { border-radius: 50%; transform: none; background: var(--butter); box-shadow: 0 0 0 3px #f6dc8a, 0 6px 0 0 #f6dc8a; }
+.node--lab .node-face { transform: none; }
+.node--lab:active { transform: translate(0, 3px); }
+.node--lab.node--done { background: var(--gold); box-shadow: 0 0 0 3px var(--gold-deep), 0 6px 0 0 var(--gold-deep); }
+.node--lab.node--locked { background: #f1eefc; box-shadow: 0 0 0 3px var(--lavender-2), 0 6px 0 0 var(--lavender-2); }
+.node--lab-ready { animation: glow 1.8s ease-in-out infinite; }
+
+/* ---- Calmer episode-complete screen ---- */
+.levelup-title--small span { font-size: 32px; }
+.levelup-lab { width: 100%; }
+.levelup-next strong { color: var(--ink-2); }
+.levelup-name { width: 100%; display: flex; flex-direction: column; gap: 8px; align-items: center; background: var(--white); border-radius: 20px; padding: 14px; box-shadow: 0 0 0 2px var(--lavender); animation: rise 0.5s 0.9s both; }
+.levelup-name label, .levelup-name p { font-weight: 900; color: var(--ink-2); font-size: 15px; margin: 0; }
+.levelup-name-row { display: flex; gap: 8px; width: 100%; }
+.levelup-name-row .name-input { flex: 1; min-width: 0; font-size: 17px; padding: 10px 14px; }

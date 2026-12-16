@@ -121,5 +121,7 @@ export type Part = {
   blurb: string
   /** Where finishing this part puts the learner: what they understand now, and what that lets them do in real life. */
   outcome: { stage: string; youCan: string[] }
+  /** An optional deep dive: shown on the map, but the main path skips it. */
+  optional?: boolean
   episodes: Episode[]
 }

@@ -1,11 +1,11 @@
-import { useState } from 'react'
 import { Papi } from '../components/Papi'
 import { Logo } from '../components/Logo'
 
-export function Welcome({ onStart }: { onStart: (name: string) => void }) {
-  const [step, setStep] = useState(0)
-  const [name, setName] = useState('')
-
+/**
+ * The first screen. One tap and you are playing: no name, no sign-up.
+ * Papi asks for a name after the first episode, once there is a reason to care.
+ */
+export function Welcome({ onStart }: { onStart: () => void }) {
   return (
     <div className="screen welcome">
       <h1 className="welcome-brand">
@@ -13,60 +13,28 @@ export function Welcome({ onStart }: { onStart: (name: string) => void }) {
         <span className="sr-only">: learn AI step by step, free</span>
       </h1>
 
-      {step === 0 ? (
-        <div key="s0" className="welcome-body enter">
-          <Papi pose="happy" size={220} motion="pop" animated />
-          <div className="bubble bubble--big">
-            <p className="bubble-main">Hi! I'm Papi 👋</p>
-            <p className="bubble-sub">Let's learn how AI really works, one tiny step at a time.</p>
-          </div>
-          <ul className="welcome-points">
-            <li><span>⏱️</span>Bite-sized episodes, about a minute each</li>
-            <li><span>👆</span>You tap, sort, tune and predict. No long reading.</li>
-            <li><span>🌱</span>From zero to AI agents. Each episode leaves you able to do something new.</li>
-          </ul>
-          <button className="btn btn--primary btn--xl" onClick={() => setStep(1)}>
-            Let's go!
-          </button>
-          <p className="welcome-fine">Free · No sign-up · Your progress stays on this device</p>
-          <nav className="welcome-guides" aria-label="Guides">
-            <a href="/learn-ai/">Learn AI</a>
-            <a href="/ai-for-beginners/">AI for beginners</a>
-            <a href="/practice-ai/">Practice AI</a>
-            <a href="/ai-glossary/">AI glossary</a>
-          </nav>
+      <div className="welcome-body enter">
+        <Papi pose="happy" size={200} motion="pop" animated />
+        <div className="bubble bubble--big">
+          <p className="bubble-main">Can you think like ChatGPT? 🤔</p>
+          <p className="bubble-sub">Play a 1-minute game and see what it is really doing. Then learn how AI works, one tiny step at a time.</p>
         </div>
-      ) : (
-        <form
-          key="s1"
-          className="welcome-body enter"
-          onSubmit={(e) => {
-            e.preventDefault()
-            onStart(name)
-          }}
-        >
-          <Papi pose="curious" size={190} motion="pop" />
-          <div className="bubble bubble--big">
-            <p className="bubble-main">What should I call you?</p>
-          </div>
-          <input
-            className="name-input"
-            value={name}
-            onChange={(e) => setName(e.target.value.slice(0, 24))}
-            placeholder="Your first name"
-            autoFocus
-            autoComplete="given-name"
-            enterKeyHint="go"
-            aria-label="Your first name"
-          />
-          <button className="btn btn--primary btn--xl" type="submit">
-            Start episode 1 ✨
-          </button>
-          <button className="btn-link" type="button" onClick={() => onStart('')}>
-            Skip
-          </button>
-        </form>
-      )}
+        <button className="btn btn--primary btn--xl" onClick={onStart} autoFocus>
+          ▶ Play the 1-minute game
+        </button>
+        <p className="welcome-fine">Free · No sign-up · Nothing to install</p>
+        <ul className="welcome-points">
+          <li><span>👆</span>You tap, guess, sort and tune. No long reading.</li>
+          <li><span>🛠️</span>Hands-on labs: teach a real model, right in your browser.</li>
+          <li><span>🌱</span>From “what is AI?” to ChatGPT and AI agents.</li>
+        </ul>
+        <nav className="welcome-guides" aria-label="Guides">
+          <a href="/learn-ai/">Learn AI</a>
+          <a href="/ai-for-beginners/">AI for beginners</a>
+          <a href="/practice-ai/">Practice AI</a>
+          <a href="/ai-glossary/">AI glossary</a>
+        </nav>
+      </div>
     </div>
   )
 }
