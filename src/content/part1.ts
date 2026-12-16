@@ -27,18 +27,13 @@ export const part1: Part = {
       cards: [
         { type: 'talk', pose: 'happy', text: "Hi, I'm Papi! 👋", sub: 'You have probably used ChatGPT. Let’s see what it is really doing.' },
         {
-          type: 'predict',
-          prompt: 'You be ChatGPT! Pick the word most likely to come next.',
-          start: 'Thanks so much for your',
-          steps: [
-            { options: [{ word: 'help', p: 62 }, { word: 'time', p: 31 }, { word: 'giraffe', p: 1 }] },
-            { options: [{ word: 'with', p: 54 }, { word: 'today', p: 33 }, { word: 'sideways', p: 1 }] },
-            { options: [{ word: 'the', p: 61 }, { word: 'my', p: 30 }, { word: 'jelly', p: 1 }] },
-            { options: [{ word: 'project', p: 48 }, { word: 'move', p: 37 }, { word: 'ocean', p: 1 }] },
-          ],
+          type: 'liveWriter',
+          prompt: 'Write a sentence with Papi’s tiny brain! Pick a word, then keep picking what comes next.',
+          starters: ['i', 'my', 'the', 'thank', 'can'],
+          goal: 4,
           done: 'That’s the whole trick! ChatGPT writes every answer like this: it guesses the next word, again and again.',
         },
-        { type: 'talk', pose: 'curious', text: 'Nobody gave you a rule for which word comes next.', sub: 'You just knew, from years of reading and talking. 🤔' },
+        { type: 'talk', pose: 'curious', text: 'That was a real model, running on your device.', sub: 'Papi only counted which word follows which, in 84 sentences. ChatGPT does the same job with a giant brain and trillions of words. 🤯' },
         {
           type: 'choice',
           prompt: 'So how did ChatGPT learn to guess so well?',
@@ -115,13 +110,7 @@ export const part1: Part = {
             { label: 'A cat', emoji: '🐱', feedback: 'You know it’s a cat. But the rule wants pointy ears, so it says “not a cat”.' },
           ],
         },
-        { type: 'talk', pose: 'oops', text: 'Cats come in so many shapes and colours.', sub: 'We can never write a rule for every single one.' },
-        {
-          type: 'talk',
-          pose: 'curious',
-          text: 'Think how a small child learns what a cat is.',
-          sub: 'Nobody gives them rules. They just see lots of cats, and one day they simply know.',
-        },
+        { type: 'talk', pose: 'oops', text: 'Cats come in so many shapes and colours.', sub: 'We can never write a rule for every single one. A small child never gets rules either: they just see lots of cats.' },
         {
           type: 'reveal',
           title: 'Way 2: Learn from examples 🧠',
@@ -132,22 +121,22 @@ export const part1: Part = {
           ],
         },
         {
+          type: 'doodle',
+          prompt: 'Now draw either one. Can Papi tell which it is?',
+          classes: [
+            { label: 'Sun', emoji: '☀️' },
+            { label: 'Moon', emoji: '🌙' },
+          ],
+          perClass: 3,
+          done: 'You never wrote a rule for “sun” or “moon”. Papi found the pattern in your examples. That’s machine learning!',
+        },
+        {
           type: 'insight',
           tag: 'In simple words',
           emoji: '📚',
           title: 'Learning from examples',
           term: 'Machine Learning',
           text: 'Instead of giving the computer rules, we show it lots of examples and it works out the pattern by itself. That’s called Machine Learning. It’s the most common way to build AI today.',
-        },
-        {
-          type: 'choice',
-          prompt: 'Your turn to be the computer! Find the pattern:  2 → 4,  3 → 6,  5 → 10.  So 7 → ?',
-          visual: '🔢',
-          options: [
-            { label: '14', correct: true, feedback: 'Nobody told you “double it”. You learned it from the examples. That’s machine learning!' },
-            { label: '12', feedback: 'Look again: each answer is the number doubled.' },
-            { label: '9', feedback: 'Not quite. Each answer is the number doubled.' },
-          ],
         },
         {
           type: 'sort',
@@ -205,14 +194,9 @@ export const part1: Part = {
           ],
         },
         {
-          type: 'train',
-          prompt: 'Help it study! Tap to give it one more round of practice.',
-          steps: [
-            { accuracy: 38, note: 'Round 1: mostly guessing 😅' },
-            { accuracy: 71, note: 'Round 2: it’s starting to get it!' },
-            { accuracy: 93, note: 'Round 3: really good now 🎉' },
-          ],
-          done: 'Each round it fixes a few mistakes. Now it’s ready for the exam!',
+          type: 'liveTrain',
+          prompt: 'Help Papi learn to sort 🍎 apples from 🍋 lemons. Tap to train!',
+          done: 'Practice, then an exam on new examples: that is how every AI is trained and tested.',
         },
         {
           type: 'choice',
