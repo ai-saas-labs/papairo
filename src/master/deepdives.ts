@@ -3,6 +3,8 @@ import { tuningMore } from './deep/track1b'
 import { engine } from './deep/track2'
 import { engineMore } from './deep/track2b'
 import { prompting } from './deep/track3'
+import { promptingMore } from './deep/track3b'
+import { ragPro } from './deep/track4'
 
 /**
  * Master · Deep dives: 70 next-level episodes that Learn skips, numbered 31 to 100
@@ -469,7 +471,7 @@ export const TRACKS: Track[] = [
     emoji: '✍️',
     blurb: 'Techniques that power users and AI engineers use every day.',
     after: 'part-4',
-    episodes: prompting,
+    episodes: [...prompting, ...promptingMore],
     topics: [
       { title: 'System prompts', emoji: '🧭' },
       { title: 'Few-shot examples that work', emoji: '🧩' },
@@ -490,7 +492,7 @@ export const TRACKS: Track[] = [
     emoji: '📚',
     blurb: 'Make AI answer from your documents reliably, not just in a demo.',
     after: 'part-5',
-    episodes: [],
+    episodes: ragPro,
     topics: [
       { title: 'Chunking strategies', emoji: '✂️' },
       { title: 'Hybrid search', emoji: '🔀' },

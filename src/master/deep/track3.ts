@@ -305,7 +305,7 @@ export const prompting: Episode[] = [
         prompt: 'Why do chains beat one giant prompt? Pick all.',
         options: [
           { label: 'Easier to find which step went wrong', emoji: '🔧', correct: true },
-          { label: 'You can check or fix output between steps', emoji: '✅', correct: true },
+          { label: 'You can check or fix output between steps', emoji: '🔍', correct: true },
           { label: 'Each step can use a cheaper or better-suited model', emoji: '💸', correct: true },
           { label: 'It always uses fewer tokens in total', emoji: '🪙', correct: false },
         ],
