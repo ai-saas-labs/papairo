@@ -1,4 +1,6 @@
 import type { Episode } from '../content/types'
+import { tuningMore } from './deep/track1b'
+import { engine } from './deep/track2'
 
 /**
  * Master · Deep dives: 70 next-level episodes that Learn skips, numbered 31 to 100
@@ -300,7 +302,7 @@ const tuning: Episode[] = [
         prompt: 'Your laptop has 8 GB free for the model. Which 7B version should you pick?',
         visual: '💻',
         options: [
-          { label: '4-bit', emoji: '✅', correct: true, feedback: 'Right. About 3.5 GB, with room left to run it.' },
+          { label: '4-bit', emoji: '🪶', correct: true, feedback: 'Right. About 3.5 GB, with room left to run it.' },
           { label: '16-bit', emoji: '🐘', feedback: 'About 14 GB. It will not fit.' },
           { label: '8-bit', emoji: '🤏', feedback: 'About 7 GB plus running space. Too tight for 8 GB.' },
         ],
@@ -386,9 +388,9 @@ const tuning: Episode[] = [
           { accuracy: 62, note: 'Version 1, a plain instruction: 62 of 100 test tickets sorted right.' },
           { accuracy: 74, note: 'Version 2 adds three example tickets: up to 74.' },
           { accuracy: 71, note: 'Version 3 adds a long list of rules: down to 71. The eval caught a change that felt better but was worse.' },
-          { accuracy: 86, note: 'Version 4 keeps the examples and adds one rule for “unsure” tickets: 86.' },
+          { accuracy: 86, note: '' },
         ],
-        done: 'Without the eval, version 3 would have shipped. Numbers beat gut feeling.',
+        done: 'Version 4 keeps the examples and adds one rule for “unsure” tickets: 86. Without the eval, version 3 would have shipped.',
       },
       {
         type: 'choice',
@@ -423,7 +425,7 @@ export const TRACKS: Track[] = [
     emoji: '🔧',
     blurb: 'The words you see on every AI launch, finally clear: fine-tuning, LoRA, distillation, quantization and evals.',
     after: 'part-3',
-    episodes: tuning,
+    episodes: [...tuning, ...tuningMore],
     topics: [
       { title: 'Prompt, RAG or fine-tune?', emoji: '🎛️' },
       { title: 'LoRA: tuning on a budget', emoji: '🩹' },
@@ -444,7 +446,7 @@ export const TRACKS: Track[] = [
     emoji: '⚙️',
     blurb: 'What really happens between your question and the answer, one level deeper than Learn.',
     after: 'part-2',
-    episodes: [],
+    episodes: engine,
     topics: [
       { title: 'Activation functions', emoji: '📈' },
       { title: 'Loss functions', emoji: '🎯' },
@@ -566,6 +568,25 @@ export const TRACKS: Track[] = [
 ]
 
 export const DEEP_TOTAL = TRACKS.reduce((n, t) => n + t.topics.length, 0)
+/**
+ * Choice cards are written with the right answer first. Move it to a spot that varies
+ * from card to card, so the answer is never given away by its position.
+ */
+function spreadAnswers(ep: Episode): Episode {
+  return {
+    ...ep,
+    cards: ep.cards.map((c, i) => {
+      if (c.type !== 'choice') return c
+      const right = c.options.findIndex((o) => o.correct)
+      const at = (ep.number + i) % c.options.length
+      if (right < 0 || right === at) return c
+      const rest = c.options.filter((_, k) => k !== right)
+      return { ...c, options: [...rest.slice(0, at), c.options[right], ...rest.slice(at)] }
+    }),
+  }
+}
+for (const t of TRACKS) t.episodes = t.episodes.map(spreadAnswers)
+
 export const deepEpisodes = TRACKS.flatMap((t) => t.episodes)
 export const deepById = (id: string) => deepEpisodes.find((e) => e.id === id)
 export const trackOf = (episodeId: string) => TRACKS.find((t) => t.episodes.some((e) => e.id === episodeId))!
