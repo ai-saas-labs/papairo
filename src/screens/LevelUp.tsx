@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { Episode, Part } from '../content/types'
-import { allEpisodes, parts } from '../content'
+import { mainEpisodes, mainParts, partLabel } from '../content'
+import type { LabMeta } from '../build/labs'
 import { Papi } from '../components/Papi'
 import { Confetti } from '../components/Confetti'
 import { NotifyForm } from '../components/NotifyForm'
-import { liveStreak, type Progress, type Rating } from '../state/progress'
+import { levelFor, liveStreak, rankedUp, type Progress, type Rating } from '../state/progress'
 import { track } from '../lib/track'
 
 type Props = {
@@ -16,6 +17,10 @@ type Props = {
   next: Episode | null
   onRate: (r: Rating) => void
   onLike: (picked: string[]) => void
+  /** A hands-on lab that puts this episode into practice, offered before the next episode. */
+  lab: LabMeta | null
+  onLab: (labId: string) => void
+  onName: (name: string) => void
   onNext: (() => void) | null
   onHome: () => void
 }
@@ -34,11 +39,11 @@ export const LIKES: { id: string; emoji: string; label: string }[] = [
   { id: 'practice', emoji: '🎯', label: 'Quizzes and practice' },
 ]
 
-/** Finished episodes before each one-time ask. */
-const SIGNUP_AFTER = 1
-const LIKES_AFTER = 2
+/** Finished episodes before each one-time ask. Asked after the learner has had a few wins, not on the first screen they see. */
+const SIGNUP_AFTER = 4
+const LIKES_AFTER = 5
 
-export function LevelUp({ part, episode, xpGained, replay, progress, next, onRate, onLike, onNext, onHome }: Props) {
+export function LevelUp({ part, episode, xpGained, replay, progress, next, lab, onLab, onName, onRate, onLike, onNext, onHome }: Props) {
   const [picked, setPicked] = useState<string[]>([])
   // Decided once when the screen opens, so the question stays up to say thanks after it is answered.
   const [askLikes] = useState(() => !replay && progress.completed.length >= LIKES_AFTER && progress.likes === null)
@@ -48,7 +53,12 @@ export function LevelUp({ part, episode, xpGained, replay, progress, next, onRat
   const completedCount = progress.completed.length
   const partCount = part.episodes.filter((e) => progress.completed.includes(e.id)).length
   const partDone = !replay && partCount >= part.episodes.length && part.episodes[part.episodes.length - 1].id === episode.id
-  const allDone = completedCount >= allEpisodes.length
+  const allDone = mainEpisodes.every((e) => progress.completed.includes(e.id))
+  // The big celebration is kept for real milestones: a new rank, a finished part, the whole journey.
+  const rankUp = !replay && rankedUp(completedCount)
+  const big = partDone || rankUp || allDone
+  const [askName] = useState(() => !replay && !progress.name && completedCount === 1)
+  const [nameDraft, setNameDraft] = useState('')
   const streak = liveStreak(progress)
   const rating = progress.ratings[episode.id]
   const name = progress.name
@@ -84,20 +94,22 @@ export function LevelUp({ part, episode, xpGained, replay, progress, next, onRat
 
   return (
     <div className="screen levelup">
-      {!replay && <Confetti count={partDone ? 110 : 70} />}
-      {!replay && <div className="levelup-rays" aria-hidden />}
+      {!replay && <Confetti count={partDone ? 110 : big ? 70 : 22} />}
+      {!replay && big && <div className="levelup-rays" aria-hidden />}
       <div className="levelup-body">
-        <p className="levelup-kicker">{replay ? 'Practice complete' : allDone ? 'Journey complete!' : partDone ? `Part ${part.number} complete!` : 'Episode complete!'}</p>
+        <p className="levelup-kicker">{replay ? 'Practice complete' : allDone ? 'Journey complete!' : partDone ? `${partLabel(part)} complete!` : rankUp ? 'New rank!' : 'Episode complete'}</p>
         {replay ? (
           <Papi pose="proud" size={200} motion="pop" animated />
         ) : partDone ? (
           <Papi pose="graduation" size={180} motion="jump" />
+        ) : rankUp ? (
+          <Papi pose="level-up" size={280} motion="pop" animated />
         ) : (
-          <Papi pose="level-up" size={300} motion="pop" animated />
+          <Papi pose="proud" size={150} motion="pop" animated />
         )}
-        <h1 className="levelup-title">
-          {replay ? 'Nicely revised' : `Level ${completedCount + 1}`}
-          <span>{replay ? episode.title : episode.reward.title}</span>
+        <h1 className={`levelup-title ${big ? '' : 'levelup-title--small'}`}>
+          {replay ? 'Nicely revised' : rankUp ? `You are now` : 'Nice one!'}
+          <span>{replay ? episode.title : rankUp ? levelFor(completedCount).title : episode.reward.title}</span>
         </h1>
         <p className="levelup-line">
           {replay ? 'Going over it again is how it sticks.' : `${name ? `${name}, ` : ''}${name ? episode.reward.line.charAt(0).toLowerCase() + episode.reward.line.slice(1) : episode.reward.line}`}
@@ -126,7 +138,7 @@ export function LevelUp({ part, episode, xpGained, replay, progress, next, onRat
 
         {partDone && (
           <div className="cert">
-            <small>Part {part.number} of {parts.length} done · where you are now</small>
+            <small>{part.optional ? 'Deep dive done' : `${partLabel(part)} of ${mainParts.length} done`} · where you are now</small>
             <strong>{part.outcome.stage}</strong>
             <span>{name ? `${name}, you` : 'You'} can now:</span>
             <ul className="cando-list">
@@ -179,10 +191,42 @@ export function LevelUp({ part, episode, xpGained, replay, progress, next, onRat
           </div>
         )}
 
+        {askName && (
+          <form
+            className="levelup-name"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (nameDraft.trim()) onName(nameDraft)
+            }}
+          >
+            {progress.name ? (
+              <p>Nice to meet you, {progress.name}! 💜</p>
+            ) : (
+              <>
+                <label htmlFor="papi-name">What should Papi call you?</label>
+                <div className="levelup-name-row">
+                  <input
+                    id="papi-name"
+                    className="name-input"
+                    value={nameDraft}
+                    onChange={(e) => setNameDraft(e.target.value.slice(0, 24))}
+                    placeholder="Your first name (optional)"
+                    autoComplete="given-name"
+                    enterKeyHint="done"
+                  />
+                  <button className="btn btn--gold" type="submit" disabled={!nameDraft.trim()}>
+                    Save
+                  </button>
+                </div>
+              </>
+            )}
+          </form>
+        )}
+
         {askSignup && (
           <div className="levelup-signup">
             <NotifyForm
-              source="signup_episode_1"
+              source="signup_episode_4"
               title="Sign up free to get new episodes first"
               button="Sign up"
               note="Optional. Just your email, no password, no spam."
@@ -192,7 +236,21 @@ export function LevelUp({ part, episode, xpGained, replay, progress, next, onRat
         )}
 
         <div className="levelup-actions">
-          {onNext && next ? (
+          {lab ? (
+            <>
+              <button className="btn btn--gold btn--xl levelup-lab" onClick={() => onLab(lab.id)}>
+                🛠️ Try it for real · ~{lab.minutes ?? 4} min
+              </button>
+              <p className="levelup-next">
+                Lab: <strong>{lab.title}</strong>. {lab.tagline}
+              </p>
+              {onNext && next && (
+                <button className="btn-link" onClick={onNext}>
+                  Skip for now: next episode →
+                </button>
+              )}
+            </>
+          ) : onNext && next ? (
             <>
               <button className="btn btn--primary btn--xl" onClick={onNext}>
                 Next episode →

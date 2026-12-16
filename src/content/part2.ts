@@ -3,6 +3,7 @@ import type { Part } from './types'
 export const part2: Part = {
   id: 'part-2',
   number: 2,
+  optional: true,
   title: 'Inside the AI brain',
   emoji: '🧠',
   blurb: 'What is inside an AI, and how it gets better by making mistakes.',

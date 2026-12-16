@@ -193,7 +193,7 @@ export const part5: Part = {
         { type: 'talk', pose: 'investigating', text: 'RAG has to find the right paragraph among millions.', sub: 'In less than a second. How?' },
         {
           type: 'choice',
-          prompt: 'Remember the map of meaning from Episode 12? What was on it?',
+          prompt: 'Remember the map of meaning, from the episode on how AI knows what words mean? What was on it?',
           visual: '📍',
           options: [
             { label: 'Words, with similar meanings close together', emoji: '📍', correct: true, feedback: 'Exactly. That map is about to be very useful.' },
