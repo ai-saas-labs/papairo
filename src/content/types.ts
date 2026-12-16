@@ -96,6 +96,31 @@ export type Card =
       prompt: string
       turns: { label: string; user: string; context?: string; ai: string; note: string; good?: boolean }[]
     }
+  | {
+      /** A real tiny language model, trained in the browser. The learner builds a sentence from its live guesses. */
+      type: 'liveWriter'
+      prompt: string
+      /** First words to pick from. The learner can also type any word. */
+      starters: string[]
+      /** Words to add before the card counts as done. */
+      goal: number
+      done: string
+    }
+  | {
+      /** Draw examples of two shapes; a real model learns them and guesses new drawings. */
+      type: 'doodle'
+      prompt: string
+      classes: [{ label: string; emoji: string }, { label: string; emoji: string }]
+      /** Drawings to teach per shape. */
+      perClass: number
+      done: string
+    }
+  | {
+      /** A real model learns to sort fruit, round by round; then an exam with new fruit, then bad data to break it. */
+      type: 'liveTrain'
+      prompt: string
+      done: string
+    }
   | { type: 'recap'; title: string; points: string[] }
 
 export type Episode = {
