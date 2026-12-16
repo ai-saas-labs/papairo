@@ -13,7 +13,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const SITE = 'https://papairo.com'
-const SITE_UPDATED = '2026-12-07'
+const SITE_UPDATED = '2026-12-16'
 const MAX_DESCRIPTION = 155 // Bing flags descriptions over ~160 characters
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = join(root, 'public')
@@ -29,8 +29,8 @@ const episodes = parts.flatMap((p) => p.episodes)
 const terms = parts.flatMap((p) =>
   p.episodes.flatMap((e) =>
     e.cards
-      .filter((c) => c.type === 'insight' && !/nutshell/i.test(c.title))
-      .map((c) => ({ term: c.title, text: c.text, episode: e, part: p })),
+      .filter((c) => c.type === 'insight' && c.term)
+      .map((c) => ({ term: c.term, text: c.text, episode: e, part: p })),
   ),
 )
 const liveLabs = LABS.filter((l) => !l.soon)
