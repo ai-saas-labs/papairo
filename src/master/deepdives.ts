@@ -1,6 +1,8 @@
 import type { Episode } from '../content/types'
 import { tuningMore } from './deep/track1b'
 import { engine } from './deep/track2'
+import { engineMore } from './deep/track2b'
+import { prompting } from './deep/track3'
 
 /**
  * Master · Deep dives: 70 next-level episodes that Learn skips, numbered 31 to 100
@@ -446,7 +448,7 @@ export const TRACKS: Track[] = [
     emoji: '⚙️',
     blurb: 'What really happens between your question and the answer, one level deeper than Learn.',
     after: 'part-2',
-    episodes: engine,
+    episodes: [...engine, ...engineMore],
     topics: [
       { title: 'Activation functions', emoji: '📈' },
       { title: 'Loss functions', emoji: '🎯' },
@@ -467,7 +469,7 @@ export const TRACKS: Track[] = [
     emoji: '✍️',
     blurb: 'Techniques that power users and AI engineers use every day.',
     after: 'part-4',
-    episodes: [],
+    episodes: prompting,
     topics: [
       { title: 'System prompts', emoji: '🧭' },
       { title: 'Few-shot examples that work', emoji: '🧩' },
