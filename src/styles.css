@@ -1507,3 +1507,42 @@ body:has(.master)::before, body:has(.master)::after { display: none; }
 .levelup-name label, .levelup-name p { font-weight: 900; color: var(--ink-2); font-size: 15px; margin: 0; }
 .levelup-name-row { display: flex; gap: 8px; width: 100%; }
 .levelup-name-row .name-input { flex: 1; min-width: 0; font-size: 17px; padding: 10px 14px; }
+
+/* ---- Live cards: real tiny models in episodes 1 to 3 ---- */
+.brain-chip { align-self: center; margin: -6px 0 12px; padding: 6px 12px; border-radius: 99px; background: var(--lavender); color: var(--indigo); font-weight: 800; font-size: 13px; }
+.brain-chip span { margin-left: 6px; text-decoration: underline; opacity: 0.8; }
+.brain-peek { display: flex; flex-direction: column; gap: 2px; max-height: 120px; overflow: auto; background: var(--white); border-radius: 14px; padding: 10px 12px; margin-bottom: 12px; font-size: 13px; font-weight: 700; color: var(--ink-2); box-shadow: 0 0 0 2px var(--lavender); }
+.live-text { min-height: 80px; }
+.live-placeholder { color: var(--ink-3); font-weight: 500; }
+.live-context { text-align: center; color: var(--ink-2); font-weight: 700; font-size: 14px; margin: 0 0 10px; }
+.live-context strong { color: var(--indigo); }
+.live-tools { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin-top: 14px; }
+.live-type input { width: 150px; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--lavender-2); font: inherit; font-weight: 800; font-size: 15px; outline: none; background: var(--white); }
+.live-type input:focus { border-color: var(--indigo-soft); }
+
+.doodle-wrap { position: relative; }
+.doodle-pad { display: block; width: 100%; aspect-ratio: 300 / 220; background: var(--white); border-radius: 22px; box-shadow: 0 0 0 2px var(--lavender-2), var(--shadow); touch-action: none; cursor: crosshair; background-image: radial-gradient(var(--lavender-2) 1px, transparent 1px); background-size: 18px 18px; }
+.doodle-guess { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: rgba(251, 250, 255, 0.92); border-radius: 22px; animation: rise 0.3s both; }
+.doodle-guess-emoji { font-size: 44px; }
+.doodle-guess strong { font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+.doodle-guess small { color: var(--ink-3); font-weight: 800; }
+.doodle-guess-row { display: flex; gap: 10px; margin-top: 8px; }
+.doodle-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; gap: 10px; }
+.doodle-memory { margin-top: 14px; background: var(--white); border-radius: 18px; padding: 10px 12px; box-shadow: 0 0 0 2px var(--lavender); }
+.doodle-memory-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 0; font-weight: 800; font-size: 14px; }
+.doodle-memory-row div { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.doodle-thumb { width: 36px; height: 36px; border-radius: 8px; background: var(--paper); box-shadow: 0 0 0 1.5px var(--lavender-2); image-rendering: pixelated; }
+.doodle-thumb--empty { display: inline-block; background: transparent; box-shadow: 0 0 0 1.5px dashed var(--lavender-2); border: 1.5px dashed var(--lavender-2); box-sizing: border-box; }
+.doodle-memory .hint { margin-top: 6px; font-size: 12px; }
+
+.fruit-plot { width: 100%; height: auto; display: block; margin-bottom: 12px; }
+.fruit-bg { fill: var(--white); stroke: var(--lavender-2); stroke-width: 2; }
+.fruit-side { transition: all 0.6s; }
+.fruit-side--lemon { fill: rgba(255, 200, 61, 0.18); }
+.fruit-side--apple { fill: rgba(255, 127, 110, 0.14); }
+.fruit-line { stroke: var(--indigo); stroke-width: 3; stroke-dasharray: 7 5; transition: all 0.6s; }
+.fruit-dot { animation: rise 0.3s both; }
+.fruit-ok { fill: #fff; stroke: var(--mint); stroke-width: 2.5; }
+.fruit-bad { fill: #fff; stroke: var(--coral); stroke-width: 3; }
+.fruit-axis { font-size: 11px; font-weight: 800; fill: var(--ink-3); }
+.live-tools--top { margin: 0 0 12px; }

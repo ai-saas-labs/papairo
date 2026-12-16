@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Card, Episode } from '../content/types'
 import * as C from '../cards/Cards'
+import * as L from '../cards/LiveCards'
 import type { Tone } from '../cards/Cards'
 import { track } from '../lib/track'
 import { partLabel, partOf } from '../content'
@@ -106,6 +107,9 @@ export function Lesson({ episode, replay, startAt, startXp, onExit, onFinish }: 
       case 'match': return <C.MatchCard card={card} {...props} />
       case 'chat': return <C.ChatCard card={card} {...props} />
       case 'recap': return <C.RecapCard card={card} {...props} />
+      case 'liveWriter': return <L.LiveWriterCard card={card} {...props} />
+      case 'doodle': return <L.DoodleCard card={card} {...props} />
+      case 'liveTrain': return <L.LiveTrainCard card={card} {...props} />
     }
   })()
 
