@@ -19,6 +19,7 @@ import { AgentLab } from './build/labs/AgentLab'
 import type { LabProps } from './build/labs/types'
 import { MasterHub } from './master/MasterHub'
 import { BossRound } from './master/BossRound'
+import { Passport } from './master/Passport'
 import { BOSSES, bossById } from './master/bosses'
 
 const LAB_VIEWS: Record<string, (p: LabProps) => React.ReactElement> = {
@@ -42,9 +43,10 @@ type View =
   | { name: 'labdone'; id: string; facts: string[]; xp: number }
   | { name: 'master' }
   | { name: 'boss'; id: string }
+  | { name: 'passport' }
 
 export default function App() {
-  const { progress, finishEpisode, finishLab, finishBoss, saveSpot, rate, like, wantBuild, onboard, reset } = useProgress()
+  const { progress, finishEpisode, finishLab, finishBoss, issuePassport, setName, saveSpot, rate, like, wantBuild, onboard, reset } = useProgress()
   const [view, setView] = useState<View>({ name: 'journey' })
 
   useEffect(() => {
@@ -143,9 +145,24 @@ export default function App() {
       <MasterHub
         progress={progress}
         onOpen={(id) => setView({ name: 'boss', id })}
+        onPassport={() => {
+          track('passport_open', { stamps: progress.completed.length })
+          setView({ name: 'passport' })
+        }}
         onLearn={() => setView({ name: 'journey' })}
         onBuild={() => setView({ name: 'build' })}
         onWant={(feature) => track('interest', { feature: `master_${feature}` })}
+      />
+    )
+
+  if (view.name === 'passport')
+    return (
+      <Passport
+        progress={progress}
+        onIssue={issuePassport}
+        onName={setName}
+        onExit={() => setView({ name: 'master' })}
+        onAction={(what, ok) => track('passport_action', { what, ok })}
       />
     )
 

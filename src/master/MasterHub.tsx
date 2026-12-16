@@ -6,10 +6,12 @@ import { NotifyForm } from '../components/NotifyForm'
 import { parts } from '../content'
 import { liveStreak, type Progress } from '../state/progress'
 import { BOSSES, BELTS, HEARTS, beltFor, type Boss } from './bosses'
+import { PassportCard } from './Passport'
 
 type Props = {
   progress: Progress
   onOpen: (bossId: string) => void
+  onPassport: () => void
   onLearn: () => void
   onBuild: () => void
   /** Someone tapped a Master feature that is not built yet and said they want it. */
@@ -17,7 +19,6 @@ type Props = {
 }
 
 const NEXT_UP = [
-  { id: 'certificate', emoji: '🎓', title: 'Certificate and AI passport', text: 'Your name, your skills and a link anyone can check. Add it to LinkedIn in one tap.' },
   { id: 'ask_papi', emoji: '🦉', title: 'Ask Papi', text: 'Stuck on an idea? Ask Papi anything about what you learned, in plain words.' },
 ]
 
@@ -31,7 +32,7 @@ export function Stars({ n, of = HEARTS }: { n: number; of?: number }) {
   )
 }
 
-export function MasterHub({ progress, onOpen, onLearn, onBuild, onWant }: Props) {
+export function MasterHub({ progress, onOpen, onPassport, onLearn, onBuild, onWant }: Props) {
   const [locked, setLocked] = useState<Boss | null>(null)
   const [soon, setSoon] = useState<(typeof NEXT_UP)[number] | null>(null)
   const [wanted, setWanted] = useState<string[]>([])
@@ -64,7 +65,7 @@ export function MasterHub({ progress, onOpen, onLearn, onBuild, onWant }: Props)
         <div className="hero-text">
           <p className="hero-hi">Master</p>
           <p className="hero-level">
-            Real situations, real choices. Prove what you learned. Belt: <strong>{belt.name}</strong>
+            Prove what you know, collect stamps, earn your certificate. Belt: <strong>{belt.name}</strong>
           </p>
           <div className="belt-track" role="progressbar" aria-valuemin={0} aria-valuemax={BOSSES.length} aria-valuenow={cleared} aria-label="Boss rounds cleared">
             {BOSSES.map((b, i) => (
@@ -80,6 +81,8 @@ export function MasterHub({ progress, onOpen, onLearn, onBuild, onWant }: Props)
           <Papi pose="graduation" size={92} />
         </div>
       </section>
+
+      <PassportCard progress={progress} onOpen={onPassport} />
 
       <h2 className="master-h">Boss rounds</h2>
       <p className="master-sub">One per Learn part. {HEARTS} hearts, no second tries. Hearts left become stars.</p>

@@ -22,6 +22,8 @@ export type Progress = {
   likes: string[] | null
   /** Master boss rounds: best stars (1 to 3) per cleared boss, by boss id. */
   bossStars: Record<string, number>
+  /** AI Passport: number and issue day, set the first time it is opened. */
+  passport: { no: string; issued: string } | null
 }
 
 const KEY = 'papairo.progress.v1'
@@ -40,6 +42,7 @@ const fresh: Progress = {
   labsDone: [],
   likes: null,
   bossStars: {},
+  passport: null,
 }
 
 function load(): Progress {
@@ -128,13 +131,23 @@ export function useProgress() {
     })
   }, [])
 
+  const issuePassport = useCallback(() => {
+    setProgress((p) => {
+      if (p.passport) return p
+      const no = 'PA' + Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(36).padStart(2, '0')).join('').toUpperCase().slice(0, 7)
+      return { ...p, passport: { no, issued: day() } }
+    })
+  }, [])
+
+  const setName = useCallback((name: string) => setProgress((p) => ({ ...p, name: name.trim() })), [])
+
   const onboard = useCallback((name: string) => {
     setProgress((p) => ({ ...p, name: name.trim(), onboarded: true }))
   }, [])
 
   const reset = useCallback(() => setProgress(fresh), [])
 
-  return { progress, finishEpisode, finishLab, finishBoss, saveSpot, rate, like, wantBuild, onboard, reset }
+  return { progress, finishEpisode, finishLab, finishBoss, issuePassport, setName, saveSpot, rate, like, wantBuild, onboard, reset }
 }
 
 const RANKS: [number, string][] = [
