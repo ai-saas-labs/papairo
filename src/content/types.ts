@@ -23,7 +23,15 @@ export type Card =
       options: { label: string; emoji?: string; correct?: boolean; feedback: string }[]
     }
   | { type: 'reveal'; title: string; items: { emoji: string; text: string }[]; outro?: string }
-  | { type: 'insight'; tag: string; title: string; text: string; emoji: string }
+  | {
+      type: 'insight'
+      tag: string
+      title: string
+      text: string
+      emoji: string
+      /** The expert word this card explains, if any. It names the entry in the AI glossary page. */
+      term?: string
+    }
   | {
       type: 'multi'
       prompt: string
