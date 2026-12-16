@@ -7,6 +7,7 @@ import { promptingMore } from './deep/track3b'
 import { ragPro } from './deep/track4'
 import { agentsPro } from './deep/track5'
 import { media } from './deep/track6'
+import { world } from './deep/track7'
 
 /**
  * Master · Deep dives: 70 next-level episodes that Learn skips, numbered 31 to 100
@@ -557,7 +558,7 @@ export const TRACKS: Track[] = [
     emoji: '🌍',
     blurb: 'Safety, fairness, law, money and jobs: what every AI user should know.',
     after: 'part-6',
-    episodes: [],
+    episodes: world,
     topics: [
       { title: 'Bias and fairness', emoji: '⚖️' },
       { title: 'Privacy and your data', emoji: '🔒' },

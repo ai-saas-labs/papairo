@@ -23,7 +23,7 @@ export function DeepSection({ progress, onTrack, onPlay }: { progress: Progress;
         <i style={{ width: `${Math.max(2, (done / DEEP_TOTAL) * 100)}%` }} />
       </div>
       <p className="deep-meter-text">
-        {done} of {DEEP_TOTAL} done · {deepEpisodes.length} open now · a new one every week
+        {done} of {DEEP_TOTAL} done · {deepEpisodes.length === DEEP_TOTAL ? `all ${DEEP_TOTAL} open` : `${deepEpisodes.length} open now · a new one every week`}
       </p>
 
       {next && (
