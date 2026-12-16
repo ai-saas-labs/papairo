@@ -8,7 +8,7 @@ Bite-sized, tap-to-play lessons instead of long articles. Each episode is about 
 (Papi talking, quick questions, sorting games, a tiny training simulator) and ends with a Papi level-up.
 
 This version covers the full *Learn* journey: **30 episodes in 6 parts**, from "What is AI?" to AI agents,
-and **Build: hands-on labs**, one per part, where learners build the thing themselves. Labs 1 to 3 are live; labs 4 to 6 show as "coming soon" (with an "I want this" vote) until the live model is switched on. *Master* shows as a "soon" tab.
+and **Build: hands-on labs**, one per part, where learners build the thing themselves. Labs 1 to 4 are live; labs 5 and 6 show as "coming soon" (with an "I want this" vote) until the live model is switched on. *Master* shows as a "soon" tab.
 
 ## Run it
 
@@ -41,7 +41,7 @@ npm run build    # static site in dist/
 
 ## Build labs
 
-The open labs (1 to 3) run **one small step at a time**: Papi says one thing, a gold banner gives the one action, and
+The open labs (1 to 4) run **one small step at a time**: Papi says one thing, a gold banner gives the one action, and
 Continue only appears once the learner has done it. Each lab starts from an everyday story, lets the learner predict
 before every reveal, and names the concept ("You just met: Training data") only after they have done it by hand.
 Nothing is faked: the models are tiny but real, and every number on screen comes from them.
@@ -51,17 +51,17 @@ Nothing is faked: the models are tiny but real, and every number on screen comes
 | 1. Teach a machine | Labels 8 messages as spam or friend and watches Papi's notebook fill with word tallies, tests it on new and self-typed messages, catches it calling "Are you free for lunch?" spam, and fixes it with 4 more examples instead of a rule. | In the browser: a word-counting classifier (`src/build/spam.ts`). |
 | 2. Tune the knobs | Finds pizza prices from 4 receipts by dragging two knobs (plain price, extra per topping), then watches Papi learn them alone, one receipt at a time (guess, check, nudge), tries three nudge sizes, and prices a pizza no receipt showed. | In the browser: per-receipt gradient descent in `labs/KnobsLab.tsx`. |
 | 3. Tokens and temperature | Chops their own name with SmolLM2's real tokenizer, hunts for a word that breaks into 4+ tokens, flips tokens to IDs, then picks next tokens from SmolLM2-135M's real chances and writes the same story cold and hot. | Real open model, downloaded once (~120 MB) and run in the browser with Transformers.js. The token chapter needs only ~2 MB, and the lab can be finished there. |
-| 4. Prompt gym | Runs a failing prompt against 3 test inputs, edits it until a code grader passes every test. Three challenges. | Live Claude model (Haiku) through `api/llm.ts`. |
+| 4. Prompt gym | Guesses whether Papi's vague prompt will work, runs it against 3 reviews and watches a code grader fail it, then fixes it with tap-to-add building blocks (or their own words) until every test passes. Two more jobs teach a few-shot example (booking form JSON) and a role (explain to a 7-year-old). Names: test cases, prompt engineering, few-shot example, system prompt. | Live Claude model (Haiku) through `api/llm.ts`. |
 | 5. Chat with your notes | Chunks a document, embeds each chunk with all-MiniLM-L6-v2, searches by meaning on a 2D map, then compares answers with and without RAG. | Embeddings in the browser (~23 MB download); the answer step uses the live model. |
 | 6. Build Papi a helper | Packs tools (calculator, calendar, notes), gives Papi a job, approves or denies each tool call in the think → act → observe loop, then faces a prompt injection hidden in the notes. | Live Claude model decides; the tools run as code in the browser. |
 
-Code lives in `src/build/`: `BuildHub.tsx` (the Build tab), `LabShell.tsx` (the step-by-step frame for labs 1 to 3),
-`LabFrame.tsx` (the older frame for labs 4 to 6, and the finish screen),
+Code lives in `src/build/`: `BuildHub.tsx` (the Build tab), `LabShell.tsx` (the step-by-step frame for labs 1 to 4),
+`LabFrame.tsx` (the older frame for labs 5 and 6, and the finish screen),
 `labs/*.tsx` (one file per lab), `local.ts` (in-browser models), `live.ts` + `LiveGate.tsx` (live model client).
 
 ### Switching on the live model (labs 4, 5 and 6)
 
-These labs are built but hidden behind "coming soon": remove `soon: true` from them in `src/build/labs.ts` to open them.
+Lab 4 is open. Labs 5 and 6 are built but hidden behind "coming soon": remove `soon: true` from them in `src/build/labs.ts` to open them.
 
 `api/llm.ts` is a Vercel Function that relays to Claude with limits (size caps, max tokens, a per-instance rate limit).
 The browser builds every prompt and runs every tool, so learners see exactly what is sent.
