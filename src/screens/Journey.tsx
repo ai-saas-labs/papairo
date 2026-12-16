@@ -12,6 +12,7 @@ type Props = {
   onOpen: (episodeId: string) => void
   onWantBuild: (feature: 'build' | 'master') => void
   onBuild: () => void
+  onMaster: () => void
   onSeeSkills: () => void
   onReset: () => void
 }
@@ -33,7 +34,7 @@ const SOON = {
   },
 }
 
-export function Journey({ progress, onOpen, onWantBuild, onBuild, onSeeSkills, onReset }: Props) {
+export function Journey({ progress, onOpen, onWantBuild, onBuild, onMaster, onSeeSkills, onReset }: Props) {
   const [nudge, setNudge] = useState<string | null>(null)
   const [peek, setPeek] = useState<Episode | null>(null)
   const [soon, setSoon] = useState<'build' | 'master' | null>(null)
@@ -148,7 +149,7 @@ export function Journey({ progress, onOpen, onWantBuild, onBuild, onSeeSkills, o
       <nav className="modes" aria-label="Papairo modes">
         <button className="mode mode--on" aria-current="page">📖 Learn</button>
         <button className="mode" onClick={onBuild}>🛠️ Build <span className="mode-new">new</span></button>
-        <button className="mode" onClick={() => setSoon('master')}>🏆 Master <span>soon</span></button>
+        <button className="mode" onClick={onMaster}>🏆 Master <span className="mode-new">new</span></button>
       </nav>
 
       <div className="journey-main">

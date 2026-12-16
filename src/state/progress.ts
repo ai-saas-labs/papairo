@@ -20,6 +20,8 @@ export type Progress = {
   labsDone: string[]
   /** Answer to "What are you liking so far?", asked once. Null until answered. */
   likes: string[] | null
+  /** Master boss rounds: best stars (1 to 3) per cleared boss, by boss id. */
+  bossStars: Record<string, number>
 }
 
 const KEY = 'papairo.progress.v1'
@@ -37,6 +39,7 @@ const fresh: Progress = {
   buildInterest: false,
   labsDone: [],
   likes: null,
+  bossStars: {},
 }
 
 function load(): Progress {
@@ -113,13 +116,25 @@ export function useProgress() {
     )
   }, [])
 
+  /** A cleared boss round: keep the best stars, and pay XP only for stars not earned before. */
+  const finishBoss = useCallback((id: string, stars: number, xpPerStar: number) => {
+    setProgress((p) => {
+      const best = p.bossStars[id] ?? 0
+      return bumpStreak({
+        ...p,
+        xp: p.xp + Math.max(0, stars - best) * xpPerStar,
+        bossStars: { ...p.bossStars, [id]: Math.max(best, stars) },
+      })
+    })
+  }, [])
+
   const onboard = useCallback((name: string) => {
     setProgress((p) => ({ ...p, name: name.trim(), onboarded: true }))
   }, [])
 
   const reset = useCallback(() => setProgress(fresh), [])
 
-  return { progress, finishEpisode, finishLab, saveSpot, rate, like, wantBuild, onboard, reset }
+  return { progress, finishEpisode, finishLab, finishBoss, saveSpot, rate, like, wantBuild, onboard, reset }
 }
 
 const RANKS: [number, string][] = [

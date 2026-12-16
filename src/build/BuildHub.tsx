@@ -16,7 +16,6 @@ type Props = {
 }
 
 export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props) {
-  const [master, setMaster] = useState(false)
   const [soon, setSoon] = useState<LabMeta | null>(null)
   const [wanted, setWanted] = useState<string[]>([])
   const done = progress.labsDone.filter((id) => OPEN_LABS.some((l) => l.id === id)).length
@@ -33,7 +32,7 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props)
       <nav className="modes" aria-label="Papairo modes">
         <button className="mode" onClick={onLearn}>📖 Learn</button>
         <button className="mode mode--on" aria-current="page">🛠️ Build</button>
-        <button className="mode" onClick={() => (setMaster(true), onMaster())}>🏆 Master <span>soon</span></button>
+        <button className="mode" onClick={onMaster}>🏆 Master <span className="mode-new">new</span></button>
       </nav>
 
       <section className="hero hero--build">
@@ -115,18 +114,6 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props)
               </button>
             )}
             <button className="btn-link" onClick={() => setSoon(null)}>
-              Back to building
-            </button>
-          </div>
-        </Sheet>
-      )}
-      {master && (
-        <Sheet onClose={() => setMaster(false)} label="Master is on the way">
-          <div className="peek">
-            <Papi pose="graduation" size={130} motion="pop" />
-            <h2>Master is on the way</h2>
-            <p>Challenges, deeper dives and certificates you can share, for when the basics feel easy.</p>
-            <button className="btn-link" onClick={() => setMaster(false)}>
               Back to building
             </button>
           </div>

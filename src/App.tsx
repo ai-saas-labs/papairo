@@ -17,6 +17,9 @@ import { PromptGym } from './build/labs/PromptGym'
 import { NotesLab } from './build/labs/NotesLab'
 import { AgentLab } from './build/labs/AgentLab'
 import type { LabProps } from './build/labs/types'
+import { MasterHub } from './master/MasterHub'
+import { BossRound } from './master/BossRound'
+import { BOSSES, bossById } from './master/bosses'
 
 const LAB_VIEWS: Record<string, (p: LabProps) => React.ReactElement> = {
   teach: TeachLab,
@@ -27,6 +30,8 @@ const LAB_VIEWS: Record<string, (p: LabProps) => React.ReactElement> = {
   agent: AgentLab,
 }
 const LAB_XP = 50
+/** XP per boss-round star. Only stars beyond your best pay out. */
+const STAR_XP = 20
 
 type View =
   | { name: 'journey' }
@@ -35,9 +40,11 @@ type View =
   | { name: 'build' }
   | { name: 'lab'; id: string; started: boolean }
   | { name: 'labdone'; id: string; facts: string[]; xp: number }
+  | { name: 'master' }
+  | { name: 'boss'; id: string }
 
 export default function App() {
-  const { progress, finishEpisode, finishLab, saveSpot, rate, like, wantBuild, onboard, reset } = useProgress()
+  const { progress, finishEpisode, finishLab, finishBoss, saveSpot, rate, like, wantBuild, onboard, reset } = useProgress()
   const [view, setView] = useState<View>({ name: 'journey' })
 
   useEffect(() => {
@@ -95,6 +102,7 @@ export default function App() {
     const ep = episodeById(view.id)!
     const part = partOf(ep.id)
     const next = nextUp(progress)
+    const boss = BOSSES.find((b) => b.partId === part.id)
     return (
       <LevelUp
         part={part}
@@ -118,6 +126,46 @@ export default function App() {
         }}
         onNext={next ? () => open(next.id) : null}
         onHome={() => setView({ name: 'journey' })}
+        onBoss={
+          boss
+            ? () => {
+                track('boss_offer_tap', { boss: boss.id, from: 'part_complete' })
+                setView({ name: 'boss', id: boss.id })
+              }
+            : null
+        }
+      />
+    )
+  }
+
+  if (view.name === 'master')
+    return (
+      <MasterHub
+        progress={progress}
+        onOpen={(id) => setView({ name: 'boss', id })}
+        onLearn={() => setView({ name: 'journey' })}
+        onBuild={() => setView({ name: 'build' })}
+        onWant={(feature) => track('interest', { feature: `master_${feature}` })}
+      />
+    )
+
+  if (view.name === 'boss') {
+    const boss = bossById(view.id)!
+    return (
+      <BossRound
+        key={boss.id}
+        boss={boss}
+        best={progress.bossStars[boss.id] ?? 0}
+        xpPerStar={STAR_XP}
+        onStart={() => track('boss_start', { boss: boss.id, replay: !!progress.bossStars[boss.id] })}
+        onEnd={(stars, missed) => {
+          if (stars > 0) finishBoss(boss.id, stars, STAR_XP)
+          track('boss_end', { boss: boss.id, cleared: stars > 0, stars, missed: missed.map((i) => i + 1).join(',') })
+        }}
+        onExit={(at, round) => {
+          if (at !== 'result') track('boss_exit', { boss: boss.id, at, round: round + 1 })
+          setView({ name: 'master' })
+        }}
       />
     )
   }
@@ -131,7 +179,10 @@ export default function App() {
           setView({ name: 'lab', id, started: false })
         }}
         onLearn={() => setView({ name: 'journey' })}
-        onMaster={() => track('interest', { feature: 'master' })}
+        onMaster={() => {
+          track('master_open', { from: 'build' })
+          setView({ name: 'master' })
+        }}
         onWant={(labId) => track('interest', { feature: `lab_${labId}` })}
       />
     )
@@ -184,6 +235,10 @@ export default function App() {
         track('interest', { feature: what })
       }}
       onBuild={() => setView({ name: 'build' })}
+      onMaster={() => {
+        track('master_open', { from: 'learn' })
+        setView({ name: 'master' })
+      }}
       onSeeSkills={() => track('skills_open', { skills: progress.completed.length })}
       onReset={() => {
         reset()
