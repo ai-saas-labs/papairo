@@ -24,6 +24,8 @@ export type Progress = {
   bossStars: Record<string, number>
   /** AI Passport: number and issue day, set the first time it is opened. */
   passport: { no: string; issued: string } | null
+  /** Master deep-dive episodes finished, by episode id. Kept apart from Learn's list. */
+  deepDone: string[]
 }
 
 const KEY = 'papairo.progress.v1'
@@ -43,6 +45,7 @@ const fresh: Progress = {
   likes: null,
   bossStars: {},
   passport: null,
+  deepDone: [],
 }
 
 function load(): Progress {
@@ -131,6 +134,16 @@ export function useProgress() {
     })
   }, [])
 
+  const finishDeep = useCallback((id: string, xpEarned: number) => {
+    setProgress((p) =>
+      bumpStreak({
+        ...p,
+        xp: p.xp + (p.deepDone.includes(id) ? 0 : xpEarned),
+        deepDone: p.deepDone.includes(id) ? p.deepDone : [...p.deepDone, id],
+      }),
+    )
+  }, [])
+
   const issuePassport = useCallback(() => {
     setProgress((p) => {
       if (p.passport) return p
@@ -147,7 +160,7 @@ export function useProgress() {
 
   const reset = useCallback(() => setProgress(fresh), [])
 
-  return { progress, finishEpisode, finishLab, finishBoss, issuePassport, setName, saveSpot, rate, like, wantBuild, onboard, reset }
+  return { progress, finishEpisode, finishLab, finishBoss, finishDeep, issuePassport, setName, saveSpot, rate, like, wantBuild, onboard, reset }
 }
 
 const RANKS: [number, string][] = [

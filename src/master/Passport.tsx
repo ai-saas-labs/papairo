@@ -5,6 +5,7 @@ import { parts, allEpisodes } from '../content'
 import { OPEN_LABS } from '../build/labs'
 import { levelFor, type Progress } from '../state/progress'
 import { BOSSES, HEARTS, beltFor } from './bosses'
+import { deepEpisodes } from './deepdives'
 
 type Props = {
   progress: Progress
@@ -269,12 +270,12 @@ export function Passport({ progress, onIssue, onName, onExit, onAction }: Props)
       </div>
 
       <section className="pp-skills">
-        <h2 className="master-h">Verified skills · {skills.length}</h2>
-        {skills.length === 0 ? (
+        <h2 className="master-h">Verified skills · {skills.length + progress.deepDone.length}</h2>
+        {skills.length + progress.deepDone.length === 0 ? (
           <p className="master-sub">Finish your first episode and its skill is written into your passport.</p>
         ) : (
           <ul className="pp-skill-list">
-            {skills.map((e) => (
+            {[...skills, ...deepEpisodes.filter((e) => progress.deepDone.includes(e.id))].map((e) => (
               <li key={e.id}>
                 <span>{e.emoji}</span>
                 {e.canDo}

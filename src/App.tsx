@@ -20,6 +20,8 @@ import type { LabProps } from './build/labs/types'
 import { MasterHub } from './master/MasterHub'
 import { BossRound } from './master/BossRound'
 import { Passport } from './master/Passport'
+import { DeepDone, TrackView, nextDeep } from './master/DeepDives'
+import { deepById, deepEpisodes, trackById, trackOf } from './master/deepdives'
 import { BOSSES, bossById } from './master/bosses'
 
 const LAB_VIEWS: Record<string, (p: LabProps) => React.ReactElement> = {
@@ -44,9 +46,12 @@ type View =
   | { name: 'master' }
   | { name: 'boss'; id: string }
   | { name: 'passport' }
+  | { name: 'track'; id: string }
+  | { name: 'deep'; id: string }
+  | { name: 'deepdone'; id: string; xp: number }
 
 export default function App() {
-  const { progress, finishEpisode, finishLab, finishBoss, issuePassport, setName, saveSpot, rate, like, wantBuild, onboard, reset } = useProgress()
+  const { progress, finishEpisode, finishLab, finishBoss, finishDeep, issuePassport, setName, saveSpot, rate, like, wantBuild, onboard, reset } = useProgress()
   const [view, setView] = useState<View>({ name: 'journey' })
 
   useEffect(() => {
@@ -69,6 +74,11 @@ export default function App() {
         }}
       />
     )
+
+  const openDeep = (id: string) => {
+    track('deep_start', { episode: id, replay: progress.deepDone.includes(id) })
+    setView({ name: 'deep', id })
+  }
 
   const open = (id: string) => {
     track('episode_start', { episode: id, replay: progress.completed.includes(id) })
@@ -145,6 +155,11 @@ export default function App() {
       <MasterHub
         progress={progress}
         onOpen={(id) => setView({ name: 'boss', id })}
+        onTrack={(id) => {
+          track('deep_track_open', { track: id })
+          setView({ name: 'track', id })
+        }}
+        onDeep={openDeep}
         onPassport={() => {
           track('passport_open', { stamps: progress.completed.length })
           setView({ name: 'passport' })
@@ -154,6 +169,38 @@ export default function App() {
         onWant={(feature) => track('interest', { feature: `master_${feature}` })}
       />
     )
+
+  if (view.name === 'track')
+    return <TrackView track={trackById(view.id)!} progress={progress} onPlay={openDeep} onExit={() => setView({ name: 'master' })} />
+
+  if (view.name === 'deep') {
+    const ep = deepById(view.id)!
+    const replay = progress.deepDone.includes(ep.id)
+    return (
+      <Lesson
+        key={ep.id}
+        episode={ep}
+        replay={replay}
+        startAt={0}
+        startXp={0}
+        onExit={(idx) => {
+          track('deep_exit', { episode: ep.id, card: idx + 1, of: ep.cards.length })
+          setView({ name: 'track', id: trackOf(ep.id).id })
+        }}
+        onFinish={(xp) => {
+          finishDeep(ep.id, replay ? 0 : xp)
+          track('deep_complete', { episode: ep.id, xp, replay })
+          setView({ name: 'deepdone', id: ep.id, xp: replay ? 0 : xp })
+        }}
+      />
+    )
+  }
+
+  if (view.name === 'deepdone') {
+    const ep = deepById(view.id)!
+    const after = deepEpisodes.slice(deepEpisodes.indexOf(ep) + 1).find((e) => !progress.deepDone.includes(e.id)) ?? nextDeep(progress)
+    return <DeepDone episode={ep} xp={view.xp} next={after} onNext={() => after && openDeep(after.id)} onBack={() => setView({ name: 'master' })} />
+  }
 
   if (view.name === 'passport')
     return (

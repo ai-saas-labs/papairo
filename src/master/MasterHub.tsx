@@ -7,11 +7,14 @@ import { parts } from '../content'
 import { liveStreak, type Progress } from '../state/progress'
 import { BOSSES, BELTS, HEARTS, beltFor, type Boss } from './bosses'
 import { PassportCard } from './Passport'
+import { DeepSection } from './DeepDives'
 
 type Props = {
   progress: Progress
   onOpen: (bossId: string) => void
   onPassport: () => void
+  onTrack: (trackId: string) => void
+  onDeep: (episodeId: string) => void
   onLearn: () => void
   onBuild: () => void
   /** Someone tapped a Master feature that is not built yet and said they want it. */
@@ -32,7 +35,7 @@ export function Stars({ n, of = HEARTS }: { n: number; of?: number }) {
   )
 }
 
-export function MasterHub({ progress, onOpen, onPassport, onLearn, onBuild, onWant }: Props) {
+export function MasterHub({ progress, onOpen, onPassport, onTrack, onDeep, onLearn, onBuild, onWant }: Props) {
   const [locked, setLocked] = useState<Boss | null>(null)
   const [soon, setSoon] = useState<(typeof NEXT_UP)[number] | null>(null)
   const [wanted, setWanted] = useState<string[]>([])
@@ -82,6 +85,9 @@ export function MasterHub({ progress, onOpen, onPassport, onLearn, onBuild, onWa
         </div>
       </section>
 
+      <DeepSection progress={progress} onTrack={onTrack} onPlay={onDeep} />
+
+      <h2 className="master-h">Your AI Passport</h2>
       <PassportCard progress={progress} onOpen={onPassport} />
 
       <h2 className="master-h">Boss rounds</h2>
