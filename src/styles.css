@@ -1546,3 +1546,19 @@ body:has(.master)::before, body:has(.master)::after { display: none; }
 .fruit-bad { fill: #fff; stroke: var(--coral); stroke-width: 3; }
 .fruit-axis { font-size: 11px; font-weight: 800; fill: var(--ink-3); }
 .live-tools--top { margin: 0 0 12px; }
+
+/* ---------- Lab 4: Prompt gym ---------- */
+.gym-intro { display: flex; flex-direction: column; gap: 10px; }
+.gym-review { background: var(--white); border-radius: 18px; padding: 10px 14px; box-shadow: 0 0 0 2px var(--lavender-2); display: flex; flex-direction: column; gap: 4px; animation: rise 0.4s both; }
+.gym-review span { font-size: 13px; letter-spacing: 1px; }
+.gym-review p { font-weight: 700; line-height: 1.4; color: var(--ink-2); }
+.gym-app { display: flex; align-items: center; gap: 12px; background: var(--butter); border-radius: 18px; padding: 12px 14px; box-shadow: 0 0 0 2px #f6dc8a; animation: rise 0.4s both; }
+.gym-app > span { font-size: 28px; }
+.gym-app p { font-weight: 700; line-height: 1.6; }
+.gym-app code, .gym-prompt code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; background: var(--white); border-radius: 8px; padding: 2px 6px; margin-right: 2px; }
+.gym-prompt { background: #1d1f4f; color: #e9e6ff; border-radius: 18px; padding: 12px 16px 14px; box-shadow: var(--shadow); }
+.gym-prompt small { display: block; font-weight: 900; font-size: 12px; text-transform: uppercase; letter-spacing: 0.6px; color: #b9b3ff; margin-bottom: 4px; }
+.gym-prompt p { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 16px; line-height: 1.45; white-space: pre-wrap; }
+.gym-blocks { display: flex; flex-direction: column; gap: 8px; }
+.gym-blocks small { text-align: center; font-weight: 800; font-size: 13px; color: var(--ink-3); }
+.gym-blocks .chip { text-align: left; }
