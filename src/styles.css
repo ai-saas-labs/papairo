@@ -2016,3 +2016,5 @@ body:has(.master)::before, body:has(.master)::after { display: none; }
 .pro-next-line { font-weight: 700; font-size: 15px; line-height: 1.4; color: #e2dcff; }
 .pro-next-go { align-self: flex-end; font-weight: 900; font-size: 15px; color: #1d1f4a; background: #f2cd6e; padding: 7px 14px; border-radius: 99px; margin-top: 6px; }
 .lab-done-back { margin-top: 10px !important; width: 100%; max-width: 440px; }
+.pair-hints { display: flex; flex-direction: column; gap: 4px; }
+.pair-hints small { font-weight: 900; font-size: 12.5px; color: var(--ink-2); }

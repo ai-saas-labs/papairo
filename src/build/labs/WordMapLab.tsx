@@ -368,18 +368,25 @@ export function WordMapLab({ lab, onExit, onFinish }: LabProps) {
               </div>
             </div>
           )}
-          <div className="chat-suggest lx-chat-suggest">
-            {[
-              ['king', 'queen'],
-              ['happy', 'joyful'],
-              ['pizza', 'galaxy'],
-              ['cold', 'ice'],
-            ].map(([a, b]) => (
-              <button key={a + b} className="chip-q" onClick={() => setPair([a, b])}>
-                {a} + {b}
-              </button>
-            ))}
-          </div>
+          {(
+            [
+              ['Try close', '🤝', [['king', 'queen'], ['happy', 'joyful'], ['cold', 'ice']]],
+              ['Try far apart (under 20%)', '🌌', [['teacup', 'tornado'], ['pencil', 'volcano'], ['button', 'jungle']]],
+            ] as [string, string, [string, string][]][]
+          ).map(([label, icon, pairs]) => (
+            <div key={label} className="pair-hints">
+              <small>
+                {icon} {label}
+              </small>
+              <div className="chat-suggest lx-chat-suggest">
+                {pairs.map(([a, b]) => (
+                  <button key={a + b} className="chip-q" onClick={() => setPair([a, b])}>
+                    {a} + {b}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
         </>
       )}
 
@@ -479,13 +486,13 @@ export function WordMapLab({ lab, onExit, onFinish }: LabProps) {
               search()
             }}
           >
-            <input className="lab-input" value={query} onChange={(e) => setQuery(e.target.value.slice(0, 60))} placeholder="Something warm for a freezing day…" aria-label="Search" />
+            <input className="lab-input" value={query} onChange={(e) => setQuery(e.target.value.slice(0, 60))} placeholder="Breakfast on a lazy Sunday morning…" aria-label="Search" />
             <button className="btn btn--gold" disabled={!query.trim() || busy}>
               🔍
             </button>
           </form>
           <div className="chat-suggest lx-chat-suggest">
-            {['something warm for a freezing day', 'a sweet treat for a party', 'I want something healthy'].map((q) => (
+            {['breakfast on a lazy Sunday morning', 'a sweet treat for a party', 'a light and healthy lunch'].map((q) => (
               <button key={q} className="chip-q" onClick={() => setQuery(q)}>
                 {q}
               </button>
