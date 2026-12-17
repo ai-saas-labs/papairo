@@ -1,3 +1,4 @@
+import { SideNav } from '../components/SideNav'
 import { useEffect, useRef, useState } from 'react'
 import type { Episode, Part } from '../content/types'
 import { allEpisodes, isUnlocked, mainEpisodes, nextUp, partLabel, partOf, parts, placeInPart } from '../content'
@@ -222,6 +223,7 @@ export function Journey({ progress, onOpen, onOpenLab, onWantBuild, onBuild, onM
 
   return (
     <div className="screen journey">
+      <SideNav active="learn" progress={progress} onBuild={onBuild} onMaster={onMaster} />
       <header className="topbar">
         <Logo size={24} />
         <div className="stats">

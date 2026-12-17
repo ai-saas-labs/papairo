@@ -2066,3 +2066,116 @@ button.nw-choice:active { transform: scale(0.98); }
 .nw-word:not(:disabled):hover { background: rgba(124, 106, 255, 0.14); }
 .nw-word--alt { text-decoration: underline dotted rgba(124, 106, 255, 0.6); text-underline-offset: 4px; }
 .nw-word--on { background: var(--gold); }
+
+/* ============ Desktop shell: left sidebar (mock) ============
+   Below 1024px nothing here applies: phones and tablets keep the top bar and the Learn/Build/Master pills. */
+.sidenav { display: none; }
+
+@media (min-width: 1024px) {
+  :root { --side-w: 248px; --content-w: 1160px; }
+
+  .sidenav {
+    display: flex; flex-direction: column; gap: 18px; position: fixed; z-index: 20; left: 0; top: 0; bottom: 0; width: var(--side-w);
+    padding: 26px 16px 20px; background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(8px); box-shadow: 2px 0 0 var(--lavender);
+  }
+  .sidenav-logo { padding: 0 10px 6px; }
+  .sidenav-nav { display: flex; flex-direction: column; gap: 6px; }
+  .sidenav-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 16px; color: var(--ink-2); transition: background 0.15s; }
+  .sidenav-item:hover { background: var(--lavender); }
+  .sidenav-item:focus-visible { outline: 3px solid var(--indigo-soft); outline-offset: 1px; }
+  .sidenav-emoji { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 13px; background: var(--lavender); font-size: 20px; }
+  .sidenav-text { display: flex; flex-direction: column; min-width: 0; }
+  .sidenav-text strong { font-family: var(--font-display); font-weight: 600; font-size: 17px; color: var(--ink); display: flex; align-items: center; gap: 6px; }
+  .sidenav-text small { font-weight: 800; font-size: 12px; color: var(--ink-3); white-space: nowrap; }
+  .sidenav-new { font-family: var(--font-body); font-size: 9.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px; background: var(--mint); color: #fff; padding: 2px 6px; border-radius: 99px; }
+  .sidenav-item--on { background: var(--indigo); color: #fff; box-shadow: 0 4px 0 var(--indigo-deep); cursor: default; }
+  .sidenav-item--on:hover { background: var(--indigo); }
+  .sidenav-item--on .sidenav-emoji { background: rgba(255, 255, 255, 0.18); }
+  .sidenav-item--on .sidenav-text strong { color: #fff; }
+  .sidenav-item--on .sidenav-text small { color: rgba(255, 255, 255, 0.75); }
+
+  .sidenav-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+  .sidenav-stat { display: flex; flex-direction: column; align-items: center; gap: 0; padding: 12px 6px 10px; border-radius: 18px; background: var(--white); box-shadow: 0 0 0 2px var(--lavender); }
+  .sidenav-stat span { font-size: 20px; }
+  .sidenav-stat strong { font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.1; }
+  .sidenav-stat small { font-weight: 800; font-size: 11.5px; color: var(--ink-3); }
+  .sidenav-stat--off { filter: grayscale(1); opacity: 0.7; }
+
+  .sidenav-today { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 12px; border-radius: 18px; background: var(--butter); box-shadow: 0 0 0 2px #f6dc8a; }
+  .sidenav-today p { font-weight: 800; font-size: 13px; line-height: 1.35; color: #5f4300; }
+
+  /* Master: the same rail, in the obsidian room. */
+  .sidenav--dark { background: rgba(13, 11, 18, 0.92); box-shadow: 1px 0 0 var(--hair); }
+  .sidenav--dark .sidenav-item { color: var(--ivory-2); }
+  .sidenav--dark .sidenav-item:not(.sidenav-item--on):hover { background: rgba(255, 255, 255, 0.06); }
+  .sidenav--dark .sidenav-emoji { background: #1f1a26; box-shadow: inset 0 0 0 1px var(--hair); }
+  .sidenav--dark .sidenav-text strong { color: var(--ivory); }
+  .sidenav--dark .sidenav-text small { color: var(--ivory-3); }
+  .sidenav--dark .sidenav-new { background: rgba(242, 205, 110, 0.15); color: #f2cd6e; }
+  .sidenav--dark .sidenav-item--on { background: var(--foil); box-shadow: 0 6px 20px -8px rgba(242, 205, 110, 0.7); }
+  .sidenav--dark .sidenav-item--on .sidenav-text strong, .sidenav--dark .sidenav-item--on .sidenav-text small { color: #2b1d05; }
+  .sidenav--dark .sidenav-item--on .sidenav-emoji { background: rgba(255, 255, 255, 0.35); box-shadow: none; }
+  .sidenav--dark .sidenav-stat { background: var(--glass), var(--ob-2); box-shadow: inset 0 0 0 1px var(--hair); color: var(--ivory); }
+  .sidenav--dark .sidenav-stat small { color: var(--ivory-3); }
+  .sidenav--dark .sidenav-today { background: var(--ob-2); box-shadow: inset 0 0 0 1px var(--hair-2); }
+  .sidenav--dark .sidenav-today p { color: var(--ivory-2); }
+
+  /* The hubs sit beside the rail and use the full width; the old top bar and pills give way to it. */
+  .screen.journey {
+    max-width: var(--content-w); padding: 28px 44px 48px;
+    margin: 0 0 0 max(var(--side-w), calc(var(--side-w) + (100vw - var(--side-w) - var(--content-w)) / 2));
+    grid-template-columns: minmax(0, 1fr) 300px;
+  }
+  .screen.journey > .topbar, .screen.journey > .modes { display: none; }
+  .screen.journey > .hero, .journey-main, .screen.journey > .journey-side { margin-top: 0; }
+  .journey-main > .hero { margin-top: 0; }
+
+  /* Slim banner: one tight row, small Papi, thin progress line. */
+  .screen.journey .hero { padding: 16px 20px 16px 24px; border-radius: 22px; gap: 20px; }
+  .screen.journey .hero::after { width: 30px; height: 30px; border-bottom-left-radius: 10px; }
+  .screen.journey .hero-hi { font-size: 23px; }
+  .screen.journey .hero-level { font-size: 14.5px; }
+  .screen.journey .part-progress { height: 8px; margin: 10px 0 6px; max-width: 520px; }
+  .screen.journey .hero-sub { font-size: 13px; }
+  .screen.journey .hero > .papi { width: 72px !important; }
+  .screen.journey .hero-skills { margin-top: 8px; padding: 5px 11px; font-size: 13px; }
+  .screen.journey .belt-track { margin: 10px 0 6px; max-width: 520px; }
+  .screen.journey .belt-badge { width: 76px; height: 76px; }
+  .screen.journey .belt-badge .papi { width: 64px !important; }
+  .screen.journey .hero--master .hero-hi { font-size: 24px; }
+
+  /* Build: a denser grid of simple picture cards. */
+  .build-hub .lab-group { margin-top: 26px; }
+  .build-hub .lab-group-title { flex-direction: row; align-items: baseline; gap: 12px; }
+  .build-hub .lab-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 14px; }
+  .build-hub .lab-card { position: relative; flex-direction: column; align-items: stretch; gap: 12px; padding: 12px 12px 16px; border-radius: 22px; transition: transform 0.15s, box-shadow 0.15s; }
+  .build-hub .lab-card:hover { transform: translateY(-3px); }
+  .build-hub .lab-card-emoji { width: 100%; height: 112px; font-size: 52px; border-radius: 16px; background: linear-gradient(135deg, var(--lavender) 0%, #f6f3ff 100%); }
+  .build-hub .lab-card--pro .lab-card-emoji { background: linear-gradient(135deg, #fff1c2, #ffe08a); }
+  .build-hub .lab-card--done .lab-card-emoji { background: linear-gradient(135deg, #ffe58a, var(--gold)); }
+  .build-hub .lab-card-lock { right: 10px; bottom: 10px; }
+  .build-hub .lab-card-text { padding: 0 6px; gap: 4px; }
+  .build-hub .lab-card-text strong { font-size: 19px; }
+  .build-hub .lab-card-text em { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .build-hub .lab-card-learn { display: none; }
+  .build-hub .lab-card-tags { margin-top: 6px; }
+  .build-hub .lab-card .continue-go { position: absolute; right: 24px; top: 80px; width: 40px; height: 40px; font-size: 14px; }
+  .build-hub .lab-card-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Lab brief: the idea on the left, before / build / after on the right, so it all fits above the fold. */
+  .screen.lab.brief-screen { max-width: 1040px; }
+  .brief-screen .prelab { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; row-gap: 16px; align-content: start; padding-top: 18px; }
+  .brief-screen .prelab-hero { grid-column: 1 / -1; }
+  .brief-screen .prelab-hero h1 { font-size: 28px; }
+  .brief-screen .prelab-idea { grid-column: 1; grid-row: 2; align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding: 26px 28px; }
+  .brief-screen .prelab-idea p:last-child { font-size: 22px; font-family: var(--font-display); font-weight: 600; }
+  .brief-screen .prelab-flow { grid-column: 2; grid-row: 2; }
+  .brief-screen .prelab-runs { grid-column: 1 / -1; }
+}
+
+/* Smaller laptops: a narrower rail and right column so the middle keeps its room. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  :root { --side-w: 216px; }
+  .screen.journey { padding: 24px 28px 40px; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 28px; }
+  .sidenav-text small { white-space: normal; }
+}
