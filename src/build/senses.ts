@@ -65,6 +65,7 @@ const lib = () => import('@huggingface/transformers')
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 let visionP: Promise<any> | null = null
 export function loadVision(onProgress?: (p: Progress) => void) {
+  if (testVision()) return Promise.resolve(null)
   visionP ??= (async () => {
     const t = await lib()
     const files = new Map<string, { loaded: number; total: number }>()
@@ -85,10 +86,24 @@ export function loadVision(onProgress?: (p: Progress) => void) {
   return visionP
 }
 
+type FakeVision = (c: HTMLCanvasElement) => { label: string; score: number }[]
+/** Local development only: lets the browser tests stand in for the model, which cannot download there. */
+const testVision = (): FakeVision | undefined => (import.meta.env.DEV ? (window as unknown as { __papairoVision?: FakeVision }).__papairoVision : undefined)
+
+/** Shrinks any canvas to the 224×224 square the model looks at. */
+export function square(src: HTMLCanvasElement) {
+  const c = document.createElement('canvas')
+  c.width = c.height = 224
+  c.getContext('2d')!.drawImage(src, 0, 0, 224, 224)
+  return c
+}
+
 const niceLabel = (l: string) => l.split(',')[0].trim()
 
 /** The model's top guesses for a picture, with how sure it is of each. */
 export async function classify(canvas: HTMLCanvasElement, k = 3): Promise<{ label: string; score: number }[]> {
+  const fake = testVision()
+  if (fake) return fake(canvas).slice(0, k)
   const t = await lib()
   const pipe = await loadVision()
   const out = (await pipe(t.RawImage.fromCanvas(canvas), { top_k: k })) as { label: string; score: number }[]
