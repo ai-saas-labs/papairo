@@ -20,6 +20,12 @@ export type Progress = {
   labsDone: string[]
   /** Answer to "What are you liking so far?", asked once. Null until answered. */
   likes: string[] | null
+  /** Master boss rounds: best stars (1 to 3) per cleared boss, by boss id. */
+  bossStars: Record<string, number>
+  /** AI Passport: number and issue day, set the first time it is opened. */
+  passport: { no: string; issued: string } | null
+  /** Master deep-dive episodes finished, by episode id. Kept apart from Learn's list. */
+  deepDone: string[]
 }
 
 const KEY = 'papairo.progress.v1'
@@ -37,6 +43,9 @@ const fresh: Progress = {
   buildInterest: false,
   labsDone: [],
   likes: null,
+  bossStars: {},
+  passport: null,
+  deepDone: [],
 }
 
 function load(): Progress {
@@ -113,6 +122,37 @@ export function useProgress() {
     )
   }, [])
 
+  /** A cleared boss round: keep the best stars, and pay XP only for stars not earned before. */
+  const finishBoss = useCallback((id: string, stars: number, xpPerStar: number) => {
+    setProgress((p) => {
+      const best = p.bossStars[id] ?? 0
+      return bumpStreak({
+        ...p,
+        xp: p.xp + Math.max(0, stars - best) * xpPerStar,
+        bossStars: { ...p.bossStars, [id]: Math.max(best, stars) },
+      })
+    })
+  }, [])
+
+  const finishDeep = useCallback((id: string, xpEarned: number) => {
+    setProgress((p) =>
+      bumpStreak({
+        ...p,
+        xp: p.xp + (p.deepDone.includes(id) ? 0 : xpEarned),
+        deepDone: p.deepDone.includes(id) ? p.deepDone : [...p.deepDone, id],
+      }),
+    )
+  }, [])
+
+  const issuePassport = useCallback(() => {
+    setProgress((p) => {
+      if (p.passport) return p
+      const no = 'PA' + Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(36).padStart(2, '0')).join('').toUpperCase().slice(0, 7)
+      return { ...p, passport: { no, issued: day() } }
+    })
+  }, [])
+
+
   const onboard = useCallback((name: string) => {
     setProgress((p) => ({ ...p, name: name.trim(), onboarded: true }))
   }, [])
@@ -121,7 +161,7 @@ export function useProgress() {
 
   const reset = useCallback(() => setProgress(fresh), [])
 
-  return { progress, finishEpisode, finishLab, saveSpot, rate, like, wantBuild, onboard, setName, reset }
+  return { progress, finishEpisode, finishLab, finishBoss, finishDeep, issuePassport, setName, saveSpot, rate, like, wantBuild, onboard, reset }
 }
 
 const RANKS: [number, string][] = [

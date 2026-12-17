@@ -10,35 +10,61 @@ import { track } from './lib/track'
 import { BuildHub } from './build/BuildHub'
 import { LabBrief, LabDone } from './build/LabFrame'
 import { labAfter, labById } from './build/labs'
-import { TeachLab } from './build/labs/TeachLab'
-import { KnobsLab } from './build/labs/KnobsLab'
+import { CameraLab } from './build/labs/CameraLab'
+import { VoiceLab } from './build/labs/VoiceLab'
+import { NextWordLab } from './build/labs/NextWordLab'
 import { TokenLab } from './build/labs/TokenLab'
-import { PromptGym } from './build/labs/PromptGym'
+import { WordMapLab } from './build/labs/WordMapLab'
+import { ChatbotLab } from './build/labs/ChatbotLab'
+import { MadeUpLab } from './build/labs/MadeUpLab'
+import { MemoryLab } from './build/labs/MemoryLab'
 import { NotesLab } from './build/labs/NotesLab'
+import { ToolsLab } from './build/labs/ToolsLab'
 import { AgentLab } from './build/labs/AgentLab'
 import type { LabProps } from './build/labs/types'
+import { MasterHub } from './master/MasterHub'
+import { BossRound } from './master/BossRound'
+import { Passport } from './master/Passport'
+import { DeepDone, TrackView, nextDeep } from './master/DeepDives'
+import { deepById, deepEpisodes, trackById, trackOf } from './master/deepdives'
+import { BOSSES, bossById } from './master/bosses'
+import { PRO_LOCKED } from './release'
 
 const LAB_VIEWS: Record<string, (p: LabProps) => React.ReactElement> = {
-  teach: TeachLab,
-  knobs: KnobsLab,
+  camera: CameraLab,
+  voice: VoiceLab,
+  nextword: NextWordLab,
   tokens: TokenLab,
-  prompts: PromptGym,
+  wordmap: WordMapLab,
+  chatbot: ChatbotLab,
+  madeup: MadeUpLab,
+  memory: MemoryLab,
   notes: NotesLab,
+  tools: ToolsLab,
   agent: AgentLab,
 }
 const LAB_XP = 50
+/** XP per boss-round star. Only stars beyond your best pay out. */
+const STAR_XP = 20
 
 type View =
   | { name: 'journey' }
   | { name: 'lesson'; id: string }
   | { name: 'levelup'; id: string; xp: number; replay: boolean }
-  | { name: 'build' }
+  /** `peek`: open with this coming-soon lab's sheet showing. */
+  | { name: 'build'; peek?: string }
   /** `from`: the Build tab, or a stop on the Learn path (then the lab returns to the path). */
   | { name: 'lab'; id: string; started: boolean; from: 'build' | 'path' }
   | { name: 'labdone'; id: string; facts: string[]; xp: number; from: 'build' | 'path' }
+  | { name: 'master' }
+  | { name: 'boss'; id: string }
+  | { name: 'passport' }
+  | { name: 'track'; id: string }
+  | { name: 'deep'; id: string }
+  | { name: 'deepdone'; id: string; xp: number }
 
 export default function App() {
-  const { progress, finishEpisode, finishLab, saveSpot, rate, like, wantBuild, onboard, setName, reset } = useProgress()
+  const { progress, finishEpisode, finishLab, finishBoss, finishDeep, issuePassport, setName, saveSpot, rate, like, wantBuild, onboard, reset } = useProgress()
   const [view, setView] = useState<View>({ name: 'journey' })
 
   useEffect(() => {
@@ -64,14 +90,27 @@ export default function App() {
       />
     )
 
+  const openDeep = (id: string) => {
+    track('deep_start', { episode: id, replay: progress.deepDone.includes(id) })
+    setView({ name: 'deep', id })
+  }
+
   const open = (id: string, from: 'map' | 'next' = 'map') => {
     track('episode_start', { episode: id, replay: progress.completed.includes(id), from })
     setView({ name: 'lesson', id })
   }
 
   const openLab = (id: string, from: 'build' | 'path') => {
+    // A lab that is not open yet (a Pro lab on the live site) never opens: show its "coming soon" sheet on the Build tab.
+    if (labById(id).soon) return setView({ name: 'build', peek: id })
     track('lab_start', { lab: id, replay: progress.labsDone.includes(id), from })
     setView({ name: 'lab', id, started: false, from })
+  }
+
+  // Master is paid and not released on the live site: its hub is a look-only preview, and nothing in it opens.
+  if (PRO_LOCKED && (['boss', 'passport', 'track', 'deep', 'deepdone'] as View['name'][]).includes(view.name)) {
+    setView({ name: 'master' })
+    return null
   }
 
   if (view.name === 'lesson') {
@@ -103,6 +142,7 @@ export default function App() {
     const ep = episodeById(view.id)!
     const part = partOf(ep.id)
     const next = nextUp(progress)
+    const boss = BOSSES.find((b) => b.partId === part.id)
     const lab = labAfter(ep.id)
     return (
       <LevelUp
@@ -133,6 +173,99 @@ export default function App() {
         }}
         onNext={next ? () => open(next.id, 'next') : null}
         onHome={() => setView({ name: 'journey' })}
+        onBoss={
+          boss && !PRO_LOCKED
+            ? () => {
+                track('boss_offer_tap', { boss: boss.id, from: 'part_complete' })
+                setView({ name: 'boss', id: boss.id })
+              }
+            : null
+        }
+      />
+    )
+  }
+
+  if (view.name === 'master')
+    return (
+      <MasterHub
+        progress={progress}
+        onOpen={(id) => setView({ name: 'boss', id })}
+        onTrack={(id) => {
+          track('deep_track_open', { track: id })
+          setView({ name: 'track', id })
+        }}
+        onDeep={openDeep}
+        onPassport={() => {
+          track('passport_open', { stamps: progress.completed.length })
+          setView({ name: 'passport' })
+        }}
+        onLearn={() => setView({ name: 'journey' })}
+        onBuild={() => setView({ name: 'build' })}
+        onWant={(feature) => track('interest', { feature: `master_${feature}` })}
+        locked={PRO_LOCKED}
+      />
+    )
+
+  if (view.name === 'track')
+    return <TrackView track={trackById(view.id)!} progress={progress} onPlay={openDeep} onExit={() => setView({ name: 'master' })} />
+
+  if (view.name === 'deep') {
+    const ep = deepById(view.id)!
+    const replay = progress.deepDone.includes(ep.id)
+    return (
+      <Lesson
+        key={ep.id}
+        episode={ep}
+        replay={replay}
+        startAt={0}
+        startXp={0}
+        onExit={(idx) => {
+          track('deep_exit', { episode: ep.id, card: idx + 1, of: ep.cards.length })
+          setView({ name: 'track', id: trackOf(ep.id).id })
+        }}
+        onFinish={(xp) => {
+          finishDeep(ep.id, replay ? 0 : xp)
+          track('deep_complete', { episode: ep.id, xp, replay })
+          setView({ name: 'deepdone', id: ep.id, xp: replay ? 0 : xp })
+        }}
+      />
+    )
+  }
+
+  if (view.name === 'deepdone') {
+    const ep = deepById(view.id)!
+    const after = deepEpisodes.slice(deepEpisodes.indexOf(ep) + 1).find((e) => !progress.deepDone.includes(e.id)) ?? nextDeep(progress)
+    return <DeepDone episode={ep} xp={view.xp} next={after} onNext={() => after && openDeep(after.id)} onBack={() => setView({ name: 'master' })} />
+  }
+
+  if (view.name === 'passport')
+    return (
+      <Passport
+        progress={progress}
+        onIssue={issuePassport}
+        onName={setName}
+        onExit={() => setView({ name: 'master' })}
+        onAction={(what, ok) => track('passport_action', { what, ok })}
+      />
+    )
+
+  if (view.name === 'boss') {
+    const boss = bossById(view.id)!
+    return (
+      <BossRound
+        key={boss.id}
+        boss={boss}
+        best={progress.bossStars[boss.id] ?? 0}
+        xpPerStar={STAR_XP}
+        onStart={() => track('boss_start', { boss: boss.id, replay: !!progress.bossStars[boss.id] })}
+        onEnd={(stars, missed) => {
+          if (stars > 0) finishBoss(boss.id, stars, STAR_XP)
+          track('boss_end', { boss: boss.id, cleared: stars > 0, stars, missed: missed.map((i) => i + 1).join(',') })
+        }}
+        onExit={(at, round) => {
+          if (at !== 'result') track('boss_exit', { boss: boss.id, at, round: round + 1 })
+          setView({ name: 'master' })
+        }}
       />
     )
   }
@@ -140,10 +273,15 @@ export default function App() {
   if (view.name === 'build')
     return (
       <BuildHub
+        key={view.peek ?? ''}
         progress={progress}
+        peek={view.peek}
         onOpen={(id) => openLab(id, 'build')}
         onLearn={() => setView({ name: 'journey' })}
-        onMaster={() => track('interest', { feature: 'master' })}
+        onMaster={() => {
+          track('master_open', { from: 'build' })
+          setView({ name: 'master' })
+        }}
         onWant={(labId) => track('interest', { feature: `lab_${labId}` })}
       />
     )
@@ -151,7 +289,10 @@ export default function App() {
   if (view.name === 'lab') {
     const lab = labById(view.id)
     const back = () => setView(view.from === 'path' ? { name: 'journey' } : { name: 'build' })
-    if (lab.soon) return null
+    if (lab.soon) {
+      setView({ name: 'build', peek: lab.id })
+      return null
+    }
     if (lab.brief && !view.started)
       return (
         <LabBrief
@@ -187,9 +328,9 @@ export default function App() {
 
   if (view.name === 'labdone')
     return view.from === 'path' ? (
-      <LabDone lab={labById(view.id)} facts={view.facts} xp={view.xp} backLabel="Back to my journey →" onBack={() => setView({ name: 'journey' })} />
+      <LabDone lab={labById(view.id)} facts={view.facts} xp={view.xp} backLabel="Back to my journey →" onBack={() => setView({ name: 'journey' })} onOpenLab={(id) => openLab(id, 'build')} />
     ) : (
-      <LabDone lab={labById(view.id)} facts={view.facts} xp={view.xp} onBack={() => setView({ name: 'build' })} />
+      <LabDone lab={labById(view.id)} facts={view.facts} xp={view.xp} onBack={() => setView({ name: 'build' })} onOpenLab={(id) => openLab(id, 'build')} />
     )
 
   return (
@@ -202,6 +343,10 @@ export default function App() {
         track('interest', { feature: what })
       }}
       onBuild={() => setView({ name: 'build' })}
+      onMaster={() => {
+        track('master_open', { from: 'learn' })
+        setView({ name: 'master' })
+      }}
       onSeeSkills={() => track('skills_open', { skills: progress.completed.length })}
       onReset={() => {
         reset()

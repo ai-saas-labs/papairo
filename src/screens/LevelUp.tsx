@@ -23,6 +23,8 @@ type Props = {
   onName: (name: string) => void
   onNext: (() => void) | null
   onHome: () => void
+  /** Play this part's boss round. Offered once the part is complete. */
+  onBoss: (() => void) | null
 }
 
 const RATINGS: { id: Rating; emoji: string; label: string }[] = [
@@ -43,7 +45,7 @@ export const LIKES: { id: string; emoji: string; label: string }[] = [
 const SIGNUP_AFTER = 4
 const LIKES_AFTER = 5
 
-export function LevelUp({ part, episode, xpGained, replay, progress, next, lab, onLab, onName, onRate, onLike, onNext, onHome }: Props) {
+export function LevelUp({ part, episode, xpGained, replay, progress, next, lab, onLab, onName, onRate, onLike, onNext, onHome, onBoss }: Props) {
   const [picked, setPicked] = useState<string[]>([])
   // Decided once when the screen opens, so the question stays up to say thanks after it is answered.
   const [askLikes] = useState(() => !replay && progress.completed.length >= LIKES_AFTER && progress.likes === null)
@@ -146,6 +148,11 @@ export function LevelUp({ part, episode, xpGained, replay, progress, next, lab, 
                 <li key={line}>{line}</li>
               ))}
             </ul>
+            {onBoss && (
+              <button className="btn btn--gold boss-offer" onClick={onBoss}>
+                ⚔️ Take on the Part {part.number} boss round
+              </button>
+            )}
           </div>
         )}
 

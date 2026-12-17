@@ -30,6 +30,15 @@ const asked = process.env.PAPAIRO_MODEL?.trim()
 if (asked && asked !== CHEAPEST_MODEL) {
   console.error(`[llm] PAPAIRO_MODEL="${asked}" ignored: this relay is locked to ${CHEAPEST_MODEL}.`)
 }
+/**
+ * Release lock. The labs that use this relay are Pro labs, and Pro is not released yet, so the live site must not
+ * reach the model at all, even by calling /api/llm directly. Production deployments and builds of `main` refuse every
+ * request. Preview deployments of other branches (and local dev) still work, for building and review.
+ * To release Pro: set PAPAIRO_PRO=open in the Vercel project, and set PRO_LOCKED to false in src/release.ts.
+ */
+const PRO_LOCKED =
+  process.env.PAPAIRO_PRO?.trim() !== 'open' && (process.env.VERCEL_ENV === 'production' || process.env.VERCEL_GIT_COMMIT_REF === 'main')
+
 /** Set if a reply ever arrives from another model. Refuses every later request on this instance. */
 let tripped = false
 
@@ -66,10 +75,12 @@ type Body = {
 
 /** GET tells the page whether the live model is switched on, so it never pretends. */
 export function GET() {
+  if (PRO_LOCKED) return json({ ready: false, locked: true })
   return json({ ready: Boolean(process.env.ANTHROPIC_API_KEY), model: MODEL })
 }
 
 export async function POST(req: Request) {
+  if (PRO_LOCKED) return json({ error: 'locked' }, 403)
   if (!process.env.ANTHROPIC_API_KEY) return json({ error: 'not_configured' }, 503)
   if (tripped) return json({ error: 'model_lock' }, 503)
   const ip = (req.headers.get('x-forwarded-for') ?? 'local').split(',')[0].trim()

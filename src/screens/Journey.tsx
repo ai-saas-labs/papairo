@@ -14,6 +14,7 @@ type Props = {
   onOpenLab: (labId: string) => void
   onWantBuild: (feature: 'build' | 'master') => void
   onBuild: () => void
+  onMaster: () => void
   onSeeSkills: () => void
   onReset: () => void
 }
@@ -37,7 +38,7 @@ const SOON = {
   },
 }
 
-export function Journey({ progress, onOpen, onOpenLab, onWantBuild, onBuild, onSeeSkills, onReset }: Props) {
+export function Journey({ progress, onOpen, onOpenLab, onWantBuild, onBuild, onMaster, onSeeSkills, onReset }: Props) {
   const [nudge, setNudge] = useState<string | null>(null)
   const [peek, setPeek] = useState<Episode | null>(null)
   const [soon, setSoon] = useState<'build' | 'master' | null>(null)
@@ -234,7 +235,7 @@ export function Journey({ progress, onOpen, onOpenLab, onWantBuild, onBuild, onS
       <nav className="modes" aria-label="Papairo modes">
         <button className="mode mode--on" aria-current="page">📖 Learn</button>
         <button className="mode" onClick={onBuild}>🛠️ Build <span className="mode-new">new</span></button>
-        <button className="mode" onClick={() => setSoon('master')}>🏆 Master <span>soon</span></button>
+        <button className="mode" onClick={onMaster}>🏆 Master <span className="mode-new">new</span></button>
       </nav>
 
       <div className="journey-main">
@@ -279,7 +280,7 @@ export function Journey({ progress, onOpen, onOpenLab, onWantBuild, onBuild, onS
           <span>
             <small>New · Build</small>
             <strong>Build what you learn</strong>
-            <em>Hands-on labs: train your own classifier, tune a model's weights, and run a real language model in your browser.</em>
+            <em>Hands-on labs: teach your camera, build your own chatbot, give an AI tools.</em>
           </span>
         </button>
 
@@ -354,7 +355,7 @@ export function Journey({ progress, onOpen, onOpenLab, onWantBuild, onBuild, onS
           <span>
             <small>New · Build</small>
             <strong>Build what you learn</strong>
-            <em>Hands-on labs that run right in your browser.</em>
+            <em>Free and Pro hands-on labs: you build it, then see it work.</em>
           </span>
         </button>
 

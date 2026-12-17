@@ -140,7 +140,8 @@ export function Lesson({ episode, replay, startAt, startXp, onExit, onFinish }: 
       </header>
 
       <p className="lesson-title">
-        {partLabel(partOf(episode.id))} · {episode.title}
+        {/* Master deep dives sit outside the Learn parts, so they keep their episode number. */}
+        {partOf(episode.id) ? partLabel(partOf(episode.id)) : `Episode ${episode.number}`} · {episode.title}
       </p>
 
       <main className="stage">

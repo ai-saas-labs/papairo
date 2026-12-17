@@ -1,75 +1,7 @@
-import { useEffect, type ReactNode } from 'react'
-import type { Pose } from '../content/types'
+import { useEffect } from 'react'
 import { Papi } from '../components/Papi'
 import { Confetti } from '../components/Confetti'
-import { RUNS_ON, type LabMeta } from './labs'
-
-export type Coach = { pose: Pose; text: string }
-
-type Props = {
-  lab: LabMeta
-  stages: string[]
-  stage: number
-  coach: Coach
-  /** What the learner should do now. Shown until the stage's goal is met. */
-  goal: string
-  ready: boolean
-  onNext: () => void
-  onExit: () => void
-  children: ReactNode
-}
-
-/** The frame every lab shares: stage dots, Papi coaching, the work area, and a Next that only opens once you have done the thing. */
-export function LabFrame({ lab, stages, stage, coach, goal, ready, onNext, onExit, children }: Props) {
-  const last = stage === stages.length - 1
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onExit()
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onExit])
-
-  return (
-    <div className="screen lab">
-      <header className="lesson-top">
-        <button className="icon-btn" onClick={onExit} aria-label="Leave the lab">
-          ✕
-        </button>
-        <div className="steps" role="progressbar" aria-valuemin={1} aria-valuemax={stages.length} aria-valuenow={stage + 1} aria-label={`Step ${stage + 1} of ${stages.length}`}>
-          {stages.map((_, i) => (
-            <span key={i} className={`step ${i < stage ? 'done' : i === stage ? 'now' : ''}`} />
-          ))}
-        </div>
-        <span className="lab-chip">
-          {lab.emoji} Lab {lab.number}
-        </span>
-      </header>
-
-      <p className="lesson-title">
-        Step {stage + 1} of {stages.length} · {stages[stage]}
-      </p>
-
-      <div className="lab-coach" key={coach.text}>
-        <Papi pose={coach.pose} size={64} motion="none" />
-        <p className="lab-coach-text">{coach.text}</p>
-      </div>
-
-      <main className="lab-work" key={stage}>
-        {children}
-      </main>
-
-      <footer className={`lesson-foot ${ready ? 'tone-good' : ''}`}>
-        {!ready && (
-          <p className="lab-goal">
-            <span aria-hidden>👉</span> {goal}
-          </p>
-        )}
-        <button className={`btn btn--xl ${ready ? 'btn--primary pulse-once' : 'btn--disabled'}`} onClick={onNext} disabled={!ready}>
-          {ready ? (last ? 'Finish the build ✨' : 'Next step →') : 'Your turn 👆'}
-        </button>
-      </footer>
-    </div>
-  )
-}
+import { RUNS_ON, labById, type LabMeta } from './labs'
 
 /** The screen before a lab: the question it answers, the idea to hold on to, and what you will do. */
 export function LabBrief({ lab, onStart, onExit }: { lab: LabMeta; onStart: () => void; onExit: () => void }) {
@@ -96,32 +28,34 @@ export function LabBrief({ lab, onStart, onExit }: { lab: LabMeta; onStart: () =
         <div className="prelab-hero">
           <Papi pose={lab.pose} size={104} motion="pop" />
           <div>
-            <p className="prelab-label">The question</p>
-            <h1>{b.question}</h1>
+            <p className="prelab-label">
+              {lab.tier === 'pro' ? '✨ Pro lab' : '🆓 Free lab'} · {lab.title}
+            </p>
+            <h1>{lab.tagline}</h1>
           </div>
         </div>
 
         <section className="prelab-idea">
-          <p className="prelab-label">💡 The idea in one breath</p>
-          <p>{b.idea}</p>
+          <p className="prelab-label">🎓 What you will learn</p>
+          <p>{b.learn}</p>
         </section>
 
-        <section>
-          <p className="prelab-label">What you will do</p>
-          <ol className="prelab-steps">
-            {b.steps.map((s, i) => (
-              <li key={s.text} style={{ animationDelay: `${0.25 + i * 0.12}s` }}>
-                <span aria-hidden>{s.emoji}</span>
-                {s.text}
-              </li>
-            ))}
-          </ol>
-        </section>
+        <ol className="prelab-flow">
+          {[
+            { tag: 'Before', emoji: '👀', text: b.before },
+            { tag: 'You build', emoji: '🛠️', text: b.build },
+            { tag: 'After', emoji: '✨', text: b.after },
+          ].map((s, i) => (
+            <li key={s.tag} className={`prelab-flow-${i}`} style={{ animationDelay: `${0.2 + i * 0.12}s` }}>
+              <span className="prelab-flow-tag">
+                <span aria-hidden>{s.emoji}</span> {s.tag}
+              </span>
+              <span>{s.text}</span>
+            </li>
+          ))}
+        </ol>
 
-        <p className="prelab-watch">
-          <span aria-hidden>👀</span> {b.watch}
-        </p>
-        <p className="prelab-runs">
+        <p className={`prelab-runs prelab-runs--${lab.runsOn}`}>
           {r.icon} {r.long}
         </p>
       </main>
@@ -136,7 +70,8 @@ export function LabBrief({ lab, onStart, onExit }: { lab: LabMeta; onStart: () =
 }
 
 /** The end of a lab: what you built, in your own numbers. */
-export function LabDone({ lab, facts, xp, onBack, backLabel = 'Back to Build 🛠️' }: { lab: LabMeta; facts: string[]; xp: number; onBack: () => void; backLabel?: string }) {
+export function LabDone({ lab, facts, xp, onBack, onOpenLab, backLabel = 'Back to Build 🛠️' }: { lab: LabMeta; facts: string[]; xp: number; onBack: () => void; onOpenLab?: (id: string) => void; backLabel?: string }) {
+  const pro = lab.pro ? labById(lab.pro.lab) : null
   return (
     <div className="screen lab-done">
       <Confetti />
@@ -162,19 +97,19 @@ export function LabDone({ lab, facts, xp, onBack, backLabel = 'Back to Build �
         </>
       )}
       {xp > 0 && <p className="lab-done-xp">⭐ +{xp} XP</p>}
-      <button className="btn btn--primary btn--xl" onClick={onBack} autoFocus>
+      {pro && lab.pro && (
+        <button className="pro-next" onClick={() => onOpenLab?.(pro.id)}>
+          <span className="pro-next-tag">✨ Next, in Pro · with a live AI</span>
+          <span className="pro-next-title">
+            {pro.emoji} {pro.title}
+          </span>
+          <span className="pro-next-line">{lab.pro.line}</span>
+          <span className="pro-next-go">Take a look →</span>
+        </button>
+      )}
+      <button className={`btn btn--xl ${pro ? 'btn--ghost lab-done-back' : 'btn--primary'}`} onClick={onBack} autoFocus={!pro}>
         {backLabel}
       </button>
     </div>
-  )
-}
-
-/** A small "how it works" fold-out. Every lab has a few, so the curious can see the real mechanics. */
-export function UnderTheHood({ title = 'Under the hood', children }: { title?: string; children: ReactNode }) {
-  return (
-    <details className="hood">
-      <summary>🔍 {title}</summary>
-      <div className="hood-body">{children}</div>
-    </details>
   )
 }
