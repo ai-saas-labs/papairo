@@ -2172,3 +2172,10 @@ button.nw-choice:active { transform: scale(0.98); }
   .brief-screen .prelab-flow { grid-column: 2; grid-row: 2; }
   .brief-screen .prelab-runs { grid-column: 1 / -1; }
 }
+
+/* Smaller laptops: a narrower rail and right column so the middle keeps its room. */
+@media (min-width: 1024px) and (max-width: 1279px) {
+  :root { --side-w: 216px; }
+  .screen.journey { padding: 24px 28px 40px; grid-template-columns: minmax(0, 1fr) 260px; column-gap: 28px; }
+  .sidenav-text small { white-space: normal; }
+}
