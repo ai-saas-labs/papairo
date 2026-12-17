@@ -16,6 +16,7 @@
     "@neondatabase/serverless": "^1.2.2",
     "@vercel/analytics": "^2.0.1",
     "html-to-image": "^1.11.13",
+    "js-tiktoken": "^1.0.21",
     "posthog-js": "^1.457.11",
     "react": "^19.2.0",
     "react-dom": "^19.2.0"

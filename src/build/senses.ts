@@ -86,29 +86,8 @@ export function loadVision(onProgress?: (p: Progress) => void) {
   return visionP
 }
 
-type FakeVision = (c: HTMLCanvasElement) => { label: string; score: number }[]
 /** Local development only: lets the browser tests stand in for the model, which cannot download there. */
-const testVision = (): FakeVision | undefined => (import.meta.env.DEV ? (window as unknown as { __papairoVision?: FakeVision }).__papairoVision : undefined)
-
-/** Shrinks any canvas to the 224×224 square the model looks at. */
-export function square(src: HTMLCanvasElement) {
-  const c = document.createElement('canvas')
-  c.width = c.height = 224
-  c.getContext('2d')!.drawImage(src, 0, 0, 224, 224)
-  return c
-}
-
-const niceLabel = (l: string) => l.split(',')[0].trim()
-
-/** The model's top guesses for a picture, with how sure it is of each. */
-export async function classify(canvas: HTMLCanvasElement, k = 3): Promise<{ label: string; score: number }[]> {
-  const fake = testVision()
-  if (fake) return fake(canvas).slice(0, k)
-  const t = await lib()
-  const pipe = await loadVision()
-  const out = (await pipe(t.RawImage.fromCanvas(canvas), { top_k: k })) as { label: string; score: number }[]
-  return out.map((o) => ({ label: niceLabel(o.label), score: o.score }))
-}
+const testVision = () => (import.meta.env.DEV ? (window as unknown as { __papairoVision?: unknown }).__papairoVision : undefined)
 
 /** What the model "sees" in a picture: its 1,000 scores, used as a fingerprint for learning new things. */
 export async function seeFeatures(canvas: HTMLCanvasElement): Promise<Float32Array> {
@@ -304,4 +283,88 @@ export function soundFeatures(s: Sound): Float32Array {
   const mean = flat.reduce((a, b) => a + b, 0) / flat.length
   const v = Float32Array.from(flat.map((x) => x - mean))
   return unit(v)
+}
+
+// ---------- Meaning: a small sentence-embedding model (MiniLM, 384 numbers per text) ----------
+
+export const EMBED_ID = 'Xenova/all-MiniLM-L6-v2'
+
+type FakeEmbed = (text: string) => Float32Array
+const testEmbed = (): FakeEmbed | undefined => (import.meta.env.DEV ? (window as unknown as { __papairoEmbed?: FakeEmbed }).__papairoEmbed : undefined)
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+let embedP: Promise<any> | null = null
+export function loadEmbedder(onProgress?: (p: Progress) => void) {
+  if (testEmbed()) return Promise.resolve(null)
+  embedP ??= (async () => {
+    const t = await lib()
+    const files = new Map<string, { loaded: number; total: number }>()
+    const progress_callback = (e: { status: string; file?: string; loaded?: number; total?: number }) => {
+      if (!onProgress || !e.file) return
+      if (e.status === 'progress' && e.total) files.set(e.file, { loaded: e.loaded ?? 0, total: e.total })
+      let loaded = 0
+      let total = 0
+      files.forEach((f) => {
+        loaded += f.loaded
+        total += f.total
+      })
+      onProgress({ loaded, total })
+    }
+    return t.pipeline('feature-extraction', EMBED_ID, { dtype: 'q8', device: 'wasm', progress_callback })
+  })()
+  embedP.catch(() => (embedP = null))
+  return embedP
+}
+
+const embedCache = new Map<string, Float32Array>()
+/** A text's meaning as 384 numbers, scaled to length 1 so closeness is a simple dot product. */
+export async function embed(text: string): Promise<Float32Array> {
+  const key = text.trim().toLowerCase()
+  const hit = embedCache.get(key)
+  if (hit) return hit
+  const fake = testEmbed()
+  let v: Float32Array
+  if (fake) v = unit(Float32Array.from(fake(key)))
+  else {
+    const pipe = await loadEmbedder()
+    const out = await pipe(key, { pooling: 'mean', normalize: true })
+    v = Float32Array.from(out.data as Float32Array)
+  }
+  embedCache.set(key, v)
+  return v
+}
+
+export const cosine = (a: Float32Array, b: Float32Array) => {
+  let s = 0
+  for (let i = 0; i < a.length; i++) s += a[i] * b[i]
+  return s
+}
+
+/** Squashes many 384-number lists down to 2 numbers each (the two directions they differ most), for a map. */
+export function project2d(vs: Float32Array[]): [number, number][] {
+  if (vs.length === 0) return []
+  const dim = vs[0].length
+  const mean = new Float32Array(dim)
+  vs.forEach((v) => v.forEach((x, i) => (mean[i] += x / vs.length)))
+  const X = vs.map((v) => v.map((x, i) => x - mean[i]))
+  const comps: Float32Array[] = []
+  for (let c = 0; c < 2; c++) {
+    let w: Float32Array = new Float32Array(dim).map((_, i) => Math.sin(i * (c + 1.7)) + 0.01)
+    for (let it = 0; it < 60; it++) {
+      const nw = new Float32Array(dim)
+      for (const x of X) {
+        let d = 0
+        for (let i = 0; i < dim; i++) d += x[i] * w[i]
+        for (let i = 0; i < dim; i++) nw[i] += d * x[i]
+      }
+      for (const p of comps) {
+        let d = 0
+        for (let i = 0; i < dim; i++) d += nw[i] * p[i]
+        for (let i = 0; i < dim; i++) nw[i] -= d * p[i]
+      }
+      w = unit(nw)
+    }
+    comps.push(w)
+  }
+  return X.map((x) => comps.map((p) => x.reduce((s, xi, i) => s + xi * p[i], 0)) as [number, number])
 }

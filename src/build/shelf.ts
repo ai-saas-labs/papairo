@@ -1,6 +1,6 @@
 /**
  * What the learner builds in the live labs, kept in this browser so later labs can build on it:
- * the chatbot from lab 5, the menu tool from lab 9.
+ * the chatbot from the chatbot lab, the menu tool from the tools lab.
  */
 
 export type Bot = {

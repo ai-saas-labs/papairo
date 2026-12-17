@@ -12,8 +12,9 @@ import { LabBrief, LabDone } from './build/LabFrame'
 import { labAfter, labById } from './build/labs'
 import { CameraLab } from './build/labs/CameraLab'
 import { VoiceLab } from './build/labs/VoiceLab'
-import { TrickLab } from './build/labs/TrickLab'
-import { AutocompleteLab } from './build/labs/AutocompleteLab'
+import { OverfitLab } from './build/labs/OverfitLab'
+import { TokenLab } from './build/labs/TokenLab'
+import { WordMapLab } from './build/labs/WordMapLab'
 import { ChatbotLab } from './build/labs/ChatbotLab'
 import { MadeUpLab } from './build/labs/MadeUpLab'
 import { MemoryLab } from './build/labs/MemoryLab'
@@ -31,8 +32,9 @@ import { BOSSES, bossById } from './master/bosses'
 const LAB_VIEWS: Record<string, (p: LabProps) => React.ReactElement> = {
   camera: CameraLab,
   voice: VoiceLab,
-  trick: TrickLab,
-  autocomplete: AutocompleteLab,
+  overfit: OverfitLab,
+  tokens: TokenLab,
+  wordmap: WordMapLab,
   chatbot: ChatbotLab,
   madeup: MadeUpLab,
   memory: MemoryLab,
@@ -310,9 +312,9 @@ export default function App() {
 
   if (view.name === 'labdone')
     return view.from === 'path' ? (
-      <LabDone lab={labById(view.id)} facts={view.facts} xp={view.xp} backLabel="Back to my journey →" onBack={() => setView({ name: 'journey' })} />
+      <LabDone lab={labById(view.id)} facts={view.facts} xp={view.xp} backLabel="Back to my journey →" onBack={() => setView({ name: 'journey' })} onOpenLab={(id) => openLab(id, 'build')} />
     ) : (
-      <LabDone lab={labById(view.id)} facts={view.facts} xp={view.xp} onBack={() => setView({ name: 'build' })} />
+      <LabDone lab={labById(view.id)} facts={view.facts} xp={view.xp} onBack={() => setView({ name: 'build' })} onOpenLab={(id) => openLab(id, 'build')} />
     )
 
   return (

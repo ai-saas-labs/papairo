@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Practice AI Hands-On: Free Interactive AI Labs | Papairo</title>
-  <meta name="description" content="Practice AI hands-on: teach your webcam, train a voice model and build an autocomplete in your browser. Free labs, plus Pro labs with a live AI." />
+  <meta name="description" content="Practice AI hands-on: teach your webcam, catch overfitting, count tokens and map word meanings in your browser. Free labs, plus Pro labs with a live AI." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://papairo.com/practice-ai/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Papairo" />
   <meta property="og:title" content="Practice AI Hands-On: Free Interactive AI Labs | Papairo" />
-  <meta property="og:description" content="Practice AI hands-on: teach your webcam, train a voice model and build an autocomplete in your browser. Free labs, plus Pro labs with a live AI." />
+  <meta property="og:description" content="Practice AI hands-on: teach your webcam, catch overfitting, count tokens and map word meanings in your browser. Free labs, plus Pro labs with a live AI." />
   <meta property="og:url" content="https://papairo.com/practice-ai/" />
   <meta property="og:image" content="https://papairo.com/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Practice AI Hands-On: Free Interactive AI Labs | Papairo" />
-  <meta name="twitter:description" content="Practice AI hands-on: teach your webcam, train a voice model and build an autocomplete in your browser. Free labs, plus Pro labs with a live AI." />
+  <meta name="twitter:description" content="Practice AI hands-on: teach your webcam, catch overfitting, count tokens and map word meanings in your browser. Free labs, plus Pro labs with a live AI." />
   <meta name="twitter:image" content="https://papairo.com/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -62,56 +62,63 @@
       <p><small>Words you will own afterwards: Sound as numbers, Features, Classifier.</small></p>
     </article>
     <article class="step">
-      <h3>🪄 Lab 3: Trick the AI</h3>
-      <p>A real image AI tells you what it sees, live. Draw or use your camera, and try to fool it. About 5 minutes.</p>
+      <h3>🍦 Lab 3: Memorise or understand?</h3>
+      <p>Train a model on ice cream sales. Get a perfect score, then watch it fail on new days. About 5 minutes.</p>
       <p><small>Free lab</small></p>
-      <p><strong>You will learn:</strong> That an image AI sees patterns, not meaning, so it can be confidently wrong.</p><ol><li>You draw something, or show it to your camera. The AI names it live, twice a second.</li><li>Two missions: make it change its mind, then make it sure and wrong.</li><li>You look at your best tricks, and see why each one worked.</li></ol>
-      <p><small>Words you will own afterwards: Image recognition, Confidence, Patterns, not meaning.</small></p>
+      <p><strong>You will learn:</strong> Why a perfect score can be a bad sign, and why every AI is tested on data it has never seen.</p><ol><li>You look at Papi’s ice cream sales and guess a hot day’s sales yourself.</li><li>You train a model and turn up its wiggliness until it scores a perfect 0 misses.</li><li>New days arrive and the perfect model fails. You find the setting that really works.</li></ol>
+      <p><small>Words you will own afterwards: Training data, Test data, Overfitting.</small></p>
     </article>
     <article class="step">
-      <h3>⌨️ Lab 4: Your own autocomplete</h3>
-      <p>Feed a phone keyboard a book, quiz yourself on its guesses, then let it write a story alone. About 4 minutes.</p>
+      <h3>🧩 Lab 4: The token meter</h3>
+      <p>See what an AI really reads, hunt for strange tokens, and find out what your words cost. About 5 minutes.</p>
       <p><small>Free lab</small></p>
-      <p><strong>You will learn:</strong> How an AI guesses the next word, using patterns it found in text. Chatbots work the same way, just much bigger.</p><ol><li>You type on a phone keyboard that has never read anything. It suggests nothing.</li><li>You feed it a book and watch it note which word follows which. Then you guess what it will suggest.</li><li>It writes a story by itself. Swap the book, and the story changes completely.</li></ol>
-      <p><small>Words you will own afterwards: Next-word prediction, Patterns in text, More data, better guesses.</small></p>
+      <p><strong>You will learn:</strong> That AI reads tokens, not words, and why every AI app is priced by the token.</p><ol><li>You type a message and see it split into the pieces the AI really reads.</li><li>You hunt for strange tokens and compare the same message in four languages.</li><li>You see what a message costs for a million people a day, and cut the bill in half.</li></ol>
+      <p><small>Words you will own afterwards: Token, Tokenizer, Priced by tokens.</small></p>
     </article>
     <article class="step">
-      <h3>💬 Lab 5: Build your own chatbot</h3>
+      <h3>🗺️ Lab 5: The word map</h3>
+      <p>Turn words into numbers, place them on a map of meaning, do word maths, and build a search that understands. About 6 minutes.</p>
+      <p><small>Free lab</small></p>
+      <p><strong>You will learn:</strong> How an AI turns words into numbers that hold their meaning. This is called an embedding.</p><ol><li>You turn a word into 384 numbers, and measure how close two words are.</li><li>You drop your own words on a map of meaning, and do word maths: king − man + woman.</li><li>You build a food search that finds what you mean, even with no matching words.</li></ol>
+      <p><small>Words you will own afterwards: Embedding, Similarity, Semantic search.</small></p>
+    </article>
+    <article class="step">
+      <h3>💬 Lab 6: Build your own chatbot</h3>
       <p>Give a real AI a job, a name and rules. Then a tricky customer tests it. About 7 minutes.</p>
       <p><small>Pro lab</small></p>
       <p><strong>You will learn:</strong> What a system prompt is: the hidden instructions that decide how a chatbot behaves.</p><ol><li>You chat with a plain AI. It answers anything, in any way, and knows nothing about your shop.</li><li>You give it a job, a name, a personality and rules.</li><li>You ask the same questions, and it stays in character. Then a tricky customer tries to break it.</li></ol>
       <p><small>Words you will own afterwards: System prompt, Persona, Rules, Guardrails.</small></p>
     </article>
     <article class="step">
-      <h3>🕵️ Lab 6: Catch it making things up</h3>
+      <h3>🕵️ Lab 7: Catch it making things up</h3>
       <p>Ask a live AI trick questions, catch its made-up answers, then teach it to be honest. About 6 minutes.</p>
       <p><small>Pro lab</small></p>
       <p><strong>You will learn:</strong> What a hallucination is, and how the right instructions make an AI more honest.</p><ol><li>You ask trick questions. The AI answers them confidently, and some answers are made up.</li><li>You write honesty rules, like “say I’m not sure”.</li><li>You ask the same trick questions again, and judge the new answers yourself.</li></ol>
       <p><small>Words you will own afterwards: Hallucination, Confidence is not truth, Honesty rules.</small></p>
     </article>
     <article class="step">
-      <h3>🧠 Lab 7: Make it remember</h3>
+      <h3>🧠 Lab 8: Make it remember</h3>
       <p>Find out why a chatbot forgets you, then build it a memory. About 5 minutes.</p>
       <p><small>Pro lab</small></p>
       <p><strong>You will learn:</strong> Why an AI forgets everything between chats, and how apps give it a memory.</p><ol><li>You tell the AI your name, start a new chat, and it has forgotten you.</li><li>You build a memory box and choose what goes in it.</li><li>You start a new chat, and now it remembers.</li></ol>
       <p><small>Words you will own afterwards: Context window, Memory, Stateless.</small></p>
     </article>
     <article class="step">
-      <h3>📚 Lab 8: Ask my notes</h3>
+      <h3>📚 Lab 9: Ask my notes</h3>
       <p>Make a live AI answer from your own notes, and show the line it used. About 6 minutes.</p>
       <p><small>Pro lab</small></p>
       <p><strong>You will learn:</strong> How an AI answers from your own documents, and why that stops it from guessing.</p><ol><li>You ask about a school letter the AI has never seen. It guesses.</li><li>You cut the letter into pieces, and build a search that finds the right piece.</li><li>You ask again. It answers from your notes and highlights the line it used.</li></ol>
       <p><small>Words you will own afterwards: RAG, Chunks, Search, Grounded answer.</small></p>
     </article>
     <article class="step">
-      <h3>🧰 Lab 9: Give the AI tools</h3>
+      <h3>🧰 Lab 10: Give the AI tools</h3>
       <p>Make your own tools, plug them into a live AI, and watch it decide to use them. About 7 minutes.</p>
       <p><small>Pro lab</small></p>
       <p><strong>You will learn:</strong> What a tool is, what MCP is, and how an AI decides when to use a tool.</p><ol><li>You ask about the time and your shop’s menu. The AI can’t know, so it says so or guesses.</li><li>You make two tools by filling in a tool card: a name, what it does, and what it gives back.</li><li>You ask the same questions. You watch the AI pick your tool, call it, and answer correctly.</li></ol>
       <p><small>Words you will own afterwards: Tool, Tool call, MCP, Tool description.</small></p>
     </article>
     <article class="step">
-      <h3>🤖 Lab 10: Build a mini agent</h3>
+      <h3>🤖 Lab 11: Build a mini agent</h3>
       <p>Give a live AI a goal and tools, then watch it think, act and check, step by step. About 7 minutes.</p>
       <p><small>Pro lab</small></p>
       <p><strong>You will learn:</strong> What an AI agent is: a loop of think, use a tool, check, and repeat until the job is done.</p><ol><li>You ask a plain AI to plan a pizza party on a budget. It gives one guess and never checks it.</li><li>You give it a goal, pick its tools, and add a “check your work” rule.</li><li>You run it one step at a time, and watch it look things up, add the prices and fix its own plan.</li></ol>
