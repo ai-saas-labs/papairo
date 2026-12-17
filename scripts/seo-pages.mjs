@@ -19,7 +19,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pub = join(root, 'public')
 
 async function load(entry) {
-  const r = await build({ entryPoints: [join(root, entry)], bundle: true, format: 'esm', write: false, platform: 'node', logLevel: 'silent' })
+  const r = await build({ entryPoints: [join(root, entry)], bundle: true, format: 'esm', write: false, platform: 'node', logLevel: 'silent', define: { __GIT_BRANCH__: JSON.stringify(process.env.VERCEL_GIT_COMMIT_REF ?? '') } })
   return import('data:text/javascript;base64,' + Buffer.from(r.outputFiles[0].text).toString('base64'))
 }
 const { parts, partLabel } = await load('src/content/index.ts')
