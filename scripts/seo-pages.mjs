@@ -179,7 +179,7 @@ function page({ path, title, description, h1, lede, pose = 'happy', body, faq = 
   <footer>
     <p><a href="/">Papairo</a>: Learn, build, master AI concepts step by step.</p>
     <p>${NAV.map(([href, label]) => `<a href="${href}">${label}</a>`).join(' · ')}</p>
-    <p><a href="/privacy/">Privacy and cookies</a></p>
+    <p><a href="mailto:founder@kagithatechnologies.in?subject=Papairo%20feedback">Send feedback</a> · <a href="/privacy/">Privacy and cookies</a> · <a href="/terms/">Terms</a></p>
   </footer>
 </body>
 </html>

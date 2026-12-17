@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Papi } from '../components/Papi'
 import { Sheet } from '../components/Sheet'
 import { NotifyForm } from '../components/NotifyForm'
+import { SiteLinks } from '../components/SiteLinks'
 import { Logo } from '../components/Logo'
 import { liveStreak, type Progress } from '../state/progress'
 import { LABS, OPEN_LABS, RUNS_ON, type LabMeta } from './labs'
@@ -108,6 +109,7 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant, peek }: 
       <footer className="foot">
         <NotifyForm source="build_footer" />
         <p className="foot-note">Free labs run on your device: your camera, voice and writing never leave it. Pro labs talk to a live AI model (Claude, by Anthropic), and always show you exactly what is sent.</p>
+        <SiteLinks where="build" />
       </footer>
       {soon && (
         <Sheet onClose={() => setSoon(null)} label={`${soon.title} is coming soon`}>

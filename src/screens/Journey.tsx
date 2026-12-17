@@ -7,6 +7,7 @@ import { Papi } from '../components/Papi'
 import { Logo } from '../components/Logo'
 import { Sheet } from '../components/Sheet'
 import { NotifyForm } from '../components/NotifyForm'
+import { SiteLinks } from '../components/SiteLinks'
 import { levelFor, liveStreak, learnedToday, type Progress } from '../state/progress'
 
 type Props = {
@@ -292,11 +293,7 @@ export function Journey({ progress, onOpen, onOpenLab, onWantBuild, onBuild, onM
           <button className="btn-link btn-link--muted" onClick={() => (confirmReset ? onReset() : setConfirmReset(true))} onBlur={() => setConfirmReset(false)}>
             {confirmReset ? 'Tap again to erase your progress' : 'Start over'}
           </button>
-          <p className="foot-note">
-            <a className="notify-privacy" href="/privacy/" target="_blank" rel="noopener">
-              Privacy and cookies
-            </a>
-          </p>
+          <SiteLinks where="journey" />
         </footer>
       </div>
 
