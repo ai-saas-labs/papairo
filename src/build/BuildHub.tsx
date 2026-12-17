@@ -1,3 +1,4 @@
+import { SideNav } from '../components/SideNav'
 import { useState } from 'react'
 import { Papi } from '../components/Papi'
 import { Sheet } from '../components/Sheet'
@@ -27,6 +28,7 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant, peek }: 
   const done = progress.labsDone.filter((id) => OPEN_LABS.some((l) => l.id === id)).length
   return (
     <div className="screen journey build-hub">
+      <SideNav active="build" progress={progress} onLearn={onLearn} onMaster={onMaster} />
       <header className="topbar">
         <Logo size={24} />
         <div className="stats">

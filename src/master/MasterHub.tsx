@@ -1,3 +1,4 @@
+import { SideNav } from '../components/SideNav'
 import { useState } from 'react'
 import { Papi } from '../components/Papi'
 import { Sheet } from '../components/Sheet'
@@ -83,6 +84,7 @@ export function MasterHub({ progress, onOpen: playBoss, onPassport: openPassport
 
   return (
     <div className="screen journey master-hub master">
+      <SideNav active="master" progress={progress} onLearn={onLearn} onBuild={onBuild} />
       <header className="topbar">
         <Logo size={24} onDark />
         <div className="stats">
