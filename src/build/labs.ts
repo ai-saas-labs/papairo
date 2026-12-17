@@ -1,4 +1,5 @@
 import type { Pose } from '../content/types'
+import { PRO_LOCKED } from '../release'
 
 /** Where a lab's work actually happens. Shown on every lab card, so nothing feels like a trick. */
 export type RunsOn = 'device' | 'download' | 'live'
@@ -37,13 +38,13 @@ export type LabMeta = {
   pro?: { lab: string; line: string }
   /** About how long it takes. */
   minutes?: number
-  /** Shown on the Build tab but not playable yet. */
+  /** Shown on the Build tab but not playable yet. Every Pro lab is, while Pro is locked (see src/release.ts). */
   soon?: boolean
   /** The Learn episode it follows on the map: the lab is offered right after that episode. */
   after?: string
 }
 
-export const LABS: LabMeta[] = [
+const ALL_LABS: LabMeta[] = [
   {
     id: 'camera',
     number: 1,
@@ -281,6 +282,9 @@ export const LABS: LabMeta[] = [
     built: 'built an agent that plans, uses tools and checks its own work',
   },
 ]
+
+/** Every lab. Pro labs are shown but not playable while Pro is locked on the live site. */
+export const LABS: LabMeta[] = ALL_LABS.map((l) => (PRO_LOCKED && l.tier === 'pro' ? { ...l, soon: true } : l))
 
 export const RUNS_ON: Record<RunsOn, { icon: string; label: string; long: string }> = {
   device: {

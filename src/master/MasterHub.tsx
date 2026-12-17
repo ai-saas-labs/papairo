@@ -8,6 +8,7 @@ import { liveStreak, type Progress } from '../state/progress'
 import { BOSSES, BELTS, HEARTS, beltFor, type Boss } from './bosses'
 import { PassportCard } from './Passport'
 import { DeepSection } from './DeepDives'
+import { TRACKS, deepById } from './deepdives'
 
 type Props = {
   progress: Progress
@@ -19,7 +20,15 @@ type Props = {
   onBuild: () => void
   /** Someone tapped a Master feature that is not built yet and said they want it. */
   onWant: (feature: string) => void
+  /**
+   * Master is paid and not released on the live site yet (see src/release.ts). Everything still shows, so people can
+   * see what is coming, but every tap opens "we'll email you when Master opens" instead of the feature.
+   */
+  locked?: boolean
 }
+
+/** What a locked tap was on, for the "coming soon" sheet. */
+type Peek = { id: string; emoji: string; kind: string; title: string; text: string }
 
 const NEXT_UP = [
   { id: 'ask_papi', emoji: '🦉', title: 'Ask Papi', text: 'Stuck on an idea? Ask Papi anything about what you learned, in plain words.' },
@@ -35,8 +44,32 @@ export function Stars({ n, of = HEARTS }: { n: number; of?: number }) {
   )
 }
 
-export function MasterHub({ progress, onOpen, onPassport, onTrack, onDeep, onLearn, onBuild, onWant }: Props) {
+export function MasterHub({ progress, onOpen: playBoss, onPassport: openPassport, onTrack: openTrack, onDeep: playDeep, onLearn, onBuild, onWant, locked: masterLocked = false }: Props) {
   const [locked, setLocked] = useState<Boss | null>(null)
+  const [peek, setPeek] = useState<Peek | null>(null)
+  const look = (p: Peek) => {
+    onWant(p.id)
+    setPeek(p)
+  }
+  const onOpen = (id: string) => {
+    const b = BOSSES.find((x) => x.id === id)!
+    if (!masterLocked) return playBoss(id)
+    look({ id: `boss_${id}`, emoji: b.emoji, kind: `Boss round · Part ${partFor(b).number}`, title: b.title, text: `You are the ${b.role}. A real job scenario that tests everything in “${partFor(b).title}”. ${HEARTS} hearts, no second tries.` })
+  }
+  const onPassport = () =>
+    masterLocked
+      ? look({ id: 'passport', emoji: '🛂', kind: 'AI Passport', title: 'Your AI Passport and certificate', text: 'Collect a stamp for every part you finish, every lab you build and every boss you beat. Then get a certificate with your name on it, ready to share.' })
+      : openPassport()
+  const onTrack = (id: string) => {
+    const t = TRACKS.find((x) => x.id === id)
+    if (!masterLocked || !t) return openTrack(id)
+    look({ id: `track_${id}`, emoji: t.emoji, kind: 'Deep dives', title: t.title, text: `${t.blurb} ${t.topics.length} short episodes that go further than Learn.` })
+  }
+  const onDeep = (id: string) => {
+    if (!masterLocked) return playDeep(id)
+    const ep = deepById(id)!
+    look({ id: `deep_${id}`, emoji: '🤿', kind: 'Deep dive', title: ep.title, text: ep.tagline })
+  }
   const [soon, setSoon] = useState<(typeof NEXT_UP)[number] | null>(null)
   const [wanted, setWanted] = useState<string[]>([])
 
@@ -85,6 +118,15 @@ export function MasterHub({ progress, onOpen, onPassport, onTrack, onDeep, onLea
         </div>
       </section>
 
+      {masterLocked && (
+        <div className="master-preview">
+          <span aria-hidden>🔒</span>
+          <p>
+            <strong className="foil-text">Master opens soon.</strong> Look around: this is what is coming. Tap anything to get an email the day it opens.
+          </p>
+        </div>
+      )}
+
       <DeepSection progress={progress} onTrack={onTrack} onPlay={onDeep} />
 
       <h2 className="master-h">Your AI Passport</h2>
@@ -103,7 +145,7 @@ export function MasterHub({ progress, onOpen, onPassport, onTrack, onDeep, onLea
             <li key={b.id}>
               <button
                 className={`lab-card boss-card ${best ? 'boss-card--done' : ''} ${ready ? '' : 'boss-card--early'}`}
-                onClick={() => (ready || best ? onOpen(b.id) : setLocked(b))}
+                onClick={() => (masterLocked || ready || best ? onOpen(b.id) : setLocked(b))}
               >
                 <span className="lab-card-emoji">{b.emoji}</span>
                 <span className="lab-card-text">
@@ -168,6 +210,22 @@ export function MasterHub({ progress, onOpen, onPassport, onTrack, onDeep, onLea
               }}
             >
               Try the boss anyway
+            </button>
+          </div>
+        </Sheet>
+      )}
+
+      {peek && (
+        <Sheet onClose={() => setPeek(null)} label={`${peek.title} is coming soon`}>
+          <div className="peek">
+            <span className="peek-emoji">{peek.emoji}</span>
+            <small>Master · {peek.kind} · coming soon</small>
+            <h2>{peek.title}</h2>
+            <p>{peek.text}</p>
+            <p className="peek-soon">🔒 Master is not open yet. Leave your email and we will tell you the day it opens.</p>
+            <NotifyForm source={`master_${peek.id}`.slice(0, 40)} title="Email me when Master opens" done="📬 You're on the list. We'll email you when Master opens." />
+            <button className="btn-link" onClick={() => setPeek(null)}>
+              Back to Master
             </button>
           </div>
         </Sheet>

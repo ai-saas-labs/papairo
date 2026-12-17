@@ -5,19 +5,25 @@ import { NotifyForm } from '../components/NotifyForm'
 import { Logo } from '../components/Logo'
 import { liveStreak, type Progress } from '../state/progress'
 import { LABS, OPEN_LABS, RUNS_ON, type LabMeta } from './labs'
+import { PRO_LOCKED } from '../release'
 
 type Props = {
   progress: Progress
   onOpen: (id: string) => void
   onLearn: () => void
   onMaster: () => void
-  /** Someone tapped a lab that is coming soon and said they want it. */
+  /** Someone opened a lab that is coming soon. */
   onWant: (labId: string) => void
+  /** Open with this coming-soon lab's sheet showing (e.g. from a "Next, in Pro" link). */
+  peek?: string
 }
 
-export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props) {
-  const [soon, setSoon] = useState<LabMeta | null>(null)
-  const [wanted, setWanted] = useState<string[]>([])
+export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant, peek }: Props) {
+  const [soon, setSoon] = useState<LabMeta | null>(() => LABS.find((l) => l.id === peek && l.soon) ?? null)
+  const look = (lab: LabMeta) => {
+    onWant(lab.id)
+    setSoon(lab)
+  }
   const done = progress.labsDone.filter((id) => OPEN_LABS.some((l) => l.id === id)).length
   return (
     <div className="screen journey build-hub">
@@ -53,7 +59,7 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props)
         <section key={tier} className={`lab-group lab-group--${tier}`}>
           <h2 className="lab-group-title">
             {tier === 'free' ? '🆓 Free labs' : '✨ Pro labs'}
-            <small>{tier === 'free' ? 'Real AI that runs in your browser' : 'You work with a live AI model'}</small>
+            <small>{tier === 'free' ? 'Real AI that runs in your browser' : PRO_LOCKED ? 'Coming soon · tap one to see what you will build' : 'You work with a live AI model'}</small>
           </h2>
           <ol className="lab-list">
             {LABS.filter((l) => l.tier === tier).map((lab) => {
@@ -63,25 +69,27 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props)
                 <li key={lab.id}>
                   <button
                     className={`lab-card ${finished ? 'lab-card--done' : ''} ${lab.soon ? 'lab-card--soon' : ''} ${tier === 'pro' ? 'lab-card--pro' : ''}`}
-                    onClick={() => (lab.soon ? setSoon(lab) : onOpen(lab.id))}
+                    onClick={() => (lab.soon ? look(lab) : onOpen(lab.id))}
                     aria-label={lab.soon ? `Lab ${lab.number}: ${lab.title} (coming soon)` : undefined}
                   >
-                    <span className="lab-card-emoji">{lab.soon ? '🔒' : finished ? '⭐' : lab.emoji}</span>
+                    <span className="lab-card-emoji">
+                      {finished && !lab.soon ? '⭐' : lab.emoji}
+                      {lab.soon && <span className="lab-card-lock" aria-hidden>🔒</span>}
+                    </span>
                     <span className="lab-card-text">
                       <small>
                         Lab {lab.number} · {lab.pairs}
-                        {!lab.soon && lab.minutes ? ` · ${lab.minutes} min` : ''}
+                        {lab.minutes ? ` · ${lab.minutes} min` : ''}
                       </small>
                       <strong>{lab.title}</strong>
                       <em>{lab.tagline}</em>
                       {lab.brief && <span className="lab-card-learn">🎓 {lab.brief.learn}</span>}
-                      {lab.soon ? (
-                        <span className="runs-on runs-on--soon">⏳ Coming soon</span>
-                      ) : (
+                      <span className="lab-card-tags">
                         <span className={`runs-on runs-on--${lab.runsOn}`} title={r.long}>
                           {r.icon} {r.label}
                         </span>
-                      )}
+                        {lab.soon && <span className="runs-on runs-on--soon">⏳ Coming soon</span>}
+                      </span>
                     </span>
                     {!lab.soon && (
                       <span className="continue-go" aria-hidden>
@@ -101,27 +109,35 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props)
       </footer>
       {soon && (
         <Sheet onClose={() => setSoon(null)} label={`${soon.title} is coming soon`}>
-          <div className="peek">
+          <div className="peek peek--lab">
             <span className="peek-emoji">{soon.emoji}</span>
-            <small>Lab {soon.number} · coming soon</small>
+            <small>
+              Lab {soon.number} · {soon.tier === 'pro' ? '✨ Pro' : 'Free'} · coming soon
+            </small>
             <h2>{soon.title}</h2>
             <p>{soon.tagline}</p>
-            {wanted.includes(soon.id) ? (
-              <>
-                <p className="peek-thanks">Thanks! Your vote is counted 💜</p>
-                <NotifyForm source={`soon_lab_${soon.id}`} title="Want an email when it opens?" />
-              </>
-            ) : (
-              <button
-                className="btn btn--gold btn--xl"
-                onClick={() => {
-                  onWant(soon.id)
-                  setWanted((w) => [...w, soon.id])
-                }}
-              >
-                👍 I want this lab
-              </button>
+            {soon.brief && (
+              <ul className="peek-steps">
+                <li>
+                  <b>🎓 You learn</b> {soon.brief.learn}
+                </li>
+                <li>
+                  <b>👀 Before</b> {soon.brief.before}
+                </li>
+                <li>
+                  <b>🛠️ You build</b> {soon.brief.build}
+                </li>
+                <li>
+                  <b>✅ After</b> {soon.brief.after}
+                </li>
+              </ul>
             )}
+            <p className="peek-soon">🔒 This lab is not open yet. Leave your email and we will tell you the day it opens.</p>
+            <NotifyForm
+              source={`soon_lab_${soon.id}`}
+              title="Email me when it opens"
+              done="📬 You're on the list. We'll email you when the Pro labs open."
+            />
             <button className="btn-link" onClick={() => setSoon(null)}>
               Back to building
             </button>

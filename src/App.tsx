@@ -28,6 +28,7 @@ import { Passport } from './master/Passport'
 import { DeepDone, TrackView, nextDeep } from './master/DeepDives'
 import { deepById, deepEpisodes, trackById, trackOf } from './master/deepdives'
 import { BOSSES, bossById } from './master/bosses'
+import { PRO_LOCKED } from './release'
 
 const LAB_VIEWS: Record<string, (p: LabProps) => React.ReactElement> = {
   camera: CameraLab,
@@ -50,7 +51,8 @@ type View =
   | { name: 'journey' }
   | { name: 'lesson'; id: string }
   | { name: 'levelup'; id: string; xp: number; replay: boolean }
-  | { name: 'build' }
+  /** `peek`: open with this coming-soon lab's sheet showing. */
+  | { name: 'build'; peek?: string }
   /** `from`: the Build tab, or a stop on the Learn path (then the lab returns to the path). */
   | { name: 'lab'; id: string; started: boolean; from: 'build' | 'path' }
   | { name: 'labdone'; id: string; facts: string[]; xp: number; from: 'build' | 'path' }
@@ -99,8 +101,16 @@ export default function App() {
   }
 
   const openLab = (id: string, from: 'build' | 'path') => {
+    // A lab that is not open yet (a Pro lab on the live site) never opens: show its "coming soon" sheet on the Build tab.
+    if (labById(id).soon) return setView({ name: 'build', peek: id })
     track('lab_start', { lab: id, replay: progress.labsDone.includes(id), from })
     setView({ name: 'lab', id, started: false, from })
+  }
+
+  // Master is paid and not released on the live site: its hub is a look-only preview, and nothing in it opens.
+  if (PRO_LOCKED && (['boss', 'passport', 'track', 'deep', 'deepdone'] as View['name'][]).includes(view.name)) {
+    setView({ name: 'master' })
+    return null
   }
 
   if (view.name === 'lesson') {
@@ -164,7 +174,7 @@ export default function App() {
         onNext={next ? () => open(next.id, 'next') : null}
         onHome={() => setView({ name: 'journey' })}
         onBoss={
-          boss
+          boss && !PRO_LOCKED
             ? () => {
                 track('boss_offer_tap', { boss: boss.id, from: 'part_complete' })
                 setView({ name: 'boss', id: boss.id })
@@ -192,6 +202,7 @@ export default function App() {
         onLearn={() => setView({ name: 'journey' })}
         onBuild={() => setView({ name: 'build' })}
         onWant={(feature) => track('interest', { feature: `master_${feature}` })}
+        locked={PRO_LOCKED}
       />
     )
 
@@ -262,7 +273,9 @@ export default function App() {
   if (view.name === 'build')
     return (
       <BuildHub
+        key={view.peek ?? ''}
         progress={progress}
+        peek={view.peek}
         onOpen={(id) => openLab(id, 'build')}
         onLearn={() => setView({ name: 'journey' })}
         onMaster={() => {
@@ -276,7 +289,10 @@ export default function App() {
   if (view.name === 'lab') {
     const lab = labById(view.id)
     const back = () => setView(view.from === 'path' ? { name: 'journey' } : { name: 'build' })
-    if (lab.soon) return null
+    if (lab.soon) {
+      setView({ name: 'build', peek: lab.id })
+      return null
+    }
     if (lab.brief && !view.started)
       return (
         <LabBrief

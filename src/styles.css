@@ -629,8 +629,21 @@ p { margin: 0; }
 .runs-on--live { background: var(--lavender); color: var(--indigo); }
 .runs-on--soon { background: var(--lavender); color: var(--ink-2); }
 .lab-card--soon { background: #f6f4fd; box-shadow: 0 0 0 2px var(--lavender), 0 5px 0 0 var(--lavender); }
-.lab-card--soon .lab-card-text strong, .lab-card--soon .lab-card-text em { color: var(--ink-3); }
-.lab-card--soon .lab-card-emoji { background: var(--white); }
+.lab-card--soon .lab-card-text em { color: var(--ink-2); }
+.lab-card-emoji { position: relative; }
+.lab-card-lock { position: absolute; right: -6px; bottom: -6px; font-size: 14px; width: 24px; height: 24px; display: grid; place-items: center; background: var(--white); border-radius: 99px; box-shadow: 0 0 0 2px var(--lavender-2); }
+.lab-card-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* A locked lab or Master feature: what it is, and an email box for when it opens. */
+.sheet { max-height: 92vh; overflow-y: auto; }
+.peek-steps { list-style: none; margin: 0 0 6px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; text-align: left; background: var(--white); border-radius: 18px; box-shadow: 0 0 0 2px var(--lavender); max-width: 420px; }
+.peek-steps li { font-weight: 700; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.peek-steps b { display: block; font-weight: 900; font-size: 12px; color: var(--indigo); }
+.peek .peek-soon { font-size: 15px; color: var(--ink); margin: 4px 0 2px; }
+.master-preview { display: flex; align-items: center; gap: 12px; margin: 16px 0 4px; padding: 14px 16px; border-radius: 20px; text-align: left; background: rgba(255, 255, 255, 0.06); box-shadow: inset 0 0 0 1px var(--hair-2); }
+.master-preview span { font-size: 26px; }
+.master-preview p { margin: 0; font-weight: 700; font-size: 14px; line-height: 1.4; }
+.master-preview .btn { flex-shrink: 0; padding: 10px 14px; font-size: 14px; }
 
 /* ============ Build: lab frame ============ */
 .screen.lab { padding-bottom: 0; }

@@ -61,7 +61,7 @@ Code lives in `src/build/`: `BuildHub.tsx` (the Build tab), `LabShell.tsx` (the 
 
 ### Switching on the live model (labs 4, 5 and 6)
 
-Lab 4 is open on every branch except `main`, where it stays "coming soon" while it is in review (`inReview` in `src/build/labs.ts`, which reads the branch Vercel builds). Delete its `soon: inReview` line to release it. Labs 5 and 6 are built but hidden behind "coming soon": remove `soon: true` from them in `src/build/labs.ts` to open them.
+Pro labs (6 to 11) and the whole Master section are paid and not released yet. On the live site (Vercel builds of `main`) they show as tiles people can look at, and tapping one offers an email signup instead of opening it. Every other branch, and local dev, can play them for review. `PRO_LOCKED` in `src/release.ts` controls the site, and `api/llm.ts` refuses every request on production and on `main`. To release Pro: set `PRO_LOCKED` to false and set `PAPAIRO_PRO=open` in the Vercel project.
 
 `api/llm.ts` is a Vercel Function that relays to Claude with limits (size caps, max tokens, a per-instance rate limit).
 The browser builds every prompt and runs every tool, so learners see exactly what is sent.
