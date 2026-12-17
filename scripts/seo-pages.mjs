@@ -302,7 +302,7 @@ pages.push({
 pages.push({
   path: '/practice-ai/',
   title: 'Practice AI Hands-On: Free Interactive AI Labs | Papairo',
-  description: 'Practice AI hands-on: teach your webcam, catch overfitting, count tokens and map word meanings in your browser. Free labs, plus Pro labs with a live AI.',
+  description: 'Practice AI hands-on: teach your webcam, write with a tiny AI, count tokens and map word meanings in your browser. Free labs, plus Pro labs with a live AI.',
   h1: 'Practice AI by building it',
   lede: 'Reading about AI only goes so far. In every Papairo lab you see a problem first, build the fix yourself, then see the difference. Free labs run real models in your browser. Pro labs let you work with a live AI.',
   pose: 'building',
@@ -383,7 +383,7 @@ pages.push({
       <li><strong>No accounts, no setup.</strong> Learners open papairo.com and start. Nothing to install, no emails to collect.</li>
       <li><strong>Short enough for any lesson.</strong> Use one episode as a warm-up, or a whole part as a lesson.</li>
       <li><strong>Clear outcomes.</strong> Every episode names the skill it leaves behind, so you can check understanding with one question.</li>
-      <li><strong>Hands-on.</strong> The free labs let a class teach a webcam, train a voice model, spot overfitting, count tokens and map word meanings.</li>
+      <li><strong>Hands-on.</strong> The free labs let a class teach a webcam, train a voice model, write with a tiny language model, count tokens and map word meanings.</li>
       <li><strong>Honest.</strong> Nothing is faked: the small models in the labs are real, and their numbers are real.</li>
     </ul>
   </section>
