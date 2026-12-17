@@ -38,7 +38,7 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props)
       <section className="hero hero--build">
         <div className="hero-text">
           <p className="hero-hi">Build what you learn</p>
-          <p className="hero-level">Short hands-on labs. One small step at a time, and you do every step yourself.</p>
+          <p className="hero-level">You build it, then you see it work. Every lab teaches one idea by doing.</p>
           <div className="part-progress" role="progressbar" aria-valuemin={0} aria-valuemax={OPEN_LABS.length} aria-valuenow={done} aria-label="Labs finished">
             <div className="part-progress-fill" style={{ width: `${(done / OPEN_LABS.length) * 100}%` }} />
           </div>
@@ -49,46 +49,55 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props)
         <Papi pose="building" size={108} />
       </section>
 
-      <ol className="lab-list">
-        {LABS.map((lab) => {
-          const finished = progress.labsDone.includes(lab.id)
-          const r = RUNS_ON[lab.runsOn]
-          return (
-            <li key={lab.id}>
-              <button
-                className={`lab-card ${finished ? 'lab-card--done' : ''} ${lab.soon ? 'lab-card--soon' : ''}`}
-                onClick={() => (lab.soon ? setSoon(lab) : onOpen(lab.id))}
-                aria-label={lab.soon ? `Lab ${lab.number}: ${lab.title} (coming soon)` : undefined}
-              >
-                <span className="lab-card-emoji">{lab.soon ? '🔒' : finished ? '⭐' : lab.emoji}</span>
-                <span className="lab-card-text">
-                  <small>
-                    Lab {lab.number} · {lab.pairs}
-                    {!lab.soon && lab.minutes ? ` · ${lab.minutes} min` : ''}
-                  </small>
-                  <strong>{lab.title}</strong>
-                  <em>{lab.tagline}</em>
-                  {lab.soon ? (
-                    <span className="runs-on runs-on--soon">⏳ Coming soon</span>
-                  ) : (
-                    <span className={`runs-on runs-on--${lab.runsOn}`} title={r.long}>
-                      {r.icon} {r.label}
+      {(['free', 'pro'] as const).map((tier) => (
+        <section key={tier} className={`lab-group lab-group--${tier}`}>
+          <h2 className="lab-group-title">
+            {tier === 'free' ? '🆓 Free labs' : '✨ Pro labs'}
+            <small>{tier === 'free' ? 'Real AI that runs in your browser' : 'You work with a live AI model'}</small>
+          </h2>
+          <ol className="lab-list">
+            {LABS.filter((l) => l.tier === tier).map((lab) => {
+              const finished = progress.labsDone.includes(lab.id)
+              const r = RUNS_ON[lab.runsOn]
+              return (
+                <li key={lab.id}>
+                  <button
+                    className={`lab-card ${finished ? 'lab-card--done' : ''} ${lab.soon ? 'lab-card--soon' : ''} ${tier === 'pro' ? 'lab-card--pro' : ''}`}
+                    onClick={() => (lab.soon ? setSoon(lab) : onOpen(lab.id))}
+                    aria-label={lab.soon ? `Lab ${lab.number}: ${lab.title} (coming soon)` : undefined}
+                  >
+                    <span className="lab-card-emoji">{lab.soon ? '🔒' : finished ? '⭐' : lab.emoji}</span>
+                    <span className="lab-card-text">
+                      <small>
+                        Lab {lab.number} · {lab.pairs}
+                        {!lab.soon && lab.minutes ? ` · ${lab.minutes} min` : ''}
+                      </small>
+                      <strong>{lab.title}</strong>
+                      <em>{lab.tagline}</em>
+                      {lab.brief && <span className="lab-card-learn">🎓 {lab.brief.learn}</span>}
+                      {lab.soon ? (
+                        <span className="runs-on runs-on--soon">⏳ Coming soon</span>
+                      ) : (
+                        <span className={`runs-on runs-on--${lab.runsOn}`} title={r.long}>
+                          {r.icon} {r.label}
+                        </span>
+                      )}
                     </span>
-                  )}
-                </span>
-                {!lab.soon && (
-                  <span className="continue-go" aria-hidden>
-                    ▶
-                  </span>
-                )}
-              </button>
-            </li>
-          )
-        })}
-      </ol>
+                    {!lab.soon && (
+                      <span className="continue-go" aria-hidden>
+                        ▶
+                      </span>
+                    )}
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+      ))}
       <footer className="foot">
         <NotifyForm source="build_footer" />
-        <p className="foot-note">Labs 1 and 2 run fully on your device. Lab 3 downloads a small open model once, then runs on your device too. Lab 4 sends your prompts to a live AI model, and shows you exactly what is sent.</p>
+        <p className="foot-note">Free labs run on your device: your camera, voice and writing never leave it. Pro labs talk to a live AI model (Claude, by Anthropic), and always show you exactly what is sent.</p>
       </footer>
       {soon && (
         <Sheet onClose={() => setSoon(null)} label={`${soon.title} is coming soon`}>

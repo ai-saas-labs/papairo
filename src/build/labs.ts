@@ -3,6 +3,9 @@ import type { Pose } from '../content/types'
 /** Where a lab's work actually happens. Shown on every lab card, so nothing feels like a trick. */
 export type RunsOn = 'device' | 'download' | 'live'
 
+/** Free labs run in the browser at no cost. Pro labs talk to a live AI model. */
+export type Tier = 'free' | 'pro'
+
 export type LabMeta = {
   id: string
   number: number
@@ -13,21 +16,22 @@ export type LabMeta = {
   /** The Learn part it puts into practice. */
   pairs: string
   runsOn: RunsOn
+  tier: Tier
   pose: Pose
   /** What you walk away having built. Starts with a verb, reads after "You…". */
   built: string
   /** The words the learner owns after this lab, shown on the finish screen. */
   terms?: string[]
-  /** Shown before the lab starts, so the learner knows what to look for. Plain English, no jargon. */
+  /** Shown before the lab starts. Plain words, short. */
   brief?: {
-    /** The one question this lab answers. */
-    question: string
-    /** The idea to hold in mind while playing. */
-    idea: string
-    /** What the learner will do, in order. */
-    steps: { emoji: string; text: string }[]
-    /** The one thing to keep an eye on. */
-    watch: string
+    /** "You will learn…": the one thing this lab teaches, in a sentence. */
+    learn: string
+    /** What happens before you build anything: the problem you see with your own eyes. */
+    before: string
+    /** What you build with your own hands. */
+    build: string
+    /** What you try again afterwards, to see the difference you made. */
+    after: string
   }
   /** About how long it takes. */
   minutes?: number
@@ -39,124 +43,214 @@ export type LabMeta = {
 
 export const LABS: LabMeta[] = [
   {
-    id: 'teach',
+    id: 'camera',
     number: 1,
-    title: 'Teach a machine',
-    emoji: '📬',
-    tagline: 'Teach Papi to spot spam with your own examples. Then catch its mistake and fix it.',
-    terms: ['Training data', 'Model', 'Prediction', 'Bias in data'],
+    title: 'Teach your camera',
+    emoji: '📷',
+    tagline: 'Teach your webcam to tell thumbs up from thumbs down, with your own examples.',
+    terms: ['Training data', 'Training', 'Prediction', 'Varied examples'],
     brief: {
-      question: 'How can a machine learn something that nobody programmed into it?',
-      idea: 'Normal software follows rules that a person wrote. AI is different. You show it examples with the right answer, and it finds the pattern by itself.',
-      steps: [
-        { emoji: '🏷️', text: 'Teach: label 8 messages as spam or friend' },
-        { emoji: '🔍', text: 'Test: see how Papi judges messages it has never seen' },
-        { emoji: '🩹', text: 'Fix: catch Papi’s mistake and repair it with better examples' },
-      ],
-      watch: 'Keep an eye on Papi’s notebook. Everything Papi knows comes from the examples you give it, and nothing else.',
+      learn: 'How an AI learns from examples, and why more varied examples make it smarter.',
+      before: 'Papi looks through your camera and guesses at random. It knows nothing yet.',
+      build: 'You show it thumbs up and thumbs down, then press Train.',
+      after: 'It guesses right, live. Then you try the other hand and see what happens.',
+    },
+    minutes: 5,
+    pairs: 'Part 1 · What is AI?',
+    after: 'how-machines-learn',
+    runsOn: 'download',
+    tier: 'free',
+    pose: 'learning',
+    built: 'trained a real image model on your own examples, found where it failed, and fixed it with more variety',
+  },
+  {
+    id: 'voice',
+    number: 2,
+    title: 'Teach it your voice',
+    emoji: '🎙️',
+    tagline: 'Record two words, then steer Papi in a tiny game with your voice.',
+    terms: ['Sound as numbers', 'Features', 'Classifier'],
+    brief: {
+      learn: 'That sound turns into numbers, and an AI can learn the pattern of your words.',
+      before: 'You say “go” to Papi. Nothing happens. It cannot hear words yet.',
+      build: 'You record “go” and “stop” a few times each, and see each word as a picture of numbers.',
+      after: 'You steer Papi in a little game, using only your voice.',
     },
     minutes: 4,
     pairs: 'Part 1 · What is AI?',
-    after: 'how-machines-learn',
+    after: 'what-is-a-model',
     runsOn: 'device',
-    pose: 'learning',
-    built: 'trained a spam filter from examples, found its blind spot, and fixed it with better data',
+    tier: 'free',
+    pose: 'excited',
+    built: 'taught a computer to recognise your own spoken words, and played a game with your voice',
   },
   {
-    id: 'knobs',
-    number: 2,
-    title: 'Tune the knobs',
-    emoji: '🍕',
-    tagline: 'Find pizza prices by turning two knobs. Then watch Papi learn to turn them alone.',
-    terms: ['Weights', 'Training', 'Gradient descent', 'Learning rate'],
+    id: 'trick',
+    number: 3,
+    title: 'Trick the AI',
+    emoji: '🪄',
+    tagline: 'Show a real image AI everyday things, then try to fool it.',
+    terms: ['Image recognition', 'Confidence', 'Patterns, not meaning'],
     brief: {
-      question: 'What is really inside an AI, and what does “training” change?',
-      idea: 'Inside an AI there are only numbers, like knobs on a machine. When the knobs are set well, the answers come out right. Training is how the machine finds those settings by itself.',
-      steps: [
-        { emoji: '🎛️', text: 'Turn two knobs by hand until Papi’s pizza prices match the receipts' },
-        { emoji: '🤖', text: 'Watch Papi turn the knobs alone: guess, check, nudge' },
-        { emoji: '🦘', text: 'Try nudges that are too small and too big' },
-      ],
-      watch: 'Keep an eye on the knobs. When they move, the guesses move. Learning is nothing more than that.',
+      learn: 'That an image AI sees patterns, not meaning, so it can be confidently wrong.',
+      before: 'You show a real image AI a few things around you. It names them, with a score.',
+      build: 'You hunt for tricks: hide part of it, turn it, change the light.',
+      after: 'You catch the AI being sure and wrong, and Papi explains why it happened.',
+    },
+    minutes: 5,
+    pairs: 'Part 2 · Inside the AI brain',
+    after: 'how-ai-sees',
+    runsOn: 'download',
+    tier: 'free',
+    pose: 'investigating',
+    built: 'fooled a real image AI, and learned why it got fooled',
+  },
+  {
+    id: 'autocomplete',
+    number: 4,
+    title: 'Your own autocomplete',
+    emoji: '⌨️',
+    tagline: 'Build a phone-style keyboard that guesses your next word from your own writing.',
+    terms: ['Next-word prediction', 'Patterns in text', 'More data, better guesses'],
+    brief: {
+      learn: 'How an AI guesses the next word, using patterns it found in text. Chatbots work the same way, just much bigger.',
+      before: 'You type, and the keyboard suggests nothing. It has read no text yet.',
+      build: 'You give it your own writing to read, and it counts which word comes after which.',
+      after: 'It finishes your sentences in your style. Add more text, and it gets better.',
     },
     minutes: 4,
-    pairs: 'Deep dive · Inside the AI brain',
-    after: 'weights-parameters',
+    pairs: 'Part 3 · How ChatGPT-style AI works',
+    after: 'what-is-an-llm',
     runsOn: 'device',
-    pose: 'building',
-    built: 'tuned a model by hand, then watched it train itself: guess, check, nudge',
-  },
-  {
-    id: 'tokens',
-    number: 3,
-    title: 'Tokens and temperature',
-    emoji: '🎲',
-    tagline: 'Chop your name into tokens, then write a story with a real language model, one token at a time.',
-    terms: ['Token', 'Next-token prediction', 'Temperature'],
-    brief: {
-      question: 'How does a chatbot read your words and write its answer?',
-      idea: 'A chatbot does not read whole words or plan whole sentences. It cuts text into small pieces called tokens, then guesses the next piece, one at a time.',
-      steps: [
-        { emoji: '✂️', text: 'Chop your own name into tokens' },
-        { emoji: '🔮', text: 'Guess the next token, then pick tokens to write a story' },
-        { emoji: '🌡️', text: 'Turn the temperature down and up, and see the writing change' },
-      ],
-      watch: 'Keep an eye on the chances. The model never “knows” the next word. It gives every option a chance and picks one.',
-    },
-    minutes: 6,
-    pairs: 'Part 2 · How ChatGPT-style AI works',
-    after: 'tokens',
-    runsOn: 'download',
+    tier: 'free',
     pose: 'curious',
-    built: 'explored how a language model reads and writes, one token at a time',
+    built: 'built a next-word predictor from your own writing, the same idea that powers chatbots',
   },
   {
-    id: 'prompts',
-    number: 4,
-    title: 'Prompt gym',
-    emoji: '🏋️',
-    tagline: 'Fix Papi’s prompts until a real AI passes every test. Three jobs, three tricks.',
-    terms: ['Test cases', 'Prompt engineering', 'Few-shot example', 'System prompt'],
+    id: 'chatbot',
+    number: 5,
+    title: 'Build your own chatbot',
+    emoji: '💬',
+    tagline: 'Give a real AI a job, a name and rules. Then a tricky customer tests it.',
+    terms: ['System prompt', 'Persona', 'Rules', 'Guardrails'],
     brief: {
-      question: 'Why does the same AI give great answers to some people and useless ones to others?',
-      idea: 'An AI can’t read your mind. It only sees your words, called the prompt. Say exactly what you want, show an example, and give it a role, and the answers change.',
-      steps: [
-        { emoji: '🧪', text: 'Run Papi’s vague prompt against 3 tests and watch it fail' },
-        { emoji: '✍️', text: 'Fix it until a code grader passes every answer' },
-        { emoji: '🎭', text: 'Two more jobs: show an example, then give the AI a role' },
-      ],
-      watch: 'Keep an eye on the red ✗ lines. Each one tells you exactly what to add to the prompt.',
+      learn: 'What a system prompt is: the hidden instructions that decide how a chatbot behaves.',
+      before: 'You chat with a plain AI. It answers anything, in any way, and knows nothing about your shop.',
+      build: 'You give it a job, a name, a personality and rules.',
+      after: 'You ask the same questions, and it stays in character. Then a tricky customer tries to break it.',
     },
-    minutes: 6,
-    pairs: 'Part 3 · Using AI well',
+    minutes: 7,
+    pairs: 'Part 4 · Using AI well',
     after: 'prompt-engineering',
     runsOn: 'live',
+    tier: 'pro',
+    pose: 'building',
+    built: 'built a chatbot with its own job, personality and rules, and defended it from a tricky customer',
+  },
+  {
+    id: 'madeup',
+    number: 6,
+    title: 'Catch it making things up',
+    emoji: '🕵️',
+    tagline: 'Ask a live AI trick questions, catch its made-up answers, then teach it to be honest.',
+    terms: ['Hallucination', 'Confidence is not truth', 'Honesty rules'],
+    brief: {
+      learn: 'What a hallucination is, and how the right instructions make an AI more honest.',
+      before: 'You ask trick questions. The AI answers them confidently, and some answers are made up.',
+      build: 'You write honesty rules, like “say I’m not sure”.',
+      after: 'You ask the same trick questions again, and judge the new answers yourself.',
+    },
+    minutes: 6,
+    pairs: 'Part 4 · Using AI well',
+    after: 'hallucinations',
+    runsOn: 'live',
+    tier: 'pro',
+    pose: 'investigating',
+    built: 'caught a live AI making things up, and wrote rules that made it more honest',
+  },
+  {
+    id: 'memory',
+    number: 7,
+    title: 'Make it remember',
+    emoji: '🧠',
+    tagline: 'Find out why a chatbot forgets you, then build it a memory.',
+    terms: ['Context window', 'Memory', 'Stateless'],
+    brief: {
+      learn: 'Why an AI forgets everything between chats, and how apps give it a memory.',
+      before: 'You tell the AI your name, start a new chat, and it has forgotten you.',
+      build: 'You build a memory box and choose what goes in it.',
+      after: 'You start a new chat, and now it remembers.',
+    },
+    minutes: 5,
+    pairs: 'Part 5 · AI with your own data',
+    after: 'why-ai-doesnt-know-your-data',
+    runsOn: 'live',
+    tier: 'pro',
     pose: 'thinking',
-    built: 'turned vague prompts into ones that pass a real AI grader, every time',
+    built: 'gave a live AI a memory, and saw exactly what it reads every time',
   },
   {
     id: 'notes',
-    soon: true,
-    number: 5,
-    title: 'Chat with your notes',
+    number: 8,
+    title: 'Ask my notes',
     emoji: '📚',
-    tagline: 'Paste a document and see chunks, retrieval, and answers with and without RAG.',
-    pairs: 'Part 4 · AI with your own data',
-    runsOn: 'download',
+    tagline: 'Make a live AI answer from your own notes, and show the line it used.',
+    terms: ['RAG', 'Chunks', 'Search', 'Grounded answer'],
+    brief: {
+      learn: 'How an AI answers from your own documents, and why that stops it from guessing.',
+      before: 'You ask about a school letter the AI has never seen. It guesses.',
+      build: 'You cut the letter into pieces, and build a search that finds the right piece.',
+      after: 'You ask again. It answers from your notes and highlights the line it used.',
+    },
+    minutes: 6,
+    pairs: 'Part 5 · AI with your own data',
+    after: 'what-is-rag',
+    runsOn: 'live',
+    tier: 'pro',
     pose: 'investigating',
-    built: 'built a small RAG pipeline: chunks, embeddings, search and grounded answers',
+    built: 'built a small RAG app: pieces, search, and answers that point to their source',
+  },
+  {
+    id: 'tools',
+    number: 9,
+    title: 'Give the AI tools',
+    emoji: '🧰',
+    tagline: 'Make your own tools, plug them into a live AI, and watch it decide to use them.',
+    terms: ['Tool', 'Tool call', 'MCP', 'Tool description'],
+    brief: {
+      learn: 'What a tool is, what MCP is, and how an AI decides when to use a tool.',
+      before: 'You ask about the time and your shop’s menu. The AI can’t know, so it says so or guesses.',
+      build: 'You make two tools by filling in a tool card: a name, what it does, and what it gives back.',
+      after: 'You ask the same questions. You watch the AI pick your tool, call it, and answer correctly.',
+    },
+    minutes: 7,
+    pairs: 'Part 6 · AI that takes action',
+    after: 'tool-use',
+    runsOn: 'live',
+    tier: 'pro',
+    pose: 'building',
+    built: 'built tools for a live AI, and watched it choose and call them on its own',
   },
   {
     id: 'agent',
-    soon: true,
-    number: 6,
-    title: 'Build Papi a helper',
+    number: 10,
+    title: 'Build a mini agent',
     emoji: '🤖',
-    tagline: 'Give an agent tools, watch it think, act and observe, then try to trick it.',
-    pairs: 'Part 5 · AI that takes action',
+    tagline: 'Give a live AI a goal and tools, then watch it think, act and check, step by step.',
+    terms: ['Agent', 'Agent loop', 'Goal', 'Self-check'],
+    brief: {
+      learn: 'What an AI agent is: a loop of think, use a tool, check, and repeat until the job is done.',
+      before: 'You ask a plain AI to plan a pizza party on a budget. It gives one guess and never checks it.',
+      build: 'You give it a goal, pick its tools, and add a “check your work” rule.',
+      after: 'You run it one step at a time, and watch it look things up, add the prices and fix its own plan.',
+    },
+    minutes: 7,
+    pairs: 'Part 6 · AI that takes action',
+    after: 'ai-agents',
     runsOn: 'live',
+    tier: 'pro',
     pose: 'excited',
-    built: 'built a tool-using agent, approved its every move, and defended it from a trick',
+    built: 'built an agent that plans, uses tools and checks its own work',
   },
 ]
 
@@ -168,13 +262,13 @@ export const RUNS_ON: Record<RunsOn, { icon: string; label: string; long: string
   },
   download: {
     icon: '📦',
-    label: 'Real model, downloads once',
-    long: 'A real open model downloads to your browser once, then runs on your device.',
+    label: 'Real AI, runs in your browser',
+    long: 'A small real AI model downloads to your browser once, then runs on your device. Nothing you show it leaves your device.',
   },
   live: {
     icon: '⚡',
-    label: 'Talks to a live AI model',
-    long: 'Your prompts go to a real large language model, and you see exactly what is sent.',
+    label: 'Live AI · Claude',
+    long: 'You talk to a real, live AI model (Claude, by Anthropic). You see exactly what is sent to it.',
   },
 }
 

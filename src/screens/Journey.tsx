@@ -280,7 +280,7 @@ export function Journey({ progress, onOpen, onOpenLab, onWantBuild, onBuild, onM
           <span>
             <small>New · Build</small>
             <strong>Build what you learn</strong>
-            <em>Hands-on labs: train your own classifier, tune a model's weights, and run a real language model in your browser.</em>
+            <em>Hands-on labs: teach your camera, build your own chatbot, give an AI tools.</em>
           </span>
         </button>
 
@@ -355,7 +355,7 @@ export function Journey({ progress, onOpen, onOpenLab, onWantBuild, onBuild, onM
           <span>
             <small>New · Build</small>
             <strong>Build what you learn</strong>
-            <em>Hands-on labs that run right in your browser.</em>
+            <em>Free and Pro hands-on labs: you build it, then see it work.</em>
           </span>
         </button>
 

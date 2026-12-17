@@ -204,7 +204,7 @@ pages.push({
     <ul class="ticks">
       <li><strong>One idea per episode.</strong> Each episode takes about a minute and ends with one thing you can now do, like “explain what a model is when you hear it in the news”.</li>
       <li><strong>You try it, then it gets a name.</strong> You sort, predict, drag a knob or train a tiny model first. The term arrives after you have felt it.</li>
-      <li><strong>Learn, then build.</strong> Parts pair with hands-on labs where you build the thing yourself: a spam filter, a model that tunes its own knobs, a story written by a real language model.</li>
+      <li><strong>Learn, then build.</strong> Parts pair with hands-on labs where you build the thing yourself: teach your camera to read hand signs, build a keyboard that guesses your next word, and, in Pro, build your own chatbot and give a live AI tools.</li>
       <li><strong>Start anywhere.</strong> New to AI? Start at episode 1. Know the basics? Jump to any part.</li>
     </ul>
   </section>
@@ -302,9 +302,9 @@ pages.push({
 pages.push({
   path: '/practice-ai/',
   title: 'Practice AI Hands-On: Free Interactive AI Labs | Papairo',
-  description: 'Practice AI hands-on: train a spam filter, tune a model with gradient descent and write with a real language model, right in your browser. Free labs.',
+  description: 'Practice AI hands-on: teach your webcam, train a voice model and build an autocomplete in your browser. Free labs, plus Pro labs with a live AI.',
   h1: 'Practice AI by building it',
-  lede: 'Reading about AI only goes so far. Papairo’s labs let you build the real thing in your browser, one small step at a time. The models are tiny but real, and every number on screen comes from them.',
+  lede: 'Reading about AI only goes so far. In every Papairo lab you see a problem first, build the fix yourself, then see the difference. Free labs run real models in your browser. Pro labs let you work with a live AI.',
   pose: 'building',
   body: `
   <section>
@@ -315,22 +315,23 @@ pages.push({
     <article class="step">
       <h3>${l.emoji} Lab ${l.number}: ${esc(l.title)}</h3>
       <p>${esc(l.tagline)}${l.minutes ? ` About ${l.minutes} minutes.` : ''}</p>
-      ${l.brief ? `<p><strong>The question:</strong> ${esc(l.brief.question)}</p><ol>${l.brief.steps.map((s) => `<li>${esc(s.text)}</li>`).join('')}</ol>` : ''}
+      ${l.tier === 'pro' ? '<p><small>Pro lab</small></p>' : '<p><small>Free lab</small></p>'}
+      ${l.brief ? `<p><strong>You will learn:</strong> ${esc(l.brief.learn)}</p><ol><li>${esc(l.brief.before)}</li><li>${esc(l.brief.build)}</li><li>${esc(l.brief.after)}</li></ol>` : ''}
       ${l.terms ? `<p><small>Words you will own afterwards: ${l.terms.map(esc).join(', ')}.</small></p>` : ''}
     </article>`,
       )
       .join('')}
-    <h3>Coming soon</h3>
-    <ul>${LABS.filter((l) => l.soon).map((l) => `<li><strong>${esc(l.title)}</strong>: ${esc(l.tagline)}</li>`).join('')}</ul>
+    ${LABS.some((l) => l.soon) ? `<h3>Coming soon</h3>
+    <ul>${LABS.filter((l) => l.soon).map((l) => `<li><strong>${esc(l.title)}</strong>: ${esc(l.tagline)}</li>`).join('')}</ul>` : ''}
   </section>
   <section>
     <h2>Practice in every episode, too</h2>
     <p>Each of the ${N} Learn episodes is practice, not reading: you answer quick questions, sort examples into groups, put steps in order, drag sliders, break sentences into tokens and predict the next word like a language model does.</p>
   </section>`,
   faq: [
-    ['How can I practice AI as a beginner?', 'Start by building tiny models whose insides you can see. In Papairo’s first lab you train a spam filter from 8 examples, test it, catch its mistake, and fix it with better data.'],
+    ['How can I practice AI as a beginner?', 'Start by building tiny models whose insides you can see. In Papairo’s first lab you teach your webcam to tell thumbs up from thumbs down, catch where it fails, and fix it with more varied examples.'],
     ['Do the AI labs need coding?', 'No. You build by labelling, dragging, picking and testing. The code runs for you in the browser.'],
-    ['Are the models in the labs real?', 'Yes. Lab 1 and 2 run real small models in your browser. Lab 3 downloads a real open language model (SmolLM2) once and runs it on your device.'],
+    ['Are the models in the labs real?', 'Yes. The free labs run real small models in your browser, on your own camera, voice and writing. The Pro labs talk to a live AI model, Claude by Anthropic.'],
   ],
 })
 
@@ -382,7 +383,7 @@ pages.push({
       <li><strong>No accounts, no setup.</strong> Learners open papairo.com and start. Nothing to install, no emails to collect.</li>
       <li><strong>Short enough for any lesson.</strong> Use one episode as a warm-up, or a whole part as a lesson.</li>
       <li><strong>Clear outcomes.</strong> Every episode names the skill it leaves behind, so you can check understanding with one question.</li>
-      <li><strong>Hands-on.</strong> The labs let a class train a spam filter, tune a model and write with a real language model.</li>
+      <li><strong>Hands-on.</strong> The free labs let a class teach a webcam, train a voice model and build an autocomplete.</li>
       <li><strong>Honest.</strong> Nothing is faked: the small models in the labs are real, and their numbers are real.</li>
     </ul>
   </section>

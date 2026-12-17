@@ -10,11 +10,15 @@ import { track } from './lib/track'
 import { BuildHub } from './build/BuildHub'
 import { LabBrief, LabDone } from './build/LabFrame'
 import { labAfter, labById } from './build/labs'
-import { TeachLab } from './build/labs/TeachLab'
-import { KnobsLab } from './build/labs/KnobsLab'
-import { TokenLab } from './build/labs/TokenLab'
-import { PromptGym } from './build/labs/PromptGym'
+import { CameraLab } from './build/labs/CameraLab'
+import { VoiceLab } from './build/labs/VoiceLab'
+import { TrickLab } from './build/labs/TrickLab'
+import { AutocompleteLab } from './build/labs/AutocompleteLab'
+import { ChatbotLab } from './build/labs/ChatbotLab'
+import { MadeUpLab } from './build/labs/MadeUpLab'
+import { MemoryLab } from './build/labs/MemoryLab'
 import { NotesLab } from './build/labs/NotesLab'
+import { ToolsLab } from './build/labs/ToolsLab'
 import { AgentLab } from './build/labs/AgentLab'
 import type { LabProps } from './build/labs/types'
 import { MasterHub } from './master/MasterHub'
@@ -25,11 +29,15 @@ import { deepById, deepEpisodes, trackById, trackOf } from './master/deepdives'
 import { BOSSES, bossById } from './master/bosses'
 
 const LAB_VIEWS: Record<string, (p: LabProps) => React.ReactElement> = {
-  teach: TeachLab,
-  knobs: KnobsLab,
-  tokens: TokenLab,
-  prompts: PromptGym,
+  camera: CameraLab,
+  voice: VoiceLab,
+  trick: TrickLab,
+  autocomplete: AutocompleteLab,
+  chatbot: ChatbotLab,
+  madeup: MadeUpLab,
+  memory: MemoryLab,
   notes: NotesLab,
+  tools: ToolsLab,
   agent: AgentLab,
 }
 const LAB_XP = 50

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Practice AI Hands-On: Free Interactive AI Labs | Papairo</title>
-  <meta name="description" content="Practice AI hands-on: train a spam filter, tune a model with gradient descent and write with a real language model, right in your browser. Free labs." />
+  <meta name="description" content="Practice AI hands-on: teach your webcam, train a voice model and build an autocomplete in your browser. Free labs, plus Pro labs with a live AI." />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://papairo.com/practice-ai/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -13,20 +13,20 @@
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Papairo" />
   <meta property="og:title" content="Practice AI Hands-On: Free Interactive AI Labs | Papairo" />
-  <meta property="og:description" content="Practice AI hands-on: train a spam filter, tune a model with gradient descent and write with a real language model, right in your browser. Free labs." />
+  <meta property="og:description" content="Practice AI hands-on: teach your webcam, train a voice model and build an autocomplete in your browser. Free labs, plus Pro labs with a live AI." />
   <meta property="og:url" content="https://papairo.com/practice-ai/" />
   <meta property="og:image" content="https://papairo.com/og-image.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Practice AI Hands-On: Free Interactive AI Labs | Papairo" />
-  <meta name="twitter:description" content="Practice AI hands-on: train a spam filter, tune a model with gradient descent and write with a real language model, right in your browser. Free labs." />
+  <meta name="twitter:description" content="Practice AI hands-on: teach your webcam, train a voice model and build an autocomplete in your browser. Free labs, plus Pro labs with a live AI." />
   <meta name="twitter:image" content="https://papairo.com/og-image.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/guide.css" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://papairo.com/#org","name":"Papairo","url":"https://papairo.com/","logo":"https://papairo.com/brand/papairo-logo.png"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Papairo","item":"https://papairo.com/"},{"@type":"ListItem","position":2,"name":"Practice AI by building it","item":"https://papairo.com/practice-ai/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How can I practice AI as a beginner?","acceptedAnswer":{"@type":"Answer","text":"Start by building tiny models whose insides you can see. In Papairo’s first lab you train a spam filter from 8 examples, test it, catch its mistake, and fix it with better data."}},{"@type":"Question","name":"Do the AI labs need coding?","acceptedAnswer":{"@type":"Answer","text":"No. You build by labelling, dragging, picking and testing. The code runs for you in the browser."}},{"@type":"Question","name":"Are the models in the labs real?","acceptedAnswer":{"@type":"Answer","text":"Yes. Lab 1 and 2 run real small models in your browser. Lab 3 downloads a real open language model (SmolLM2) once and runs it on your device."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://papairo.com/#org","name":"Papairo","url":"https://papairo.com/","logo":"https://papairo.com/brand/papairo-logo.png"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Papairo","item":"https://papairo.com/"},{"@type":"ListItem","position":2,"name":"Practice AI by building it","item":"https://papairo.com/practice-ai/"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How can I practice AI as a beginner?","acceptedAnswer":{"@type":"Answer","text":"Start by building tiny models whose insides you can see. In Papairo’s first lab you teach your webcam to tell thumbs up from thumbs down, catch where it fails, and fix it with more varied examples."}},{"@type":"Question","name":"Do the AI labs need coding?","acceptedAnswer":{"@type":"Answer","text":"No. You build by labelling, dragging, picking and testing. The code runs for you in the browser."}},{"@type":"Question","name":"Are the models in the labs real?","acceptedAnswer":{"@type":"Answer","text":"Yes. The free labs run real small models in your browser, on your own camera, voice and writing. The Pro labs talk to a live AI model, Claude by Anthropic."}}]}]}</script>
 </head>
 <body>
   <header class="top">
@@ -37,7 +37,7 @@
     <section class="hero">
       <div>
         <h1>Practice AI by building it</h1>
-        <p class="lede">Reading about AI only goes so far. Papairo’s labs let you build the real thing in your browser, one small step at a time. The models are tiny but real, and every number on screen comes from them.</p>
+        <p class="lede">Reading about AI only goes so far. In every Papairo lab you see a problem first, build the fix yourself, then see the difference. Free labs run real models in your browser. Pro labs let you work with a live AI.</p>
         
   <p class="cta"><a class="btn" href="/">Start learning AI, free</a><span>Free · No sign-up · About a minute an episode</span></p>
       </div>
@@ -48,25 +48,76 @@
     <h2>The labs</h2>
     
     <article class="step">
-      <h3>📬 Lab 1: Teach a machine</h3>
-      <p>Teach Papi to spot spam with your own examples. Then catch its mistake and fix it. About 4 minutes.</p>
-      <p><strong>The question:</strong> How can a machine learn something that nobody programmed into it?</p><ol><li>Teach: label 8 messages as spam or friend</li><li>Test: see how Papi judges messages it has never seen</li><li>Fix: catch Papi’s mistake and repair it with better examples</li></ol>
-      <p><small>Words you will own afterwards: Training data, Model, Prediction, Bias in data.</small></p>
+      <h3>📷 Lab 1: Teach your camera</h3>
+      <p>Teach your webcam to tell thumbs up from thumbs down, with your own examples. About 5 minutes.</p>
+      <p><small>Free lab</small></p>
+      <p><strong>You will learn:</strong> How an AI learns from examples, and why more varied examples make it smarter.</p><ol><li>Papi looks through your camera and guesses at random. It knows nothing yet.</li><li>You show it thumbs up and thumbs down, then press Train.</li><li>It guesses right, live. Then you try the other hand and see what happens.</li></ol>
+      <p><small>Words you will own afterwards: Training data, Training, Prediction, Varied examples.</small></p>
     </article>
     <article class="step">
-      <h3>🍕 Lab 2: Tune the knobs</h3>
-      <p>Find pizza prices by turning two knobs. Then watch Papi learn to turn them alone. About 4 minutes.</p>
-      <p><strong>The question:</strong> What is really inside an AI, and what does “training” change?</p><ol><li>Turn two knobs by hand until Papi’s pizza prices match the receipts</li><li>Watch Papi turn the knobs alone: guess, check, nudge</li><li>Try nudges that are too small and too big</li></ol>
-      <p><small>Words you will own afterwards: Weights, Training, Gradient descent, Learning rate.</small></p>
+      <h3>🎙️ Lab 2: Teach it your voice</h3>
+      <p>Record two words, then steer Papi in a tiny game with your voice. About 4 minutes.</p>
+      <p><small>Free lab</small></p>
+      <p><strong>You will learn:</strong> That sound turns into numbers, and an AI can learn the pattern of your words.</p><ol><li>You say “go” to Papi. Nothing happens. It cannot hear words yet.</li><li>You record “go” and “stop” a few times each, and see each word as a picture of numbers.</li><li>You steer Papi in a little game, using only your voice.</li></ol>
+      <p><small>Words you will own afterwards: Sound as numbers, Features, Classifier.</small></p>
     </article>
     <article class="step">
-      <h3>🎲 Lab 3: Tokens and temperature</h3>
-      <p>Chop your name into tokens, then write a story with a real language model, one token at a time. About 6 minutes.</p>
-      <p><strong>The question:</strong> How does a chatbot read your words and write its answer?</p><ol><li>Chop your own name into tokens</li><li>Guess the next token, then pick tokens to write a story</li><li>Turn the temperature down and up, and see the writing change</li></ol>
-      <p><small>Words you will own afterwards: Token, Next-token prediction, Temperature.</small></p>
+      <h3>🪄 Lab 3: Trick the AI</h3>
+      <p>Show a real image AI everyday things, then try to fool it. About 5 minutes.</p>
+      <p><small>Free lab</small></p>
+      <p><strong>You will learn:</strong> That an image AI sees patterns, not meaning, so it can be confidently wrong.</p><ol><li>You show a real image AI a few things around you. It names them, with a score.</li><li>You hunt for tricks: hide part of it, turn it, change the light.</li><li>You catch the AI being sure and wrong, and Papi explains why it happened.</li></ol>
+      <p><small>Words you will own afterwards: Image recognition, Confidence, Patterns, not meaning.</small></p>
     </article>
-    <h3>Coming soon</h3>
-    <ul><li><strong>Prompt gym</strong>: A failing prompt you fix until the grader passes it.</li><li><strong>Chat with your notes</strong>: Paste a document and see chunks, retrieval, and answers with and without RAG.</li><li><strong>Build Papi a helper</strong>: Give an agent tools, watch it think, act and observe, then try to trick it.</li></ul>
+    <article class="step">
+      <h3>⌨️ Lab 4: Your own autocomplete</h3>
+      <p>Build a phone-style keyboard that guesses your next word from your own writing. About 4 minutes.</p>
+      <p><small>Free lab</small></p>
+      <p><strong>You will learn:</strong> How an AI guesses the next word, using patterns it found in text. Chatbots work the same way, just much bigger.</p><ol><li>You type, and the keyboard suggests nothing. It has read no text yet.</li><li>You give it your own writing to read, and it counts which word comes after which.</li><li>It finishes your sentences in your style. Add more text, and it gets better.</li></ol>
+      <p><small>Words you will own afterwards: Next-word prediction, Patterns in text, More data, better guesses.</small></p>
+    </article>
+    <article class="step">
+      <h3>💬 Lab 5: Build your own chatbot</h3>
+      <p>Give a real AI a job, a name and rules. Then a tricky customer tests it. About 7 minutes.</p>
+      <p><small>Pro lab</small></p>
+      <p><strong>You will learn:</strong> What a system prompt is: the hidden instructions that decide how a chatbot behaves.</p><ol><li>You chat with a plain AI. It answers anything, in any way, and knows nothing about your shop.</li><li>You give it a job, a name, a personality and rules.</li><li>You ask the same questions, and it stays in character. Then a tricky customer tries to break it.</li></ol>
+      <p><small>Words you will own afterwards: System prompt, Persona, Rules, Guardrails.</small></p>
+    </article>
+    <article class="step">
+      <h3>🕵️ Lab 6: Catch it making things up</h3>
+      <p>Ask a live AI trick questions, catch its made-up answers, then teach it to be honest. About 6 minutes.</p>
+      <p><small>Pro lab</small></p>
+      <p><strong>You will learn:</strong> What a hallucination is, and how the right instructions make an AI more honest.</p><ol><li>You ask trick questions. The AI answers them confidently, and some answers are made up.</li><li>You write honesty rules, like “say I’m not sure”.</li><li>You ask the same trick questions again, and judge the new answers yourself.</li></ol>
+      <p><small>Words you will own afterwards: Hallucination, Confidence is not truth, Honesty rules.</small></p>
+    </article>
+    <article class="step">
+      <h3>🧠 Lab 7: Make it remember</h3>
+      <p>Find out why a chatbot forgets you, then build it a memory. About 5 minutes.</p>
+      <p><small>Pro lab</small></p>
+      <p><strong>You will learn:</strong> Why an AI forgets everything between chats, and how apps give it a memory.</p><ol><li>You tell the AI your name, start a new chat, and it has forgotten you.</li><li>You build a memory box and choose what goes in it.</li><li>You start a new chat, and now it remembers.</li></ol>
+      <p><small>Words you will own afterwards: Context window, Memory, Stateless.</small></p>
+    </article>
+    <article class="step">
+      <h3>📚 Lab 8: Ask my notes</h3>
+      <p>Make a live AI answer from your own notes, and show the line it used. About 6 minutes.</p>
+      <p><small>Pro lab</small></p>
+      <p><strong>You will learn:</strong> How an AI answers from your own documents, and why that stops it from guessing.</p><ol><li>You ask about a school letter the AI has never seen. It guesses.</li><li>You cut the letter into pieces, and build a search that finds the right piece.</li><li>You ask again. It answers from your notes and highlights the line it used.</li></ol>
+      <p><small>Words you will own afterwards: RAG, Chunks, Search, Grounded answer.</small></p>
+    </article>
+    <article class="step">
+      <h3>🧰 Lab 9: Give the AI tools</h3>
+      <p>Make your own tools, plug them into a live AI, and watch it decide to use them. About 7 minutes.</p>
+      <p><small>Pro lab</small></p>
+      <p><strong>You will learn:</strong> What a tool is, what MCP is, and how an AI decides when to use a tool.</p><ol><li>You ask about the time and your shop’s menu. The AI can’t know, so it says so or guesses.</li><li>You make two tools by filling in a tool card: a name, what it does, and what it gives back.</li><li>You ask the same questions. You watch the AI pick your tool, call it, and answer correctly.</li></ol>
+      <p><small>Words you will own afterwards: Tool, Tool call, MCP, Tool description.</small></p>
+    </article>
+    <article class="step">
+      <h3>🤖 Lab 10: Build a mini agent</h3>
+      <p>Give a live AI a goal and tools, then watch it think, act and check, step by step. About 7 minutes.</p>
+      <p><small>Pro lab</small></p>
+      <p><strong>You will learn:</strong> What an AI agent is: a loop of think, use a tool, check, and repeat until the job is done.</p><ol><li>You ask a plain AI to plan a pizza party on a budget. It gives one guess and never checks it.</li><li>You give it a goal, pick its tools, and add a “check your work” rule.</li><li>You run it one step at a time, and watch it look things up, add the prices and fix its own plan.</li></ol>
+      <p><small>Words you will own afterwards: Agent, Agent loop, Goal, Self-check.</small></p>
+    </article>
+    
   </section>
   <section>
     <h2>Practice in every episode, too</h2>
@@ -75,9 +126,9 @@
     
   <section>
     <h2>Questions people ask</h2>
-    <details><summary>How can I practice AI as a beginner?</summary><p>Start by building tiny models whose insides you can see. In Papairo’s first lab you train a spam filter from 8 examples, test it, catch its mistake, and fix it with better data.</p></details>
+    <details><summary>How can I practice AI as a beginner?</summary><p>Start by building tiny models whose insides you can see. In Papairo’s first lab you teach your webcam to tell thumbs up from thumbs down, catch where it fails, and fix it with more varied examples.</p></details>
     <details><summary>Do the AI labs need coding?</summary><p>No. You build by labelling, dragging, picking and testing. The code runs for you in the browser.</p></details>
-    <details><summary>Are the models in the labs real?</summary><p>Yes. Lab 1 and 2 run real small models in your browser. Lab 3 downloads a real open language model (SmolLM2) once and runs it on your device.</p></details>
+    <details><summary>Are the models in the labs real?</summary><p>Yes. The free labs run real small models in your browser, on your own camera, voice and writing. The Pro labs talk to a live AI model, Claude by Anthropic.</p></details>
   </section>
     <section class="end">
       <h2>Ready when you are</h2>
