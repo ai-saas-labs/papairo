@@ -61,7 +61,7 @@ Code lives in `src/build/`: `BuildHub.tsx` (the Build tab), `LabShell.tsx` (the 
 
 ### Switching on the live model (labs 4, 5 and 6)
 
-Lab 4 is open. Labs 5 and 6 are built but hidden behind "coming soon": remove `soon: true` from them in `src/build/labs.ts` to open them.
+Lab 4 is open on every branch except `main`, where it stays "coming soon" while it is in review (`inReview` in `src/build/labs.ts`, which reads the branch Vercel builds). Delete its `soon: inReview` line to release it. Labs 5 and 6 are built but hidden behind "coming soon": remove `soon: true` from them in `src/build/labs.ts` to open them.
 
 `api/llm.ts` is a Vercel Function that relays to Claude with limits (size caps, max tokens, a per-instance rate limit).
 The browser builds every prompt and runs every tool, so learners see exactly what is sent.

@@ -27,5 +27,7 @@ function devApi(): Plugin {
 
 export default defineConfig({
   plugins: [react(), devApi()],
+  // The Git branch Vercel is building (empty locally). Labs still in review stay hidden on main: see `inReview` in src/build/labs.ts.
+  define: { __GIT_BRANCH__: JSON.stringify(process.env.VERCEL_GIT_COMMIT_REF ?? '') },
   base: './',
 })
