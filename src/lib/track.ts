@@ -4,6 +4,10 @@
  * Events go to PostHog (US Cloud) on the live site, and to any Plausible / Google Tag Manager script on the page.
  * Nothing is sent from `npm run dev` or localhost: there events are only logged to the console.
  *
+ * Consent: PostHog only loads after the visitor taps "OK" on the cookie banner (components/ConsentBanner.tsx).
+ * Until then events wait in memory, in this tab only; "No thanks" throws them away and nothing is ever sent.
+ * Vercel Web Analytics (main.tsx) is separate: it uses no cookies and counts page views only.
+ *
  * The PostHog project token below is PostHog's write-only public key, safe to ship in the browser.
  * Set VITE_POSTHOG_KEY in Vercel to point at another project.
  */
@@ -22,18 +26,58 @@ const POSTHOG_HOST = 'https://us.i.posthog.com'
 const isLocal = () => import.meta.env.DEV || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(window.location.hostname)
 
 let started = false
+let loading = false
 let ph: PostHog | null = null
-// Events fired while PostHog is still loading, sent once it is ready.
+// Events fired before PostHog is ready (still loading, or the visitor has not chosen yet). Kept in memory only;
+// sent once they say OK, dropped if they say No thanks.
 const queue: [string, Props][] = []
 
+export type Consent = 'yes' | 'no'
+const CONSENT_KEY = 'papairo.consent'
+
+/** The visitor's cookie choice, or null if they have not chosen yet. */
+export function getConsent(): Consent | null {
+  try {
+    const v = localStorage.getItem(CONSENT_KEY)
+    return v === 'yes' || v === 'no' ? v : null
+  } catch {
+    return null
+  }
+}
+
+/** Save the visitor's choice from the cookie banner, and start or stop PostHog to match. */
+export function setConsent(choice: Consent) {
+  try {
+    localStorage.setItem(CONSENT_KEY, choice)
+  } catch {
+    /* private mode: the choice lasts for this visit only */
+  }
+  if (choice === 'yes') {
+    if (ph) ph.opt_in_capturing()
+    else loadPostHog()
+  } else {
+    queue.length = 0
+    if (ph) {
+      ph.opt_out_capturing()
+      ph.stopSessionRecording()
+    }
+  }
+}
+
 /**
- * Start PostHog once, at app load. Pageviews, session replay and error tracking come with it.
- * PostHog is loaded in its own chunk after the app, so it never slows down the first screen.
+ * Start analytics once, at app load. PostHog (pageviews, session replay, error tracking) loads only once the
+ * visitor has said OK, in its own chunk after the app, so it never slows down the first screen.
  */
 export function startAnalytics() {
   if (started || isLocal()) return
   started = true
   visit()
+  if (getConsent() === 'yes') loadPostHog()
+}
+
+function loadPostHog() {
+  if (!started || ph || loading) return
+  loading = true
   import('posthog-js')
     .then(({ default: posthog }) => {
       init(posthog)
@@ -42,6 +86,9 @@ export function startAnalytics() {
     })
     .catch(() => {
       /* analytics must never break the app */
+    })
+    .finally(() => {
+      loading = false
     })
 }
 
@@ -79,10 +126,13 @@ function visit() {
 export function track(event: string, props: Props = {}) {
   const w = window as W
   try {
-    if (ph) ph.capture(event, props)
-    else if (started && queue.length < 100) queue.push([event, props])
-    w.plausible?.(event, { props })
-    w.dataLayer?.push({ event, ...props })
+    const ok = getConsent() === 'yes'
+    if (ph && ok) ph.capture(event, props)
+    else if (started && getConsent() !== 'no' && queue.length < 100) queue.push([event, props])
+    if (ok) {
+      w.plausible?.(event, { props })
+      w.dataLayer?.push({ event, ...props })
+    }
     if (import.meta.env.DEV) console.debug('[track]', event, props)
   } catch {
     /* analytics must never break the app */

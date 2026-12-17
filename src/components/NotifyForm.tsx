@@ -80,7 +80,16 @@ export function NotifyForm({
       </div>
       {/* Honeypot for bots: hidden from people and screen readers. */}
       <input className="notify-hp" tabIndex={-1} aria-hidden="true" autoComplete="off" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} />
-      {error ? <p className="notify-error" role="alert">{error}</p> : <p className="notify-note">{note}</p>}
+      {error ? (
+        <p className="notify-error" role="alert">{error}</p>
+      ) : (
+        <p className="notify-note">
+          {note}{' '}
+          <a className="notify-privacy" href="/privacy/" target="_blank" rel="noopener">
+            How we use your email
+          </a>
+        </p>
+      )}
     </form>
   )
 }
