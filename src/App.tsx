@@ -12,7 +12,7 @@ import { LabBrief, LabDone } from './build/LabFrame'
 import { labAfter, labById } from './build/labs'
 import { CameraLab } from './build/labs/CameraLab'
 import { VoiceLab } from './build/labs/VoiceLab'
-import { OverfitLab } from './build/labs/OverfitLab'
+import { NextWordLab } from './build/labs/NextWordLab'
 import { TokenLab } from './build/labs/TokenLab'
 import { WordMapLab } from './build/labs/WordMapLab'
 import { ChatbotLab } from './build/labs/ChatbotLab'
@@ -32,7 +32,7 @@ import { BOSSES, bossById } from './master/bosses'
 const LAB_VIEWS: Record<string, (p: LabProps) => React.ReactElement> = {
   camera: CameraLab,
   voice: VoiceLab,
-  overfit: OverfitLab,
+  nextword: NextWordLab,
   tokens: TokenLab,
   wordmap: WordMapLab,
   chatbot: ChatbotLab,
