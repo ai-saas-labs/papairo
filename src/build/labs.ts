@@ -37,6 +37,13 @@ export type LabMeta = {
   after?: string
 }
 
+/**
+ * Labs still in review: playable on every branch except main, so the live site keeps them as "coming soon"
+ * until they are released. To release a lab, replace `soon: inReview` with nothing (delete the line).
+ * Labs are built and reviewed on the master-section branch, then merged to main.
+ */
+const inReview = __GIT_BRANCH__ === 'main'
+
 export const LABS: LabMeta[] = [
   {
     id: 'teach',
@@ -112,6 +119,7 @@ export const LABS: LabMeta[] = [
   },
   {
     id: 'prompts',
+    soon: inReview,
     number: 4,
     title: 'Prompt gym',
     emoji: '🏋️',

@@ -89,7 +89,7 @@ export function BuildHub({ progress, onOpen, onLearn, onMaster, onWant }: Props)
       </ol>
       <footer className="foot">
         <NotifyForm source="build_footer" />
-        <p className="foot-note">Labs 1 and 2 run fully on your device. Lab 3 downloads a small open model once, then runs on your device too. Lab 4 sends your prompts to a live AI model, and shows you exactly what is sent.</p>
+        <p className="foot-note">Labs 1 and 2 run fully on your device. Lab 3 downloads a small open model once, then runs on your device too.{OPEN_LABS.some((l) => l.id === 'prompts') && ' Lab 4 sends your prompts to a live AI model, and shows you exactly what is sent.'}</p>
       </footer>
       {soon && (
         <Sheet onClose={() => setSoon(null)} label={`${soon.title} is coming soon`}>
