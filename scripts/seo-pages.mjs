@@ -204,7 +204,7 @@ pages.push({
     <ul class="ticks">
       <li><strong>One idea per episode.</strong> Each episode takes about a minute and ends with one thing you can now do, like “explain what a model is when you hear it in the news”.</li>
       <li><strong>You try it, then it gets a name.</strong> You sort, predict, drag a knob or train a tiny model first. The term arrives after you have felt it.</li>
-      <li><strong>Learn, then build.</strong> Parts pair with hands-on labs where you build the thing yourself: teach your camera to read hand signs, build a keyboard that guesses your next word, and, in Pro, build your own chatbot and give a live AI tools.</li>
+      <li><strong>Learn, then build.</strong> Parts pair with hands-on labs where you build the thing yourself: teach your camera, count the tokens in your own words, map word meanings, and, in Pro, build your own chatbot and give a live AI tools.</li>
       <li><strong>Start anywhere.</strong> New to AI? Start at episode 1. Know the basics? Jump to any part.</li>
     </ul>
   </section>
@@ -302,7 +302,7 @@ pages.push({
 pages.push({
   path: '/practice-ai/',
   title: 'Practice AI Hands-On: Free Interactive AI Labs | Papairo',
-  description: 'Practice AI hands-on: teach your webcam, train a voice model and build an autocomplete in your browser. Free labs, plus Pro labs with a live AI.',
+  description: 'Practice AI hands-on: teach your webcam, catch overfitting, count tokens and map word meanings in your browser. Free labs, plus Pro labs with a live AI.',
   h1: 'Practice AI by building it',
   lede: 'Reading about AI only goes so far. In every Papairo lab you see a problem first, build the fix yourself, then see the difference. Free labs run real models in your browser. Pro labs let you work with a live AI.',
   pose: 'building',
@@ -383,7 +383,7 @@ pages.push({
       <li><strong>No accounts, no setup.</strong> Learners open papairo.com and start. Nothing to install, no emails to collect.</li>
       <li><strong>Short enough for any lesson.</strong> Use one episode as a warm-up, or a whole part as a lesson.</li>
       <li><strong>Clear outcomes.</strong> Every episode names the skill it leaves behind, so you can check understanding with one question.</li>
-      <li><strong>Hands-on.</strong> The free labs let a class teach a webcam, train a voice model and build an autocomplete.</li>
+      <li><strong>Hands-on.</strong> The free labs let a class teach a webcam, train a voice model, spot overfitting, count tokens and map word meanings.</li>
       <li><strong>Honest.</strong> Nothing is faked: the small models in the labs are real, and their numbers are real.</li>
     </ul>
   </section>

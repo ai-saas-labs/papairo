@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Papi } from '../components/Papi'
 import { Confetti } from '../components/Confetti'
-import { RUNS_ON, type LabMeta } from './labs'
+import { RUNS_ON, labById, type LabMeta } from './labs'
 
 /** The screen before a lab: the question it answers, the idea to hold on to, and what you will do. */
 export function LabBrief({ lab, onStart, onExit }: { lab: LabMeta; onStart: () => void; onExit: () => void }) {
@@ -70,7 +70,8 @@ export function LabBrief({ lab, onStart, onExit }: { lab: LabMeta; onStart: () =
 }
 
 /** The end of a lab: what you built, in your own numbers. */
-export function LabDone({ lab, facts, xp, onBack, backLabel = 'Back to Build 🛠️' }: { lab: LabMeta; facts: string[]; xp: number; onBack: () => void; backLabel?: string }) {
+export function LabDone({ lab, facts, xp, onBack, onOpenLab, backLabel = 'Back to Build 🛠️' }: { lab: LabMeta; facts: string[]; xp: number; onBack: () => void; onOpenLab?: (id: string) => void; backLabel?: string }) {
+  const pro = lab.pro ? labById(lab.pro.lab) : null
   return (
     <div className="screen lab-done">
       <Confetti />
@@ -96,7 +97,17 @@ export function LabDone({ lab, facts, xp, onBack, backLabel = 'Back to Build �
         </>
       )}
       {xp > 0 && <p className="lab-done-xp">⭐ +{xp} XP</p>}
-      <button className="btn btn--primary btn--xl" onClick={onBack} autoFocus>
+      {pro && lab.pro && (
+        <button className="pro-next" onClick={() => onOpenLab?.(pro.id)}>
+          <span className="pro-next-tag">✨ Next, in Pro · with a live AI</span>
+          <span className="pro-next-title">
+            {pro.emoji} {pro.title}
+          </span>
+          <span className="pro-next-line">{lab.pro.line}</span>
+          <span className="pro-next-go">Take a look →</span>
+        </button>
+      )}
+      <button className={`btn btn--xl ${pro ? 'btn--ghost lab-done-back' : 'btn--primary'}`} onClick={onBack} autoFocus={!pro}>
         {backLabel}
       </button>
     </div>
