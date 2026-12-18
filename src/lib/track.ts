@@ -6,12 +6,14 @@
  *
  * Consent: PostHog only loads after the visitor taps "OK" on the cookie banner (components/ConsentBanner.tsx).
  * Until then events wait in memory, in this tab only; "No thanks" throws them away and nothing is ever sent.
+ * The Meta Pixel (lib/metaPixel.ts) follows the same choice, and only runs once VITE_META_PIXEL_ID is set.
  * Vercel Web Analytics (main.tsx) is separate: it uses no cookies and counts page views only.
  *
  * The PostHog project token below is PostHog's write-only public key, safe to ship in the browser.
  * Set VITE_POSTHOG_KEY in Vercel to point at another project.
  */
 import type { PostHog } from 'posthog-js'
+import { pixelEvent, startPixel, stopPixel } from './metaPixel'
 
 type Props = Record<string, string | number | boolean | null>
 
@@ -55,8 +57,10 @@ export function setConsent(choice: Consent) {
   if (choice === 'yes') {
     if (ph) ph.opt_in_capturing()
     else loadPostHog()
+    if (started) startPixel()
   } else {
     queue.length = 0
+    stopPixel()
     if (ph) {
       ph.opt_out_capturing()
       ph.stopSessionRecording()
@@ -72,7 +76,10 @@ export function startAnalytics() {
   if (started || isLocal()) return
   started = true
   visit()
-  if (getConsent() === 'yes') loadPostHog()
+  if (getConsent() === 'yes') {
+    loadPostHog()
+    startPixel()
+  }
 }
 
 function loadPostHog() {
@@ -132,6 +139,7 @@ export function track(event: string, props: Props = {}) {
     if (ok) {
       w.plausible?.(event, { props })
       w.dataLayer?.push({ event, ...props })
+      pixelEvent(event, props)
     }
     if (import.meta.env.DEV) console.debug('[track]', event, props)
   } catch {

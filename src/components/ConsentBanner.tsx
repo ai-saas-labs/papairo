@@ -19,7 +19,7 @@ export function ConsentBanner() {
       <p className="consent-text">
         <strong id="consent-title">🍪 Can we see how you use Papairo?</strong>{' '}
         <span id="consent-text">
-          With your OK, we use cookies to count visits and record taps and clicks, so we can fix confusing parts. We never see
+          With your OK, we use cookies to count visits, record taps and clicks, and see which of our ads work, so we can fix confusing parts. We never see
           what you type. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a>
         </span>
       </p>
