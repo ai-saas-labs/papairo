@@ -33,16 +33,16 @@
   </header>
   <main class="policy">
     <h1>Privacy and cookies</h1>
-    <p><small>Last updated: 17 December 2026</small></p>
+    <p><small>Last updated: 18 December 2026</small></p>
 
     <div class="short">
       <strong>The short version</strong>
       <ul>
         <li>You don't need an account. Your progress is saved in your own browser, not on our servers.</li>
         <li>Your email is optional. If you give it, we only use it to send Papairo news, like when new labs open.</li>
-        <li>We only look at how people use the site if you tap <strong>OK</strong> on the cookie notice. We never see what you type.</li>
+        <li>We only look at how people use the site, and measure which of our Facebook and Instagram ads work, if you tap <strong>OK</strong> on the cookie notice. We never see what you type.</li>
         <li>The free labs run on your device. Your camera, voice and writing never leave it.</li>
-        <li>We don't sell your data and we don't show ads.</li>
+        <li>We don't sell your data and we don't show ads on Papairo.</li>
       </ul>
     </div>
 
@@ -68,19 +68,22 @@
     </ul>
     <p>PostHog stores a random ID in a cookie and in your browser's storage, so it can tell that a return visit is from the same browser. It does not know your name or email.</p>
     <p>If you tap <strong>No thanks</strong>, or don't choose, PostHog is not loaded and none of this is collected.</p>
+    <h3>4. Measuring our ads (only if you tap OK)</h3>
+    <p>We advertise Papairo on Facebook and Instagram. If you tap <strong>OK</strong>, we also load the <a href="https://www.facebook.com/privacy/policy/" rel="noopener">Meta Pixel</a>, so we can see which ads bring people who actually learn, and stop paying for the ones that don't. It tells Meta that this browser opened Papairo, finished an episode or a lab, or left an email. It never sends your email, your name or anything you type. Meta stores its own ID in a cookie (<code>_fbp</code>) and may link these visits to a Facebook or Instagram account you are signed in to, under Meta's own privacy policy.</p>
+    <p>If you tap <strong>No thanks</strong>, or don't choose, the Meta Pixel is not loaded.</p>
     <p>Why we may do this: you said OK (your consent). You can change your mind at any time below.</p>
 
-    <h3>4. Basic visit counts and server logs (always)</h3>
+    <h3>5. Basic visit counts and server logs (always)</h3>
     <p>Our host, <a href="https://vercel.com/legal/privacy-policy" rel="noopener">Vercel</a>, keeps short-lived server logs (such as your IP address and the page asked for) to run and protect the site. We also use Vercel Web Analytics, which counts page views without cookies and without identifying you.</p>
     <p>Why we may do this: to keep the site running and safe, and to count visits in a way that does not track you (our legitimate interests).</p>
 
-    <h3>5. Things your browser downloads from others</h3>
+    <h3>6. Things your browser downloads from others</h3>
     <ul>
       <li><strong>Fonts</strong> come from Google Fonts, so Google sees your IP address when you load a page.</li>
       <li><strong>AI models for the free labs</strong> download from Hugging Face (huggingface.co) when you tap "Download to my browser", so Hugging Face sees your IP address. After that, the model runs on your device. Your camera, voice and writing in these labs never leave your device.</li>
     </ul>
 
-    <h3>6. Pro labs (not open yet)</h3>
+    <h3>7. Pro labs (not open yet)</h3>
     <p>When the Pro labs open, the text you write in them will be sent to Claude, an AI model made by <a href="https://www.anthropic.com/legal/privacy" rel="noopener">Anthropic</a>, to get its answer. The lab always shows you exactly what is sent. We will update this page before they open.</p>
 
     <h2>Who helps us run Papairo</h2>
@@ -88,6 +91,7 @@
       <tr><th>Service</th><th>What it does for us</th><th>When</th></tr>
       <tr><td>Vercel</td><td>Hosts the site, server logs, cookie-free visit counts</td><td>Always</td></tr>
       <tr><td>PostHog (US)</td><td>Usage analytics and screen recordings</td><td>Only after you tap OK</td></tr>
+      <tr><td>Meta (US, Ireland)</td><td>Measures which Facebook and Instagram ads bring learners</td><td>Only after you tap OK</td></tr>
       <tr><td>Neon</td><td>Database that stores "Notify me" emails</td><td>Only if you give your email</td></tr>
       <tr><td>Google Fonts</td><td>Serves the fonts</td><td>Always</td></tr>
       <tr><td>Hugging Face</td><td>Serves the free labs' AI model files</td><td>Only when you download a model</td></tr>
@@ -129,17 +133,17 @@
       function show() {
         var v = null
         try { v = localStorage.getItem(KEY) } catch (e) {}
-        status.textContent = v === 'yes' ? 'You said OK: usage analytics are on.' : v === 'no' ? 'You said No thanks: usage analytics are off.' : 'You have not chosen yet. Papairo will ask you.'
+        status.textContent = v === 'yes' ? 'You said OK: usage analytics and ad measurement are on.' : v === 'no' ? 'You said No thanks: usage analytics and ad measurement are off.' : 'You have not chosen yet. Papairo will ask you.'
       }
       document.getElementById('reset-consent').addEventListener('click', function () {
         try {
           localStorage.removeItem(KEY)
-          // Remove PostHog's ID from this browser too.
+          // Remove PostHog's and Meta's IDs from this browser too.
           for (var i = localStorage.length - 1; i >= 0; i--) { var k = localStorage.key(i); if (k && k.indexOf('ph_') === 0) localStorage.removeItem(k) }
         } catch (e) {}
         document.cookie.split(';').forEach(function (c) {
           var name = c.split('=')[0].trim()
-          if (name.indexOf('ph_') === 0) {
+          if (name.indexOf('ph_') === 0 || name === '_fbp' || name === '_fbc') {
             document.cookie = name + '=; Max-Age=0; path=/'
             document.cookie = name + '=; Max-Age=0; path=/; domain=.' + location.hostname.replace(/^www\./, '')
           }
